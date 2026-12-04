@@ -7,4 +7,4 @@
 3. For each fix, get the intended RED result on the production implementation and GREEN after the change. A build failure does not demonstrate a gameplay bug. Check the affected platforms, serialization, campaign, or multiplayer as appropriate.
 4. When committing, keep the test and fix together in one focused commit with an `Upstream-Commit: <public commit URL>` trailer. Update the import register. If the user requested a push, publish the agreed changes and verify the remote branch.
 
-[Balance review](../diagnostics/UPSTREAM-BALANCE-CHANGES.md) · [CI test registration](../diagnostics/UPSTREAM-TEST-REGISTRATION.md)
+[Balance review](../diagnostics/UPSTREAM-BALANCE-CHANGES.md) · [Declaring tests](../AGENTS.md#тесты)

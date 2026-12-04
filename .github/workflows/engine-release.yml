@@ -202,7 +202,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "$PWD/build/Release;$PWD/build/_implibs;$PWD/build/_media/Release;$env:S2_DEPS/install/bin;$env:PATH"
-          ctest --test-dir build -C Release --output-on-failure --no-tests=error --timeout 120 --parallel 1
+          python tools/run-tests.py --build-dir build --config Release --timeout 120
 
       - name: Test Linux engine with software Vulkan
         if: runner.os == 'Linux'
@@ -222,7 +222,7 @@ jobs:
           S2_AUDIO_HEADLESS: '1'
         run: |
           # Cocoa window tests share desktop focus and must run sequentially.
-          ctest --test-dir build -C Release --output-on-failure --no-tests=error --timeout 300 --parallel 1
+          python3 tools/run-tests.py --build-dir build --config Release --timeout 300
 
       - name: Package Windows engine
         if: runner.os == 'Windows'

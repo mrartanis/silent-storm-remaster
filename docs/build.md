@@ -67,6 +67,18 @@ brew install cmake ninja pkg-config libgsf libpng
 
 Используйте [Android-задачу релизного workflow](../.github/workflows/engine-release.yml). Она задаёт версии JDK, SDK, NDK и CMake и запускает сборку APK.
 
+## Тесты
+
+Тесты запускаются из готовой сборки одной командой:
+
+```sh
+python3 tools/run-tests.py                     # все тесты сборки по умолчанию
+python3 tools/run-tests.py --quick -j 4        # без долгих тестов (метка extended)
+python3 tools/run-tests.py --game-dir <копия данных> -R AIContactCache
+```
+
+Без `--game-dir` выполняются только тесты, которым не нужны оригинальные данные; с ним добавляются остальные. Укажите копию данных, а не установленную игру: тесты создают свои профили в каталоге сборки, но запускаются в каталоге данных. Каталог сборки по умолчанию — `build`, `build-linux` или `build-mac`, другой задаётся через `--build-dir`. На Linux тестам с окнами нужен X11; в CI их запускает [test-linux.sh](../.github/scripts/test-linux.sh) под xvfb. Как устроены и объявляются регрессионные тесты, описано в [AGENTS.md](../AGENTS.md#тесты).
+
 ## Запуск и HD
 
 Запускайте собранный `Game` или `Game.exe` с папкой оригинальных данных в качестве рабочей. Движку нужны библиотеки и шрифты из сборки. На Linux добавьте каталог общих библиотек SDL3 и FFmpeg в `LD_LIBRARY_PATH`.

@@ -35,6 +35,15 @@ These conveniences are based on ideas from [Gunnarguy's Silent-Storm-Mac](https:
 - [Latest engine release](https://github.com/mrartanis/silent-storm-remaster/releases/latest) · Windows x64, Linux x64, macOS ARM64, Android ARM64.
 - [All releases](https://github.com/mrartanis/silent-storm-remaster/releases) · The engine releases include the launcher. The HD pack is released separately.
 
+## Tests
+
+```sh
+python3 tools/run-tests.py --quick                   # fast tests of the built engine
+python3 tools/run-tests.py --game-dir <data copy>    # all tests, including those using the original data
+```
+
+See [Tests](docs/build.en.md#tests) in the build guide for details.
+
 ## Documentation
 
 [Desktop installation and HD textures](docs/install.en.md) · [Android](docs/android.en.md) · [Multiplayer](docs/multiplayer.en.md) · [Build from source](docs/build.en.md) · [Publish releases](docs/releasing.en.md) · [License](LICENSE.md)
