@@ -67,7 +67,8 @@ if(DEFINED EVIDENCE_DIR)
 endif()
 message(STATUS "Built all ${root_count} active scenario root variants; digest=${scenario_root_digest}")
 # Midpoint-stable centimetre keys; raw FP32 item geometry is unchanged.
-set(expected_digest "4f3d72fcd190fa788e8fc168b9b903bf78d0c0034d80ac6e6284204ebb4d6b82")
+# Zero-scale map objects are skipped as in retail (8 roots lose 1-2 items).
+set(expected_digest "3d8300539dfd3dfe45e7e77fb14bd042b0428ff98922c6a31a3918f5ae5793ff")
 if(NOT scenario_root_digest STREQUAL expected_digest)
   message(FATAL_ERROR "Scenario-root map digest differs from Windows/Linux x64 baseline: ${scenario_root_digest}")
 endif()

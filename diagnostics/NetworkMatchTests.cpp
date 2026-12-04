@@ -776,6 +776,13 @@ int main(int argc,char** argv) {
       NWorld::SItem target(replica,NWorld::SItem::SLOT,int(NDb::SLOT_2));
       resetAP();action(new NWorld::CCmdExchangeInventoryItems(source,target,true,int(NDb::SLOT_2)));
       Require(replica->GetUnitRPG()->GetInventory()->GetActiveSlot()==NDb::SLOT_2,"inventory equip/activate not replicated");
+      // A swap leaves the displaced item on the cursor; like the client UI, put it back
+      // into the freed backpack cell, since a unit with a held item accepts no orders.
+      NWorld::SItem held;
+      if(host.Match().players[side]->GetInHandItem(&held)) {
+        resetAP();action(new NWorld::CCmdMoveInventoryItem(NWorld::SItem(replica,NWorld::SItem::HAND),NWorld::SItem(replica,NWorld::SItem::BACKPACK,position)));
+        Require(!host.Match().players[side]->GetInHandItem(&held),"displaced item stayed on the cursor");
+      }
     };
     // Medical equipment comes from the preset, with injury as a fixture.
     actor=host.Match().players[1]->GetPlayerUnits()[2].GetPtr();

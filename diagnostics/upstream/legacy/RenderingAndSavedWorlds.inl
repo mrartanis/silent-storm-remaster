@@ -121,9 +121,14 @@ static void NativeAIFlankWave(const char* db,const char* resources,int mode)
 {
     Require(mode>=0 && mode<4,"unknown native AI flank wave case");NativeHearingOwners f(db,resources);auto* actor=f.humanUnit;auto* target=f.aiUnit;auto* net=f.world->GetPathNetwork();
     vector<NAI::SPathPlace> nearby;net->GetNearPlaces(SSphere(actor->GetPosition().GetCP(),60.f),&nearby);NAI::SPathPlace center,enemyPlace;bool found=false;int bestClear=0;
+    // Retail flank candidates must see the enemy (728520cd); use the same probe as Prepare().
+    auto* sightGame=f.world->GetGame();auto* sightUnit=actor->GetUnitRPG()->GetRPGUnit();
+    const float sightRange=sightGame->GetUnitSightDistance(sightUnit),sightFOV=sightUnit->GetSightFOV();
+    auto seesEnemy=[&](const NAI::SPathPlace& from,const NAI::SPathPlace& enemyCell){const NAI::SUnitPosition enemyPos=NAI::GetUnitPos(enemyCell,net);NAI::SUnitPosition eye=NAI::GetUnitPos(from,net);eye.pos.p.SetDirection(NRPG::GetShootDirection(net,from,enemyPos.GetCP()));return sightGame->CheckPositionVisibility(eye,enemyPos.pos,sightRange,sightFOV);};
     for(auto p:nearby){const int x=p.GetX(),y=p.GetY();if(x<4 || x>251 || y<4 || y>245)continue;bool clear=true;
         int good=0;for(int dy=-1;dy<=1;++dy)for(int dx=-2;dx<=2;++dx){NAI::SPathPlace cell(x+dx,y+dy,p.GetLayer(),0,NAI::CM_STAND,0);if(!net->IsPassable(cell) || net->IsLocked(cell))clear=false;else ++good;}bestClear=Max(bestClear,good);
         if(!clear)continue;NAI::SPathPlace enemy(x,y+3,p.GetLayer(),0,NAI::CM_STAND,0);if(!net->IsPassable(enemy) || net->IsLocked(enemy))continue;
+        bool flankSees=false;for(int dx:{-3,-2,2,3})flankSees|=seesEnemy(NAI::SPathPlace(x+dx,y,p.GetLayer(),0,NAI::CM_STAND,0),enemy);if(!flankSees)continue;
         center=NAI::SPathPlace(x,y,p.GetLayer(),0,NAI::CM_STAND,0);enemyPlace=enemy;found=true;break;}
     std::printf("native flank clearing nearby=%zu bestClear=%d found=%d\n",nearby.size(),bestClear,int(found));std::fflush(stdout);Require(found,"native flank fixture lacks an actual open5x3 navigation clearing and enemy cell");
     auto place=[&](NWorld::CUnitServer* unit,NAI::SPathPlace p){auto next=NAI::GetUnitPos(p,net);unit->animator.PlaceUnit(next);unit->SetPosition(next);unit->Update();};place(actor,center);place(target,enemyPlace);actor->SetForceNoChangePose(false);actor->SetWishPose(NAI::RUN);
@@ -131,14 +136,18 @@ static void NativeAIFlankWave(const char* db,const char* resources,int mode)
     if(mode!=1)for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx){if(dx==0 && dy==0)continue;NAI::SPathPlace cell(center.GetX()+dx,center.GetY()+dy,center.GetLayer(),0,NAI::CM_STAND,0);
         CObj<NWorld::CUnitServer> ally=f.world->AddUnitInGame(cell,NRPG::CreateUnit(NDb::GetPers(54)),f.human,"NativeFlankTransientAlly");Require(ally && actor->GetDiplomacyState(ally)==NDb::DS_ALLY,"native flank ring lost actual live allies");ring.push_back(ally);}
     CObj<NAI::IAIUnit> unit=NAI::CreateAIUnit(actor,true),enemy=NAI::CreateAIUnit(target,false);unit->Synchronize(false);enemy->Synchronize(false);
-    Require(unit->GetAIUnitState() && unit->GetUnitServer()==actor && enemy->GetUnitServer()==target,"flank fixture did not construct real native AI wrappers");unit->GetAIUnitState()->pEnemy=mode==2?nullptr:enemy.GetPtr();
+    Require(unit->GetAIUnitState() && unit->GetUnitServer()==actor && enemy->GetUnitServer()==target,"flank fixture did not construct real native AI wrappers");
+    // Prepare() requires a live shared AI side state (728520cd); attach the scenario commander's state as
+    // the other AI fixtures do. Its ally-danger filter is disabled here, so only its presence matters.
+    auto* flankCommander=dynamic_cast<NAI::CAICommander*>(f.ai->GetCommander());Require(flankCommander,"flank fixture lacks actual AI commander");auto* flankState=flankCommander->GetAIState();flankState->Synchronize();unit->SetAIState(flankState);unit->GetAIUnitState()->pEnemy=mode==2?nullptr:enemy.GetPtr();
     NAI::CMultiMovesTable respected,ignored;list<NAI::SPathPlace> withLocks,withoutLocks;
     NWorld::PrepareAllPaths(net,&respected,&withLocks,actor,center,8,actor,false,false);
     NWorld::PrepareAllPaths(net,&ignored,&withoutLocks,actor,center,8,actor,false,true);
     std::set<unsigned> blockedKeys;for(auto p:withLocks)blockedKeys.insert(NAI::UnitAreaPlaceKey(p));NAI::SPathPlace goal;bool haveGoal=false;
     for(auto p:withoutLocks){if(p.GetPose()!=NAI::CM_STAND || p.GetLayer()!=center.GetLayer() || p.GetY()!=center.GetY() || std::abs(int(p.GetX())-int(center.GetX()))<2)continue;
-        if(mode!=1 && blockedKeys.count(NAI::UnitAreaPlaceKey(p)))continue;goal=p;haveGoal=true;break;}
-    std::printf("native flank wave inputs wish=%d runCost=%d walkCost=%d respect=%zu ignore=%zu center=%u,%u,%u goal=%d\n",int(actor->GetWishPose()),actor->GetRPG()->GetActionAP(NAI::RUN,NRPG::AC_MOVE_SIDE),actor->GetRPG()->GetActionAP(NAI::WALK,NRPG::AC_MOVE_SIDE),withLocks.size(),withoutLocks.size(),unsigned(center.GetX()),unsigned(center.GetY()),unsigned(center.GetLayer()),int(haveGoal));std::fflush(stdout);Require(haveGoal,"native flank fixture has no unoccupied perpendicular place reachable past transient ally locks within8 wave AP");
+        if(mode!=1 && blockedKeys.count(NAI::UnitAreaPlaceKey(p)))continue;
+        if(!seesEnemy(p,enemyPlace))continue;goal=p;haveGoal=true;break;}
+    std::printf("native flank wave inputs wish=%d runCost=%d walkCost=%d respect=%zu ignore=%zu center=%u,%u,%u goal=%d\n",int(actor->GetWishPose()),actor->GetRPG()->GetActionAP(NAI::RUN,NRPG::AC_MOVE_SIDE),actor->GetRPG()->GetActionAP(NAI::WALK,NRPG::AC_MOVE_SIDE),withLocks.size(),withoutLocks.size(),unsigned(center.GetX()),unsigned(center.GetY()),unsigned(center.GetLayer()),int(haveGoal));std::fflush(stdout);Require(haveGoal,"native flank fixture has no unoccupied perpendicular place that sees the enemy and is reachable past transient ally locks within8 wave AP");
     const auto original=actor->GetPosition();const int ap=actor->GetAP(),hp=actor->GetUnitRPG()->GetTotalVP();auto random=GlobalGameRandom();
     CObj<NAI::CAIAttackPlaceSource> source=new NAI::CAIAttackPlaceSource(unit,mode==3?0:14,nullptr,false);source->Prepare();vector<NAI::SPlaceWithAP> places;source->GetPlaces(&places);bool hasGoal=false;
     for(auto p:places)if(NAI::UnitAreaPlaceKey(p.place.pos.p)==NAI::UnitAreaPlaceKey(goal))hasGoal=true;
