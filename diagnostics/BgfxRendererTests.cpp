@@ -1632,6 +1632,14 @@ int RunFocusRestore() {
       SDL_MinimizeWindow(S2Platform::Window());SDL_SyncWindow(S2Platform::Window());S2Platform::PumpEvents();
       S2Platform::Delay(30);
       SDL_RestoreWindow(S2Platform::Window());SDL_RaiseWindow(S2Platform::Window());SDL_SyncWindow(S2Platform::Window());S2Platform::PumpEvents();
+#if defined(__APPLE__)
+      // The macOS window server restores asynchronously; give it time before the readback.
+      // Other platforms restore synchronously, and a CI desktop may keep reporting the
+      // minimized flag there, so the frame check below remains the actual assertion.
+      for(int wait=0;wait<300 && (SDL_GetWindowFlags(S2Platform::Window())&(SDL_WINDOW_MINIMIZED|SDL_WINDOW_HIDDEN));++wait) {
+        S2Platform::Delay(10);S2Platform::PumpEvents();
+      }
+#endif
       NGfx::CheckBackBufferSize();
       {NGfx::CRenderContext frame;frame.ClearBuffers(0xff224466);NGfx::Flip();}
       // Opening options takes a GPU readback after the restored frame.

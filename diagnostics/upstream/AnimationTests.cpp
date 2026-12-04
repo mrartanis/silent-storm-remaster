@@ -490,17 +490,18 @@ void MovementPresentationGuards(const char* databasePath, const char* resourcePa
 }
 }
 
-bool RunAnimationTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "object-approach-bone-ownership") && argc == 4) { ObjectApproachBoneOwnership(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "item-activation-and-step") && argc == 5) { ItemActivationAndSingleStep(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "movement-end-before-transition") && argc == 5) { MovementEndBeforeTransition(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "animation-path-smoothing-order") && argc == 2) { AnimationPathSmoothingOrder(); return true; }
-    if (!std::strcmp(mode, "clip-frame-duration") && argc == 4) { ClipFrameDuration(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "unoccupied-pk-skeleton") && argc == 4) { UnoccupiedPKSkeleton(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "aim-turn-duration") && argc == 5) { AimTurnDuration(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "attack-animation-fallback") && argc == 5) { AttackAnimationFallback(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "movement-presentation-guards") && argc == 5) { MovementPresentationGuards(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    return false;
-}
+S2_TEST(UpstreamObjectApproachBoneOwnership, Game()) { ObjectApproachBoneOwnership(t.Database(), t.Resources()); }
+S2_TEST(UpstreamPocketActivationFlags, Game()) { ItemActivationAndSingleStep(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamSingleStepAim, Game()) { ItemActivationAndSingleStep(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamWalkEndsBeforeClimb, Game()) { MovementEndBeforeTransition(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamWalkEndsBeforePose, Game()) { MovementEndBeforeTransition(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamAnimationPathSmoothingOrder) { AnimationPathSmoothingOrder(); }
+S2_TEST(UpstreamClipFrameDuration, Game()) { ClipFrameDuration(t.Database(), t.Resources()); }
+S2_TEST(UpstreamUnoccupiedPKSkeleton, Game()) { UnoccupiedPKSkeleton(t.Database(), t.Resources()); }
+S2_TEST_CASES(UpstreamAimTurnDuration, 0, 3, Game()) { AimTurnDuration(t.Database(), t.Resources(), t.Case()); }
+S2_TEST(UpstreamAttackCrawlHeight, Game()) { AttackAnimationFallback(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAttackMissingClipAim, Game()) { AttackAnimationFallback(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAttackSpecialTerrain, Game()) { AttackAnimationFallback(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamMountedMoveKeepsExecutor, Game()) { MovementPresentationGuards(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamStanceChangeCamera, Game()) { MovementPresentationGuards(t.Database(), t.Resources(), 1); }
 }

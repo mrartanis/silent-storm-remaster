@@ -1,1501 +1,2976 @@
-bool UpstreamTests::RunLegacyTests(const char* mode, int argc, char** argv)
+// Registrations of the historical scenarios declared in the legacy/*.inl files.
+namespace UpstreamTests
 {
-    if(!std::strcmp(mode,"legacy-directional-ambient")) {LegacyDirectionalAmbient();return true;}
-    if(!std::strcmp(mode,"convenience-tooltip-ui")) {Require(argc==4,"tooltip requires db/res");ConvenienceTooltipUI(argv[2],argv[3]);return true;}
-    if(!std::strcmp(mode,"convenience-mission-clock")) {Require(argc==4,"clock requires db/res");ConvenienceMissionClock(argv[2],argv[3]);return true;}
-    if(!std::strcmp(mode,"objectives-row-compatibility")) {ObjectivesRowCompatibility();return true;}
-    if(!std::strcmp(mode,"convenience-defaults-input")) {ConvenienceDefaultsAndInput();return true;}
-    if(!std::strcmp(mode,"weapon-comparison-state")) {Require(argc==4,"comparison requires db/res");WeaponComparisonState(argv[2],argv[3]);return true;}
-    if(!std::strcmp(mode,"convenience-settings-ui")) {Require(argc==4,"settings require db/res");ConvenienceSettingsUI(argv[2],argv[3]);return true;}
-    if(!std::strcmp(mode,"default-melee-lifetime")) {Require(argc==3,"melee lifetime requires db");DefaultMeleeLifetime(argv[2]);return true;}
-    if(!std::strcmp(mode,"objectives-value-roundtrip")) {Require(argc==3,"objectives require db");ObjectivesValueRoundTrip(argv[2]);return true;}
-    if (!std::strcmp(mode,"native-knife-solver")) { Require(argc==5,"knife solver requires db/resources/mode"); NativeKnifeLaunchTarget(argv[2],argv[3],std::atoi(argv[4]),true); return true; }
-    if (!std::strcmp(mode,"native-knife-flight-intent")) { Require(argc==5,"knife flight intent requires db/resources/mode"); NativeKnifeFlightIntent(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode,"native-knife-frame")) { Require(argc==5,"knife frame requires db/resources/mode"); NativeKnifeDoorFrame(argv[2],argv[3],std::atoi(argv[4])); return true; }
-
-    if (!std::strcmp(mode, "heard-icon-anchor-height")) { Require(argc == 4, "heard icon requires db and res"); EnemyIconVisibility(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "owned-menu-sound-pump") && argc==4) { OwnedMenuSoundPump(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "missing-ui-sound-fallback")) { Require(argc == 4, "missing UI sound requires db and res"); MissingUISoundFallback(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "selected-attack-target-rejection")) { Require(argc == 4, "selected target requires db and res"); SelectedAttackTargetRejection(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "melee-current-pose-caption")) { Require(argc == 4, "melee caption requires db and res"); MeleeReachCaption(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "cancelled-inventory-hidden-item-pose")) { Require(argc == 4, "inventory cancellation requires db and res"); CancelledInventoryHiddenItemPose(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "initial-hidden-item-pose")) { Require(argc == 4, "initial item pose requires db and res"); CancelledInventoryHiddenItemPose(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "cancelled-equipment-hidden-item-pose")) { Require(argc == 4, "equipment cancellation requires db and res"); CancelledInventoryHiddenItemPose(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "spent-medkit-pose-cleanup")) { Require(argc == 4, "spent medkit requires db and res"); SpentMedkitPoseCleanup(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "spent-picklock-pose-cleanup")) { Require(argc == 4, "spent picklock requires db and res"); SpentPicklockPoseCleanup(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "object-shot-lifetime-pocket") && argc == 4) { NativeObjectShot(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "object-shot-lifetime-restored-pocket") && argc == 4) { NativeObjectShot(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "object-preparation-status") && argc == 4) { NativeObjectShot(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "object-preparation-holstered") && argc == 4) { NativeObjectShot(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "object-shot-identity") && argc == 4) { NativeObjectShot(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "object-shot-extra-ap") && argc == 4) { NativeObjectShot(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "object-shot-saved-target") && argc == 4) { NativeObjectShot(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "object-shot-point-control") && argc == 4) { NativeObjectShot(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "object-shot-missing-target") && argc == 4) { NativeObjectShot(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "object-shot-ignore-target") && argc == 4) { NativeObjectShot(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "object-shot-reload") && argc == 4) { NativeObjectShot(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-near") && argc == 4) { MineLateReach(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-boundary") && argc == 4) { MineLateReach(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-far") && argc == 4) { MineLateReach(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-missing-tool") && argc == 4) { MineLateReach(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-unknown") && argc == 4) { MineLateReach(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-missing-target") && argc == 4) { MineLateReach(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-ignore-target") && argc == 4) { MineLateReach(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "mine-late-reach-relocated") && argc == 4) { MineLateReach(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "mine-approach-status-off-grid") && argc == 4) { MineApproachStatus(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "mine-approach-status-reachable") && argc == 4) { MineApproachStatus(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "mine-approach-status-missing-target") && argc == 4) { MineApproachStatus(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "mine-approach-status-unsupported") && argc == 4) { MineApproachStatus(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "mine-placement-successor-handoff")) { Require(argc == 4, "mine handoff requires db and res"); MinePlacementSuccessorHandoff(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "trap-placement-successor-handoff")) { Require(argc == 4, "trap handoff requires db and res"); TrapPlacementSuccessorHandoff(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "engineer-trap-placement-successor-handoff")) { Require(argc == 4, "engineer trap handoff requires db and res"); TrapPlacementSuccessorHandoff(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "thrown-knife-successor-handoff")) { Require(argc == 4, "knife handoff requires db and res"); ThrownKnifeSuccessorHandoff(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "thrown-knife-feedback")) { Require(argc == 4, "knife feedback requires db and res"); ThrownKnifeSuccessorHandoff(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "restored-grenade-throw")) { Require(argc == 4, "saved grenade requires db and res"); RestoredGrenadeThrow(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "restored-engineer-grenade-throw")) { Require(argc == 4, "saved engineer grenade requires db and res"); RestoredGrenadeThrow(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "grenade-successor-handoff")) { Require(argc == 4, "grenade handoff requires db and res"); GrenadeSuccessorHandoff(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "engineer-grenade-successor-handoff")) { Require(argc == 4, "engineer grenade handoff requires db and res"); GrenadeSuccessorHandoff(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "default-item-detachment")) { Require(argc == 4, "item detachment requires db and res"); DefaultItemDetachment(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "unit-hit-roll-equality-log")) { Require(argc == 4, "unit hit log requires db and res"); HitRollEqualityLog(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "tile-hit-roll-equality-log")) { Require(argc == 4, "tile hit log requires db and res"); HitRollEqualityLog(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "native-recruitment-idle")) { Require(argc==5,"recruitment idle requires db/resources/mode"); NativeRecruitmentIdle(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "dead-head-idle") && argc == 4) { DownedHeadIdle(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "unconscious-head-idle") && argc == 4) { DownedHeadIdle(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "active-door-hull-lookup") && argc == 4) { ActiveDoorHullLookup(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "projective-ray-unprojection")) { ProjectiveRayUnprojection(); return true; }
-    if (!std::strcmp(mode, "shooting-torso-turn-limit")) { Require(argc == 4, "shooting torso limit requires db and res"); ShootingTorsoTurnLimit(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "grenade-throw-animation-refresh")) { Require(argc == 4, "grenade animation requires db and res"); GrenadeThrowAnimationRefresh(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "invalidated-grenade-trajectory")) { Require(argc == 4, "grenade trajectory requires db and res"); InvalidatedGrenadeTrajectory(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "grenade-completion-visibility")) { Require(argc == 4, "grenade visibility requires db and res"); GrenadeCompletionVisibility(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "unavailable-attack-shortcut")) { UnavailableAttackShortcut(); return true; }
-    if (!std::strcmp(mode, "shared-action-shortcut-priority")) { SharedActionShortcutPriority(); return true; }
-    if (!std::strcmp(mode, "hide-shortcut-eligibility")) { HideShortcutEligibility(); return true; }
-    if (!std::strcmp(mode, "nonattack-tile-orders")) { Require(argc == 4, "non-attack tile orders require db and res"); EquippedToolActionAvailability(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "equipped-tool-action-availability")) { Require(argc == 4, "tool availability requires db and res"); EquippedToolActionAvailability(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "assigned-level-experience")) { Require(argc == 3, "assigned level experience requires db"); AssignedLevelExperience(argv[2]); return true; }
-    if (!std::strcmp(mode, "action-skill-acknowledgment") && argc == 3) { ActionSkillAcknowledgment(argv[2]); return true; }
-    if (!std::strcmp(mode, "interrupt-skill-acknowledgment") && argc == 3) { ActionSkillAcknowledgment(argv[2],true); return true; }
-    if (!std::strcmp(mode, "snipe-skill-acknowledgment") && argc == 3) { SnipeSkillAcknowledgment(argv[2]); return true; }
-    if (!std::strcmp(mode, "vitality-skill-acknowledgment") && argc == 3) { VitalitySkillAcknowledgment(argv[2]); return true; }
-    if (!std::strcmp(mode, "persona-full-display-name")) { Require(argc == 3, "full display name requires db"); PersonaFullDisplayName(argv[2]); return true; }
-    if (!std::strcmp(mode, "character-panel-full-name")) { Require(argc == 4, "character panel name requires db and res"); CharacterPanelFullName(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "temporary-groups")) { TemporaryGroups(); return true; }
-    if (!std::strcmp(mode, "scroll-initialization")) { ScrollInitialization(); return true; }
-    if (!std::strcmp(mode, "attack-location")) { AttackLocationRefresh(); return true; }
-    if (!std::strcmp(mode, "bind-initialization")) { BindInitialization(); return true; }
-    if (!std::strcmp(mode, "flying-restoration")) { FlyingRestoration(); return true; }
-    if (!std::strcmp(mode, "sniping-aim")) { SnipingAim(); return true; }
-    if (!std::strcmp(mode, "geometry-unused-vertices")) { GeometryUnusedVertices(false); return true; }
-    if (!std::strcmp(mode, "geometry-unused-vertices-weighted")) { GeometryUnusedVertices(true); return true; }
-    if (!std::strcmp(mode, "decal-rebuild")) { DecalRebuild(); return true; }
-    if (!std::strcmp(mode, "lightmapped-decal-eligibility")) { LightmappedDecalEligibility(); return true; }
-    if (!std::strcmp(mode, "decal-authored-offset")) { DecalSurfaceOffset(false); return true; }
-    if (!std::strcmp(mode, "decal-impact-layer")) { DecalSurfaceOffset(true); return true; }
-    if (!std::strcmp(mode, "memory-mesh-decal-projection")) { MemoryMeshDecalProjection(); return true; }
-    if (!std::strcmp(mode, "decal-projection")) { DecalProjection(); return true; }
-    if (!std::strcmp(mode, "empty-model-fallback") && argc==3) { EmptyModelFallback(argv[2]); return true; }
-    if (!std::strcmp(mode, "partial-reference-import") && argc == 3) { PartialReferenceImport(argv[2]); return true; }
-    if (!std::strcmp(mode, "permanent-clue-single-map")) { PermanentClueSingleMap(); return true; }
-    if (!std::strcmp(mode, "deferred-click-world")) { DeferredClickWorld(); return true; }
-    if (!std::strcmp(mode, "point-light-without-scene")) { PointLightWithoutScene(); return true; }
-    if (!std::strcmp(mode, "dynamic-ambient-fallback")) { DynamicAmbientFallback(); return true; }
-    if (!std::strcmp(mode, "corpse-backpack-drop") && argc == 4) { CorpseBackpackDrop(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "scripted-dialogue-priority") && argc == 4) { ScriptedDialoguePriority(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "point-light-save-layout")) { PointLightSaveLayout(); return true; }
-    if (!std::strcmp(mode, "legacy-point-light-save-layout")) { PointLightSaveLayout(true); return true; }
-    if (!std::strcmp(mode, "point-light-shadow-flag")) { PointLightShadowFlag(); return true; }
-    if (!std::strcmp(mode, "global-point-light-shadow-flag")) { GlobalPointLightShadowFlag(); return true; }
-    if (!std::strcmp(mode, "point-light-radiance")) { PointLightRadiance(); return true; }
-    if (!std::strcmp(mode, "tiny-point-light-cache")) { TinyPointLightCache(); return true; }
-    if (!std::strcmp(mode, "inactive-animated-light")) { AnimatedPointLightGuard(true); return true; }
-    if (!std::strcmp(mode, "tiny-animated-light")) { AnimatedPointLightGuard(false); return true; }
-    if (!std::strcmp(mode, "fresh-ambient-graph")) { FreshAmbientGraph(); return true; }
-    if (!std::strcmp(mode, "compressed-save-writing")) { CompressedSaveWriting(); return true; }
-    if (!std::strcmp(mode, "save-success-feedback") && argc == 3) { SaveSuccessFeedback(argv[2]); return true; }
-    if (!std::strcmp(mode, "encoded-save-command") && argc == 3) { SaveSuccessFeedback(argv[2],true); return true; }
-    if (!std::strcmp(mode, "load-success-feedback") && argc == 4) { LoadSuccessFeedback(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "encoded-load-command") && argc == 4) { LoadSuccessFeedback(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "zone-snapshot-excludes-hud") && argc == 4) { ZoneSnapshotExcludesHUD(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "window-interface-propagation")) { WindowInterfacePropagation(); return true; }
-    if (!std::strcmp(mode, "vision-destination")) { Require(argc==5,"vision destination requires db/resources/mode"); VisionDestinationVoxel(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "point-vision-cache")) { Require(argc==3 || argc==5,"point vision cache requires mode and optional db/resources"); PointVisionCaching(std::atoi(argv[2]),argc==5?argv[3]:nullptr,argc==5?argv[4]:nullptr); return true; }
-    if (!std::strcmp(mode, "vision-voxel-query")) { Require(argc==3 || argc==5,"vision voxel query requires mode and optional db/resources"); VisionVoxelQuery(std::atoi(argv[2]),argc==5?argv[3]:nullptr,argc==5?argv[4]:nullptr); return true; }
-    if (!std::strcmp(mode, "script-misc-weak-cleanup")) { Require(argc==3,"script miscellaneous cleanup requires mode"); ScriptMiscWeakCleanup(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "window-activation-flags")) { Require(argc==3,"window activation requires mode"); WindowActivationFlags(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "window-child-registration")) { WindowChildRegistration(); return true; }
-    if (!std::strcmp(mode, "lua-implicit-end")) { Require(argc==3,"implicit end requires mode"); LuaImplicitEndYield(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "lua-argument-state")) { LuaArgumentState(); return true; }
-    if (!std::strcmp(mode, "worldless-ui-script")) { WorldlessUIScript(); return true; }
-    if (!std::strcmp(mode, "lua-window-userdata")) { LuaWindowUserdata(); return true; }
-    if (!std::strcmp(mode, "lua-window-setter-stack")) { LuaWindowSetterStack(); return true; }
-    if (!std::strcmp(mode, "lua-window-state-context")) { LuaWindowStateContext(); return true; }
-    if (!std::strcmp(mode, "window-message-callbacks")) { WindowMessageCallbacks(); return true; }
-    if (!std::strcmp(mode, "window-callback-lifetime")) { WindowCallbackLifetime(); return true; }
-    if (!std::strcmp(mode, "window-lazy-update")) { WindowLazyUpdate(); return true; }
-    if (!std::strcmp(mode, "combo-popup-clipping")) { ComboPopupClipping(); return true; }
-    if (!std::strcmp(mode, "combo-popup-item-width")) { ComboPopupClipping(true); return true; }
-    if (!std::strcmp(mode, "chapter-clue-heading") && argc == 4) { ChapterTeamMarkerToolTip(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "medal-cursor-visible") && argc == 4) { MedalCursorVisible(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-medal-screenshot") && argc == 4) { ChapterMedalScreenshot(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "medal-panel-caption") && argc == 4) { MedalPanelCaption(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "medal-preview-camera") && argc == 4) { MedalPanelCaption(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "window-nested-wakeup")) { WindowNestedWakeup(); return true; }
-    if (!std::strcmp(mode, "window-template-script")) { Require(argc == 3, "window template script requires db"); WindowTemplateScript(argv[2]); return true; }
-    if (!std::strcmp(mode, "console-visibility-toggle")) { ConsoleVisibilityToggle(); return true; }
-    if (!std::strcmp(mode, "script-ai-activation") && argc == 4) { ScriptAIActivation(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-active") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-unconscious") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-dead") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-counters") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-contacts") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 4); return true; }
-    if (!std::strcmp(mode, "ai-snapshot-human") && argc == 4) { AICombatSnapshot(argv[2], argv[3], 5); return true; }
-    if (!std::strcmp(mode, "ai-reaction-guard-suspect") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-reaction-guard-ally") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-reaction-retreat-suspect") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-reaction-fear-suspect") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-reaction-normal-ally") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 4); return true; }
-    if (!std::strcmp(mode, "ai-reaction-normal-alarm") && argc == 4) { AIReactionContactDelivery(argv[2], argv[3], 5); return true; }
-    if (!std::strcmp(mode, "ai-fear-route-calm") && argc == 4) { AIFearRouteRetention(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-fear-route-suspect") && argc == 4) { AIFearRouteRetention(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-fear-route-enemy") && argc == 4) { AIFearRouteRetention(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-fear-route-empty") && argc == 4) { AIFearRouteRetention(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-memo-own") && argc == 4) { AIPassControlEndMemo(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-memo-foreign") && argc == 4) { AIPassControlEndMemo(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-memo-unbound") && argc == 4) { AIPassControlEndMemo(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-memo-restoring") && argc == 4) { AIPassControlEndMemo(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-ai") && argc == 4) { AIPassControlSnapshots(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-start") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-finish") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-realtime") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-cancel") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-null-front") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "player-tbs-dispatch-null-middle") && argc == 4) { PlayerTBSTurnOwnership(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-human") && argc == 4) { AIPassControlSnapshots(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-foreign") && argc == 4) { AIPassControlSnapshots(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-pass-control-repeat") && argc == 4) { AIPassControlSnapshots(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-own-empty") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],0,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-cached") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],1,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-neutral") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],2,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-human") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],3,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-ko") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],4,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-hostile") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],5,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-no-saved-owner") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],7,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-no-world") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],8,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-no-commander") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],9,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-reowned") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],11,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-transition") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],12,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-support-roll-decline") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],13,true); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-own-empty") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-cached") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-neutral") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-human") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-ko") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-hostile") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-none") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-no-saved-owner") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-no-world") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-no-commander") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-tie") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-reowned") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "ai-alarm-target-transition") && argc == 4) { AIAlarmNearestTarget(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-own-missing") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-cached") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-neutral") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-allied") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-hostile") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-far") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-ko") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-human") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-transition") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-no-saved-owner") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-other-saved-owner") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-no-commander") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-no-world") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "ai-alarm-world-reowned") && argc == 4) { AIAlarmWorldQuery(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-live") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-caller-plan-hp") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-enemy-plan-hp") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-recipient-plan-hp") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-caller-ko") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 4); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-enemy-ko") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 5); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-recipient-ko") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 6); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-human-recipient") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 7); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-human-caller") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 8); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-locked") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 9); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-dirty") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 10); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-far") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 11); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-no-enemy") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 12); return true; }
-    if (!std::strcmp(mode, "ai-alarm-delivery-no-caller") && argc == 4) { AIAlarmDelivery(argv[2], argv[3], 13); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-stand") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-crouch") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-prone") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-equal") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-below") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 4); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-zero") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 5); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-ap-cheat") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 6); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-sequence-cheat") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 7); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-calm") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 8); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-enemy") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 9); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-perk") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 10); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-perk-zero") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 11); return true; }
-    if (!std::strcmp(mode, "ai-fear-ap-run") && argc == 4) { AIFearAPReservation(argv[2], argv[3], 12); return true; }
-    if (!std::strcmp(mode, "mission-overlay-readiness")) { MissionOverlayReadiness(); return true; }
-    if (!std::strcmp(mode, "ai-player-mission-readiness")) { AIPlayerMissionReadiness(); return true; }
-    if (!std::strcmp(mode, "sound-icon-visibility")) { OverlayIconVisibility(false); return true; }
-    if (!std::strcmp(mode, "trap-icon-visibility")) { OverlayIconVisibility(true); return true; }
-    if (!std::strcmp(mode, "enemy-icon-visibility")) { Require(argc == 4, "enemy icons require db and res"); EnemyIconVisibility(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "finished-music-silence")) { Require(argc == 3, "finished music requires db"); FinishedMusicSilence(argv[2]); return true; }
-    if (!std::strcmp(mode, "holstered-heavy-weapon-mesh")) { Require(argc == 4, "heavy mesh requires db and res"); HolsteredHeavyWeaponMesh(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "hidden-active-item-mesh")) { Require(argc == 4, "hidden active mesh requires db and res"); HolsteredHeavyWeaponMesh(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "explicit-item-activation-visibility") && argc == 4) { ExplicitItemActivationVisibility(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-item-activation-visibility") && argc == 4) { ExplicitItemActivationVisibility(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "hidden-carried-heavy-mesh")) { Require(argc == 4, "hidden carried mesh requires db and res"); HolsteredHeavyWeaponMesh(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "script-holster-persistence")) { Require(argc == 4, "script holster requires db and res"); ScriptHolsterPersistence(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-holster-policy")) { Require(argc == 4, "movement holster requires db and res"); MovementHolsterPolicy(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "short-inactive-movement")) { Require(argc == 4, "inactive movement requires db and res"); MovementHolsterPolicy(argv[2], argv[3], MovementHolsterCheck::ShortInactive); return true; }
-    if (!std::strcmp(mode, "hidden-active-movement")) { Require(argc == 4, "hidden active movement requires db and res"); MovementHolsterPolicy(argv[2], argv[3], MovementHolsterCheck::HiddenActive); return true; }
-    if (!std::strcmp(mode, "equipment-holster-reset")) { Require(argc == 4, "equipment activation requires db and res"); ExplicitWeaponActivation(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "movement-holster-reset")) { Require(argc == 4, "movement activation requires db and res"); ExplicitWeaponActivation(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "movement-first-step-wait")) { Require(argc == 4, "movement wait requires db and res"); MovementFirstStepWaitTimer(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-collision-hidden-other")) { Require(argc == 4, "collision reveal requires db and res"); MovementCollisionReveal(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "movement-collision-hidden-own")) { Require(argc == 4, "collision reveal requires db and res"); MovementCollisionReveal(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "movement-collision-visible-other")) { Require(argc == 4, "collision reveal requires db and res"); MovementCollisionReveal(argv[2],argv[3],false,false); return true; }
-    if (!std::strcmp(mode, "bullet-decal-scene")) { Require(argc==4,"bullet decal scene requires db and res"); BulletDecalEquipmentTarget(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "bullet-impact-positive") && argc==4) { BulletImpactEffects(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "bullet-impact-stopped") && argc==4) { BulletImpactEffects(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "bullet-impact-rejected") && argc==4) { BulletImpactEffects(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "bullet-impact-visual-exit") && argc==4) { BulletImpactEffects(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "bullet-impact-other-receiver") && argc==4) { BulletImpactEffects(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "bullet-impact-blood-off") && argc==4) { BulletImpactEffects(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "bullet-impact-nonblood-off") && argc==4) { BulletImpactEffects(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "bullet-impact-surface-exit") && argc==4) { BulletImpactEffects(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "bullet-impact-floor") && argc==4) { BulletImpactEffects(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "bullet-impact-disabled") && argc==4) { BulletImpactEffects(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "bullet-impact-unit-disabled") && argc==4) { BulletImpactEffects(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "bullet-impact-null-armor") && argc==4) { BulletImpactEffects(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "bullet-impact-dodge-order") && argc==4) { BulletImpactEffects(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "bullet-decal-human")) { Require(argc==4,"bullet decal requires db and res"); BulletDecalEquipmentTarget(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "bullet-decal-panzerklein")) { Require(argc==4,"bullet decal requires db and res"); BulletDecalEquipmentTarget(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "movement-rotation-create-wire")) { Require(argc==4,"rotation queue requires db and res"); MovementRotationQueueWire(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "movement-rotation-cancel-wire")) { Require(argc==4,"rotation queue requires db and res"); MovementRotationQueueWire(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "movement-rotation-reroute-wire")) { Require(argc==4,"rotation queue requires db and res"); MovementRotationQueueWire(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "movement-rotate-continuation")) { Require(argc==4,"rotate continuation requires db and res"); MovementRerouteContinuation(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "movement-strafe-continuation")) { Require(argc==4,"strafe continuation requires db and res"); MovementRerouteContinuation(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "movement-waiting-reroute")) { Require(argc==4,"waiting reroute requires db and res"); MovementBlockedWalkingTrajectory(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "movement-reroute-final-step")) { Require(argc==4,"reroute final step requires db and res"); MovementRerouteFinalStep(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-end-rotate-wire")) { Require(argc==4,"end rotate requires db and res"); MovementEndRotateWire(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "movement-legacy-end-rotate-wire")) { Require(argc==4,"legacy end rotate requires db and res"); MovementEndRotateWire(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "movement-blocked-walking")) { Require(argc == 4, "blocked movement requires db and res"); MovementBlockedWalkingTrajectory(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-terminal-finished")) { Require(argc == 4, "terminal movement requires db and res"); MovementTerminalCompletion(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "movement-terminal-failed")) { Require(argc == 4, "terminal movement requires db and res"); MovementTerminalCompletion(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "movement-action-camera")) { Require(argc == 4, "movement camera requires db and res"); MovementActionCamera(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-reload") && argc==4) { CannonPersonalPose(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-no-reload") && argc==4) { CannonPersonalPose(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-unconscious") && argc==4) { CannonPersonalPose(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-dead") && argc==4) { CannonPersonalPose(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-cancel") && argc==4) { CannonPersonalPose(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "cannon-personal-pose-restored") && argc==4) { CannonPersonalPose(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "cannon-dismount-live") && argc==4) { CannonDismountClip(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "cannon-dismount-unconscious") && argc==4) { CannonDismountClip(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "cannon-dismount-dead") && argc==4) { CannonDismountClip(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "cannon-dismount-restored") && argc==4) { CannonDismountClip(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ladder-door-path-entry") && argc==4) { LadderDoorPath(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ladder-door-path-aligned") && argc==4) { LadderDoorPath(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ladder-door-path-move") && argc==4) { LadderDoorPath(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ladder-door-path-turn") && argc==4) { LadderDoorPath(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "animation-reseat-write-legacy") && argc==5) { WriteLegacyAnimationWalk(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "animation-reseat-ladder-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "animation-reseat-ladder-stop") && argc==4) { AnimationReseat(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "animation-reseat-restored-ladder-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "animation-reseat-restored-ladder-stop") && argc==4) { AnimationReseat(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "animation-reseat-walk-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "animation-reseat-walk-stop") && argc==4) { AnimationReseat(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "animation-reseat-turn-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "animation-reseat-turn-stop") && argc==4) { AnimationReseat(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "animation-reseat-end-turn-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "animation-reseat-end-turn-stop") && argc==4) { AnimationReseat(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "animation-reseat-aim-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "animation-reseat-aim-stop") && argc==4) { AnimationReseat(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "animation-reseat-cannon-recalc") && argc==4) { AnimationReseat(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "animation-reseat-cannon-stop") && argc==4) { AnimationReseat(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "animation-reseat-legacy-walk-recalc") && argc==5) { AnimationReseat(argv[2],argv[3],14,argv[4]); return true; }
-    if (!std::strcmp(mode, "animation-reseat-legacy-walk-stop") && argc==5) { AnimationReseat(argv[2],argv[3],15,argv[4]); return true; }
-    if (!std::strcmp(mode, "cannon-exit-alive")) { Require(argc==4, "cannon exit requires db and res"); CannonExitIncapacitated(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "cannon-exit-unconscious")) { Require(argc==4, "cannon exit requires db and res"); CannonExitIncapacitated(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "cannon-exit-dead")) { Require(argc==4, "cannon exit requires db and res"); CannonExitIncapacitated(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "cannon-entry-legacy-write") && argc==5) { WriteLegacyCannonEntryFixture(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "cannon-entry-legacy") && argc==5) { LegacyCannonEntryCompletion(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "cannon-entry-completion")) { Require(argc==4, "cannon completion requires db and res"); CannonEntryCompletion(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-look") && argc == 4) { AIMountedRoute(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-path") && argc == 4) { AIMountedRoute(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-wish") && argc == 4) { AIMountedRoute(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-strafe") && argc == 4) { AIMountedRoute(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-hide") && argc == 4) { AIMountedRoute(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-unmounted") && argc == 4) { AIMountedRoute(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-shoot-mode") && argc == 4) { AIMountedRoute(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-wait") && argc == 4) { AIMountedRoute(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-mounted-route-restored") && argc == 4) { AIMountedRoute(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-cannon-undock-plan-live") && argc == 4) { AICannonUndockPlan(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cannon-undock-plan-null-log") && argc == 4) { AICannonUndockPlan(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cannon-undock-plan-no-cannon") && argc == 4) { AICannonUndockPlan(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cannon-undock-plan-null-server") && argc == 4) { AICannonUndockPlan(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cannon-undock-plan-invalid-server") && argc == 4) { AICannonUndockPlan(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "cannon-entry-animation")) { Require(argc == 4, "cannon animation requires db and res"); CannonEntryAnimation(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mounted-reload-weapon")) { Require(argc == 4, "mounted reload requires db and res"); MountedReloadWeapon(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "queued-aim-0") && argc==4) { QueuedAim(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "queued-aim-1") && argc==4) { QueuedAim(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "queued-aim-2") && argc==4) { QueuedAim(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "queued-aim-3") && argc==4) { QueuedAim(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "queued-aim-4") && argc==4) { QueuedAim(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "queued-aim-5") && argc==4) { QueuedAim(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "queued-aim-6") && argc==4) { QueuedAim(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "queued-aim-7") && argc==4) { QueuedAim(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "queued-aim-8") && argc==4) { QueuedAim(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "queued-aim-9") && argc==4) { QueuedAim(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "queued-aim-10") && argc==4) { QueuedAim(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "queued-aim-11") && argc==4) { QueuedAim(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "queued-aim-12") && argc==4) { QueuedAim(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "queued-aim-13") && argc==4) { QueuedAim(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "queued-aim-14") && argc==4) { QueuedAim(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "queued-aim-15") && argc==4) { QueuedAim(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "queued-aim-16") && argc==4) { QueuedAim(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "queued-aim-17") && argc==4) { QueuedAim(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "queued-aim-18") && argc==4) { QueuedAim(argv[2],argv[3],18); return true; }
-    if (!std::strcmp(mode, "queued-aim-19") && argc==4) { QueuedAim(argv[2],argv[3],19); return true; }
-    if (!std::strcmp(mode, "burst-preview-0") && argc==4) { BurstPreview(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "burst-preview-1") && argc==4) { BurstPreview(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "burst-preview-2") && argc==4) { BurstPreview(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "burst-preview-3") && argc==4) { BurstPreview(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "burst-preview-4") && argc==4) { BurstPreview(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "burst-preview-5") && argc==4) { BurstPreview(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "burst-preview-6") && argc==4) { BurstPreview(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "burst-preview-7") && argc==4) { BurstPreview(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "burst-preview-8") && argc==4) { BurstPreview(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "burst-preview-9") && argc==4) { BurstPreview(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "burst-preview-10") && argc==4) { BurstPreview(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "burst-preview-11") && argc==4) { BurstPreview(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "burst-preview-12") && argc==4) { BurstPreview(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "burst-preview-13") && argc==4) { BurstPreview(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "burst-preview-14") && argc==4) { BurstPreview(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "burst-preview-15") && argc==4) { BurstPreview(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "burst-preview-16") && argc==4) { BurstPreview(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "burst-preview-17") && argc==4) { BurstPreview(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "preparation-ap-0") && argc==4) { WeaponPreparation(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "preparation-ap-1") && argc==4) { WeaponPreparation(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "preparation-ap-2") && argc==4) { WeaponPreparation(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "preparation-ap-3") && argc==4) { WeaponPreparation(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "preparation-ap-4") && argc==4) { WeaponPreparation(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "preparation-ap-5") && argc==4) { WeaponPreparation(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "preparation-ap-6") && argc==4) { WeaponPreparation(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "preparation-ap-7") && argc==4) { WeaponPreparation(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "preparation-ap-8") && argc==4) { WeaponPreparation(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "preparation-ap-9") && argc==4) { WeaponPreparation(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "preparation-ap-10") && argc==4) { WeaponPreparation(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "preparation-ap-11") && argc==4) { WeaponPreparation(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "reserved-ap-0") && argc==4) { ReservedAP(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "reserved-ap-1") && argc==4) { ReservedAP(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "reserved-ap-2") && argc==4) { ReservedAP(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "reserved-ap-3") && argc==4) { ReservedAP(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "reserved-ap-4") && argc==4) { ReservedAP(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "reserved-ap-5") && argc==4) { ReservedAP(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "reserved-ap-6") && argc==4) { ReservedAP(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "reserved-ap-7") && argc==4) { ReservedAP(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "reserved-ap-8") && argc==4) { ReservedAP(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "reserved-ap-9") && argc==4) { ReservedAP(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "reserved-ap-10") && argc==4) { ReservedAP(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "reserved-ap-11") && argc==4) { ReservedAP(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "reserved-ap-12") && argc==4) { ReservedAP(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "reserved-ap-13") && argc==4) { ReservedAP(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "reserved-ap-14") && argc==4) { ReservedAP(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "reserved-ap-15") && argc==4) { ReservedAP(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "reserved-ap-16") && argc==4) { ReservedAP(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "reserved-ap-17") && argc==4) { ReservedAP(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "approach-retry-0") && argc==4) { ApproachRetry(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "approach-retry-1") && argc==4) { ApproachRetry(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "approach-retry-2") && argc==4) { ApproachRetry(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "approach-retry-3") && argc==4) { ApproachRetry(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "approach-retry-4") && argc==4) { ApproachRetry(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "approach-retry-5") && argc==4) { ApproachRetry(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "approach-retry-6") && argc==4) { ApproachRetry(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "approach-retry-7") && argc==4) { ApproachRetry(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "pickup-radii-0") && argc==4) { PickupRadii(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "pickup-radii-1") && argc==4) { PickupRadii(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "pickup-radii-2") && argc==4) { PickupRadii(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "pickup-radii-3") && argc==4) { PickupRadii(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "pickup-radii-4") && argc==4) { PickupRadii(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "pickup-radii-5") && argc==4) { PickupRadii(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "pickup-radii-6") && argc==4) { PickupRadii(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "pickup-radii-7") && argc==4) { PickupRadii(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "pickup-radii-8") && argc==4) { PickupRadii(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "pickup-radii-9") && argc==4) { PickupRadii(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "pickup-radii-10") && argc==4) { PickupRadii(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "pickup-radii-11") && argc==4) { PickupRadii(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "standing-talk-0") && argc==4) { StandingTalk(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "standing-talk-1") && argc==4) { StandingTalk(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "standing-talk-2") && argc==4) { StandingTalk(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "standing-talk-3") && argc==4) { StandingTalk(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "standing-talk-4") && argc==4) { StandingTalk(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "standing-talk-5") && argc==4) { StandingTalk(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "standing-talk-6") && argc==4) { StandingTalk(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "standing-talk-7") && argc==4) { StandingTalk(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "standing-talk-8") && argc==4) { StandingTalk(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "standing-talk-9") && argc==4) { StandingTalk(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-0") && argc==4) { NearbyPickup(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-1") && argc==4) { NearbyPickup(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-2") && argc==4) { NearbyPickup(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-3") && argc==4) { NearbyPickup(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-4") && argc==4) { NearbyPickup(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-5") && argc==4) { NearbyPickup(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-6") && argc==4) { NearbyPickup(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-7") && argc==4) { NearbyPickup(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-8") && argc==4) { NearbyPickup(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-9") && argc==4) { NearbyPickup(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-10") && argc==4) { NearbyPickup(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-11") && argc==4) { NearbyPickup(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "nearby-pickup-12") && argc==4) { NearbyPickup(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "ready-action-0") && argc==4) { ReadyAction(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ready-action-1") && argc==4) { ReadyAction(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ready-action-2") && argc==4) { ReadyAction(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ready-action-3") && argc==4) { ReadyAction(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ready-action-4") && argc==4) { ReadyAction(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ready-action-5") && argc==4) { ReadyAction(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ready-action-6") && argc==4) { ReadyAction(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ready-action-7") && argc==4) { ReadyAction(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ready-action-8") && argc==4) { ReadyAction(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ready-action-9") && argc==4) { ReadyAction(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "ready-action-10") && argc==4) { ReadyAction(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "holstered-reload-preparation")) { Require(argc == 4, "reload preparation requires db and res"); HolsteredReloadPreparation(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "empty-clip-attack-entry") && argc == 4) { EmptyClipAttackEntry(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "invalid-action-cache-query") && argc == 4) { EmptyClipAttackEntry(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "object-trap-placement-cursor") && argc == 3) { PlacementCursor(argv[2]); return true; }
-    if (!std::strcmp(mode, "mine-placement-cursor") && argc == 3) { PlacementCursor(argv[2],true); return true; }
-    if (!std::strcmp(mode, "reload-action-wire")) { Require(argc == 4, "reload wire requires db and res"); ReloadActionWire(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "pain-voice-owner")) { Require(argc == 4, "pain voice requires db and res"); PainVoiceOwner(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "unconscious-pain-voice")) { Require(argc == 4, "pain eligibility requires db and res"); PainVoiceOwner(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "world-ui-refresh-latch")) { Require(argc == 4, "world UI refresh requires db and res"); WorldUIRefreshLatch(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "follow-camera-command-policy")) { Require(argc==3,"follow-camera command policy requires mode"); FollowCameraCommandPolicy(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "dialogue-camera-filter")) { CinematicCameraCommands(0); return true; }
-    if (!std::strcmp(mode, "movie-camera-filter")) { CinematicCameraCommands(1); return true; }
-    if (!std::strcmp(mode, "fade-camera-filter")) { CinematicCameraCommands(2); return true; }
-    if (!std::strcmp(mode, "completed-zone-recommendation")) { CompletedZoneRecommendation(); return true; }
-    if (!std::strcmp(mode, "perk-tooltip-parameters")) { PerkTooltipParameters(); return true; }
-    if (!std::strcmp(mode, "ambient-variant-empty")) { Require(argc == 3, "ambient variant requires mode"); AmbientVariantEmpty(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "mechanical-step-sound")) { MechanicalStepSound(); return true; }
-    if (!std::strcmp(mode, "lua-empty-default")) { EmptyLuaDefault(); return true; }
-    if (!std::strcmp(mode, "missing-lua-global-warning")) { MissingLuaGlobalWarning(); return true; }
-    if (!std::strcmp(mode, "smart-aimer-boundary")) { SmartAimerBoundary(); return true; }
-    if (!std::strcmp(mode, "restored-portrait-selection")) { RestoredPortraitPanel(false); return true; }
-    if (!std::strcmp(mode, "restored-empty-portraits")) { RestoredPortraitPanel(true); return true; }
-    if (!std::strcmp(mode, "edit-escape-cancel")) { EditKeyboardRouting(true); return true; }
-    if (!std::strcmp(mode, "edit-keyboard-edges")) { EditKeyboardRouting(false); return true; }
-    if (!std::strcmp(mode, "native-cursor-position")) { NativeCursorPositioning(); return true; }
-    if (!std::strcmp(mode, "disabled-cursor-input")) { DisabledCursorInput(); return true; }
-    if (!std::strcmp(mode, "exit-menu-save-visibility") && argc == 4) { ExitMenuSavePermission(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "exit-menu-save-shortcut") && argc == 4) { ExitMenuSavePermission(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "main-menu-load-save-tab") && argc == 4) { MainMenuLoadSaveTab(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-legacy-fixture-write") && argc == 5) { WriteLegacyChapterFixture(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "script-sound-start-2d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],false,false,500); return true; }
-    if (!std::strcmp(mode, "script-sound-start-3d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],true,false,500); return true; }
-    if (!std::strcmp(mode, "script-sound-unassigned-2d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "script-sound-unassigned-3d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "script-sound-stop-2d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "script-sound-stop-3d") && argc == 4) { ScriptSoundStop(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "backdrop-script-audio-2d") && argc == 4) { BackdropScriptAudio(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "main-menu-map-script") && argc == 4) { MainMenuMapScript(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "main-menu-authored-script") && argc == 4) { MainMenuMapScript(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "main-menu-script-cadence") && argc == 4) { MainMenuMapScript(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "mission-loading-input") && argc == 4) { MissionLoadingInput(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-save-policy") && argc==4) { MissionSavePolicy(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-network-save-policy") && argc==4) { MissionSavePolicy(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "ai-unit-flash") && argc==4) { AIUnitFlash(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "body-hover-labels") && argc==4) { BodyHoverLabels(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "forced-state-cursor-caption") && argc==4) { ForcedAttackTooltip(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "forced-attack-tooltip") && argc==4) { ForcedAttackTooltip(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "hotseat-keyboard") && argc==4) { HotseatDialogTemplate(argv[2],argv[3],false,true,true); return true; }
-    if (!std::strcmp(mode, "hotseat-keyboard-legacy") && argc==4) { HotseatDialogTemplate(argv[2],argv[3],true,true,true); return true; }
-    if (!std::strcmp(mode, "hotseat-handoff") && argc==4) { HotseatDialogTemplate(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "hotseat-handoff-legacy") && argc==4) { HotseatDialogTemplate(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "hotseat-dialog-legacy") && argc==4) { HotseatDialogTemplate(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "hotseat-dialog-template") && argc==4) { HotseatDialogTemplate(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-restart-menu") && argc==4) { MissionRestartMenu(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-network-restart-menu") && argc==4) { MissionRestartMenu(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "mission-save-menu") && argc == 4) { MissionSaveMenu(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-quick-save") && argc == 4) { MissionSaveMenu(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "stored-aura-evasion")) { Require(argc==5,"stored aura requires db/resources/mode"); StoredAuraEvasion(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-attacker-ignore")) { Require(argc==5,"melee ignore requires db/resources/mode"); NativeMeleeAttackerIgnore(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-object-melee-route")) { Require(argc==5,"object melee route requires db/resources/mode"); NativeObjectMeleeRoute(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-object-melee-save")) { Require(argc==5,"object melee requires db/resources/mode"); const int selected=std::atoi(argv[4]); if(selected<6)NativeObjectMeleeSave(argv[2],argv[3],selected);else {Require(selected==6 || selected==7,"unknown object melee filter mode");NativeMeleeTargetFilter(argv[2],argv[3],selected==6?0:3,true);} return true; }
-    if (!std::strcmp(mode, "native-melee-target-filter")) { Require(argc==5,"melee filter requires db/resources/mode"); NativeMeleeTargetFilter(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-world-context")) { Require(argc==5,"melee world requires db/resources/mode"); NativeMeleeWorldContext(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-plain-ray-route")) { Require(argc==5,"plain ray requires db/resources/mode"); NativePlainRayRoute(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-miss-gate")) { Require(argc==5,"melee miss requires db/resources/mode"); NativeMeleeMissGate(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-fragment-speed")) { Require(argc==5,"fragment speed requires db/resources/mode"); NativeFragmentSpeed(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "scenario-attack-knockout")) { Require(argc==5,"scenario knockout requires db/resources/mode"); ScenarioAttackKnockout(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "scenario-carrier-destroyed")) { Require(argc==5,"carrier notification requires db/resources/mode"); ScenarioCarrierDestroyed(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "terrain-grass-floor")) { Require(argc==5,"terrain grass requires db/resources/mode"); TerrainGrassFloor(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "world-victim-aura")) { Require(argc==5,"world aura requires db/resources/mode"); WorldVictimAuraScope(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "aura-player-ownership")) { Require(argc==5,"aura ownership requires db/resources/mode"); AuraPlayerOwnership(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "explosion-evasion")) { Require(argc==5,"explosion evasion requires db/resources/mode"); ExplosionEvasionPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "unsigned-ic-chance")) { Require(argc==5,"unsigned IC requires db/resources/mode"); UnsignedICChance(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "incidental-damage-base")) { Require(argc==5,"incidental damage requires db/resources/mode"); IncidentalDamageBase(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "faster-targeting")) { Require(argc==5,"targeting73 requires db/resources/mode"); FasterTargetingPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "targeting-base")) { Require(argc==5,"targeting base requires db/resources/mode"); TargetingBaseFormula(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "additive-order")) { Require(argc==5,"additive order requires db/resources/mode"); AdditiveOrderRegression(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "live-familiarity")) { Require(argc==5,"live familiarity requires db/resources/mode"); LiveWeaponFamiliarity(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "explosive-modifier-math")) { Require(argc==3,"explosion modifier requires mode"); ExplosiveModifierMath(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "cheap-grenade-ap")) { Require(argc==5,"grenade43 requires db/resources/mode"); CheapGrenadeAPPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "grenade-table-ap")) { Require(argc==5,"grenade table requires db/resources/mode"); GrenadeTableAP(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "cheap-knife-throw-ap")) { Require(argc==5,"knife43 requires db/resources/mode"); CheapKnifeThrowAPPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "throw-knife-base-ap")) { Require(argc==5,"throw base requires db/resources/mode"); ThrowKnifeBaseAP(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "better-evasion")) { Require(argc==5,"evasion40 requires db/resources/mode"); BetterEvasionPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "cheap-melee-ap")) { Require(argc==5,"melee32 requires db/resources/mode"); CheapMeleeAPPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "corpse-tracker-ap")) { Require(argc==5,"corpse42 requires db/resources/mode"); CorpseTrackerAPPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "crouch-costs-walk")) { Require(argc==5,"crouch35 requires db/resources/mode"); CrouchCostsWalkPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "prone-costs-crouch")) { Require(argc==5,"prone34 requires db/resources/mode"); ProneCostsCrouchPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "pk-unsupported-pose")) { Require(argc==5,"PK pose cost requires db/resources/mode"); PKUnsupportedPoseCost(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "observer-stealth")) { Require(argc==5,"observer75 requires db/resources/mode"); ObserverStealthPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "better-spotting")) { Require(argc==5,"spotting requires db/resources/mode"); BetterSpottingPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-xp-threshold-pc24")) { Require(argc==4,"XP threshold requires db/mode"); NativeXPThresholdPC24(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-kill-reward-quote")) { Require(argc==4,"reward quote requires db/mode"); NativeKillRewardQuote(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-d1-precision")) { Require(argc==4,"D1 precision requires db/mode"); NativeD1Precision(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-grenade-range-stance")) { Require(argc==5,"grenade range/stance requires db/resources/mode"); NativeGrenadeRangeStance(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-grenade-hide-launch")) { Require(argc==5,"grenade hide requires db/resources/mode"); NativeGrenadeHideLaunch(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-grenade-pk-launch")) { Require(argc==5,"grenade PK requires db/resources/mode"); NativeGrenadePKLaunch(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-particle-atlas-margin")) { Require(argc==5,"atlas margin requires db/resources/mode"); NativeParticleAtlasMargin(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-grass-atlas-margin")) { Require(argc==5,"atlas margin requires db/resources/mode"); NativeGrassAtlasMargin(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-floor-culling")) {Require(argc==3,"floor culling requires case");NativeFloorCulling(std::atoi(argv[2]));return true;}
-    if (!std::strcmp(mode, "native-integer-shadow-depth")) { Require(argc==3,"integer shadow depth requires mode"); NativeIntegerShadowDepth(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-ally-cover-cache")) { Require(argc==5,"ally cache requires db/res/mode"); NativeAllyCoverCache(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ally-raster-safety")) { Require(argc==5,"ally safety requires db/res/mode"); NativeAllyRasterSafety(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-wounded-ai-scared")) { Require(argc==5,"wounded AI requires db/res/mode"); NativeWoundedAIScared(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-wounded-ai-contacts")) { Require(argc==5,"fear contacts requires db/res/mode"); NativeWoundedAIContacts(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-wounded-ai-retreat")) { Require(argc==5,"fear retreat requires db/res/mode"); NativeWoundedAIRetreat(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tooltip-delay")) { Require(argc==5,"tooltip delay requires db/res/mode"); NativeTooltipDelay(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-reach-preview") && argc==5) { MeleeReachPreview(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-preview-rocket-cover") && argc==5) { PreviewRocketCover(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-preview-object-wire") && argc==4) { PreviewObjectWire(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "native-preview-object-facing") && argc==5) { PreviewObjectFacing(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-preview-command-object") && argc==5) { PreviewCommandObject(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-preview-dispatch") && argc==5) { PreviewDispatch(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-preview-firstturn-lua") && argc==5) { PreviewFirstTurnLua(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tile-shot-preview") && argc==5) { TileShotPreview(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tile-cover-origin") && argc==5) { TileCoverOrigin(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ledge-retreat") && argc==4) { NativeLedgeRetreat(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "native-inactive-door-turn") && argc==5) { InactiveDoorTurn(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-selector-preview") && argc==5) { PreviewMeleeSelector(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-unit-facing-preview") && argc==5) { PreviewUnitFacing(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-directed-attack-pose")) { Require(argc==5,"directed attack pose requires db/resources/mode"); NativeDirectedAttackPose(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-preview-hull")) { Require(argc==5,"melee preview hull requires db/resources/mode"); NativeMeleePreviewHull(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-dead-pk-support")) { Require(argc==5,"PK support requires db/resources/mode"); NativeDeadPKSupport(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-object-hover")) { Require(argc==5,"object hover requires db/resources/mode"); NativeObjectHoverAttack(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-smooth-relocation")) { Require(argc==5,"smooth relocation requires db/resources/mode"); NativeSmoothRelocation(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-unit-aware-pk")) { Require(argc==5,"unit-aware PK control requires db/resources/mode"); NativeUnitAwarePKControl(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-unit-aware-waypoint")) { Require(argc==5,"unit-aware waypoint requires db/resources/mode"); NativeUnitAwareWaypointPlacement(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-unit-aware-deploy")) { Require(argc==5,"unit-aware deploy requires db/resources/mode"); NativeUnitAwareDeployment(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-explosive-clearance")) { Require(argc==5,"explosive clearance requires db/resources/mode"); NativeExplosiveClearance(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-explosive-groups")) { Require(argc==5,"explosive groups requires db/resources/mode"); NativeExplosiveGroups(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-scenario-defeat")) { Require(argc==5,"scenario defeat requires db/resources/mode"); NativeScenarioDefeat(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-match-defeat")) { Require(argc==5,"match defeat requires db/resources/mode"); NativeMatchDefeat(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "cover-legacy-ray-wire")) { CoverLegacyRayWire(); return true; }
-    if (!std::strcmp(mode, "native-attack-session")) { Require(argc==5,"attack session requires db/resources/mode"); NativeAttackSession(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-hero-defeat")) { Require(argc==5,"hero defeat requires db/resources/mode"); NativeHeroDefeat(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-hotseat-equipment-flow")) { Require(argc==5,"hotseat equipment flow requires db/resources/mode"); NativeHotseatEquipmentFlow(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-hotseat-setup")) { Require(argc==5,"hotseat setup requires db/resources/mode"); NativeHotseatSetup(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ai-merc-addplayer")) { Require(argc==5,"AI merc AddPlayer requires db/resources/mode"); NativeAIMercAddPlayer(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-group-waypoint")) { Require(argc==5,"group waypoint requires db/resources/mode"); NativeGroupWaypoint(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-world-waypoint-route")) { Require(argc==5,"world waypoint route requires db/resources/mode"); NativeWorldWaypointRoute(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-placement-reservations")) { Require(argc==5,"placement reservations requires db/resources/mode"); NativePlacementReservations(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-health-knockout")) { Require(argc==5,"health knockout requires db/resources/mode"); NativeHealthKnockout(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-healed-damage")) { Require(argc==5,"healed damage requires db/resources/mode"); NativeHealedDamage(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-unaware-critical")) { Require(argc==5,"unaware critical requires db/resources/mode"); NativeUnawareCritical(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-healing-pose")) {Require(argc==5,"healing requires db/resources/case");NativeHealingPose(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-hero-seven")) {Require(argc==5,"hero requires db/resources/case");NativeHeroSeven(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-temporary-companions")) {Require(argc==5,"temporary companions require db/resources/case");NativeTemporaryCompanions(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-subzone-transition")) { Require(argc==5,"subzone transition requires db/resources/mode"); NativeSubzoneTransition(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-store-passage")) { Require(argc==5,"store passage requires db/resources/mode"); NativeStorePassage(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-authored-light")) { Require(argc==5,"authored light requires db/resources/mode"); NativeAuthoredLight(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-foot-support")) { Require(argc==5,"foot support requires db/resources/mode"); if(std::atoi(argv[4])<4)NativeFootSupport(argv[2],argv[3],std::atoi(argv[4]));else NativeFootSupportProducer(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-cinematic-floor-range")) { Require(argc==5,"cinematic range requires db/resources/mode"); NativeCinematicFloorRange(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-camera-floor-owner")) { Require(argc==5,"camera floor ownership requires db/res/mode"); NativeCameraFloorOwner(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-cached-point-shadow-flag")) { Require(argc==5,"cached point flags require db/res/mode"); NativeCachedPointShadowFlag(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-menu-idle-demo")) { Require(argc==5,"menu idle requires db/res/mode"); NativeMenuIdleDemo(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-autoplay-presentation")) { Require(argc==5,"autoplay presentation requires db/res/mode"); NativeAutoPlayPresentation(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-autoplay-lifecycle")) { Require(argc==5,"autoplay lifecycle requires db/res/mode"); NativeAutoPlayLifecycle(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-autoplay-squads")) { Require(argc==5,"autoplay squads require db/res/mode"); NativeAutoPlaySquads(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tooltip-placement")) { Require(argc==5,"tooltip placement requires db/res/mode"); NativeTooltipPlacement(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ally-ray-classification")) { Require(argc==5,"ally ray requires db/res/mode"); NativeAllyRayClassification(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ai-cover-depth")) { Require(argc==5,"native AI policy requires db/resources/mode"); NativeAICoverDepth(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-path-wave-flags")) { Require(argc==5,"native AI policy requires db/resources/mode"); NativePathWaveFlags(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ai-flank-wave")) { Require(argc==5,"native AI policy requires db/resources/mode"); NativeAIFlankWave(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-cover-whole-center")) { Require(argc==5,"cover policy requires db/resources/mode"); NativeCoverFramingPolicy(argv[2],argv[3],std::atoi(argv[4]),false); return true; }
-    if (!std::strcmp(mode, "native-cover-projection-extent")) { Require(argc==5,"cover policy requires db/resources/mode"); NativeCoverFramingPolicy(argv[2],argv[3],std::atoi(argv[4]),true); return true; }
-    if (!std::strcmp(mode, "native-cover-range-policy")) { Require(argc==5,"cover policy requires db/resources/mode"); NativeCoverRangePolicy(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-rpg-ownership-damage")) { Require(argc==5,"ownership damage requires db/resources/mode"); NativeRPGOwnershipDamage(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-rpg-ownership-AI")) { Require(argc==5,"heard AI requires db/resources/mode"); NativeRPGOwnershipAI(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-heard-AI-camera")) { Require(argc==5,"heard AI requires db/resources/mode"); NativeHeardAICamera(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-hearing-probability")) { Require(argc==4,"hearing/noise requires db[/resources]/mode"); NativeHearingProbability(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-hearing-practice")) { Require(argc==4,"hearing/noise requires db[/resources]/mode"); NativeHearingPractice(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-movement-noise")) { Require(argc==5,"hearing/noise requires db[/resources]/mode"); NativeMovementNoise(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-pk-collapse")) { Require(argc==5,"PK collapse requires db/resources/mode"); NativePKCollapse(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-pk-corpse-gate")) { Require(argc==5,"PK corpse gate requires db/resources/mode"); NativePKCorpseGate(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-pk-pilot-exit")) { Require(argc==5,"PK pilot exit requires db/resources/mode"); NativePKPilotExit(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-pk-hide-gate")) { Require(argc==5,"PK hide gate requires db/resources/mode"); NativePKHideGate(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-camera-framing-bridge")) { Require(argc==5,"camera bridge requires db/resources/mode"); NativeCameraFramingBridge(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-context-modlinks")) { Require(argc==5,"context modlinks requires db/resources/mode"); NativeContextModLinks(argv[2],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-context-trap")) { Require(argc==5,"context trap requires db/resources/mode"); NativeContextTrap(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-cached-lighting-pipeline")) {Require(argc==5,"cached lighting pipeline requires db/resources/case");NativeCachedLightingPipeline(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-runtime-input")) {Require(argc==5,"runtime input requires db/resources/case");NativeRuntimeInputSettings(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-deferred-turns")) {Require(argc==5,"deferred turns requires db/resources/case");NativeDeferredTurns(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-loot-hotseat")) {Require(argc==5,"hotseat requires db/resources/case");NativeLootHotseat(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-shared-globals")) {Require(argc==3,"shared globals requires case");NativeSharedGlobals(std::atoi(argv[2]));return true;}
-    if (!std::strcmp(mode, "native-loot-records")) {Require(argc==5,"loot requires db/resources/case");NativeLootRecords(argv[2],argv[3],std::atoi(argv[4]));return true;}
-    if (!std::strcmp(mode, "native-inactive-swap")) { Require(argc==5,"inactive swap requires db/resources/mode"); NativeInactiveSwap(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-context-swap")) { Require(argc==5,"context swap requires db/resources/mode"); NativeContextSwap(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-context-end-turn")) { Require(argc==5,"context end-turn requires db/resources/mode"); NativeContextEndTurn(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-context-clue")) { Require(argc==5,"context clue requires db/resources/mode"); NativeContextClue(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-fractional-ui-pixels")) { Require(argc==5,"fractional UI pixels requires db/resources/mode"); NativeFractionalUIPixels(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "automatic-camera-poi")) { Require(argc==5,"automatic camera requires db/resources/mode"); NativeAutomaticCameraPOI(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "automatic-camera-fov")) { Require(argc==5,"automatic camera requires db/resources/mode"); NativeAutomaticCameraFOV(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "automatic-camera-following")) { Require(argc==5,"automatic camera requires db/resources/mode"); NativeAutomaticCameraFollowing(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "automatic-camera-mission")) { Require(argc==5,"automatic camera requires db/resources/mode"); NativeAutomaticCameraMission(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-camera-candidate")) { Require(argc==3,"camera candidate requires mode"); NativeCameraCandidate(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-camera-slomo-window")) { Require(argc==5,"camera slomo requires db/resources/mode"); NativeCameraSloMoWindow(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-camera-framing")) { Require(argc==3,"camera framing requires mode"); NativeCameraFraming(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-held-grenade-priority")) { Require(argc==5,"held grenade priority requires db/resources/mode"); NativeHeldGrenadePriority(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-grenade-fuse")) { Require(argc==5,"grenade fuse requires db/resources/mode"); NativeGrenadeFuse(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-grenade-physics")) { Require(argc==5,"grenade range/stance requires db/resources/mode"); NativeGrenadePhysics(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-shared-grenade-accuracy")) { Require(argc==5,"shared grenade accuracy requires db/resources/mode"); NativeSharedGrenadeAccuracy(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-shared-melee-skill")) { Require(argc==4,"shared melee skill requires db/mode"); NativeSharedMeleeSkill(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-shared-accuracy")) { Require(argc==4,"shared accuracy requires db/mode"); NativeSharedAccuracy(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-accuracy-movement-range")) { Require(argc==4,"accuracy movement/range requires db/mode"); NativeAccuracyMovementRange(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-extra-round-ap")) { Require(argc==4,"extra-round AP requires db/mode"); NativeExtraRoundAP(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-hide-practice")) { Require(argc==5,"Hide practice requires db/resources/mode"); NativeHidePractice(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-medical-engineering-practice")) { Require(argc==4,"action practice requires db/mode"); NativeMedicalEngineeringPractice(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-learning-perk-training")) { Require(argc==4,"learning training requires db/mode"); NativeLearningPerkTraining(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-associated-attribute-training")) { Require(argc==4,"associated training requires db/mode"); NativeAssociatedAttributeTraining(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-dynamic-skill-rounding")) { Require(argc==3,"dynamic rounding requires mode"); NativeDynamicSkillRounding(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-dynamic-skill-upgrade")) { Require(argc==3,"dynamic skill upgrade requires mode"); NativeDynamicSkillUpgrade(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-fractional-skill-training")) { Require(argc==4,"fractional training requires db/mode"); NativeFractionalSkillTraining(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "unhide-base")) { Require(argc==5,"unhide base requires db/resources/mode"); UnhideBasePrecision(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "disarm-traps")) { Require(argc==5,"disarm requires db/resources/mode"); DisarmTrapsPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "classless-perk")) { Require(argc==5,"classless perk requires db/resources/mode"); ClasslessPerkQuery(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "difficult-traps")) { Require(argc==5,"trap difficulty requires db/resources/mode"); DifficultTrapsPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "zeroing-bonus")) { Require(argc==5,"zeroing bonus requires db/resources/mode"); ZeroingBonusPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "best-shooting-pose")) { Require(argc==5,"best pose requires db/resources/mode"); BestShootingPosePerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "perfect-engineering-tool")) { Require(argc==5,"perfect engineering requires db/resources/mode"); PerfectEngineeringToolEligibility(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "first-turn-perk")) { Require(argc==5,"first-turn perk requires db/resources/mode"); FirstTurnPenaltyPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "grenade-unit-first-turn")) { Require(argc==5,"grenade unit-turn requires db/resources/mode"); GrenadeUnitFirstTurnInput(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "grenade-throw-night")) { Require(argc==5,"grenade night requires db/resources/mode"); GrenadeThrowNightInput(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "night-ai-inputs")) { Require(argc==5,"AI night requires db/resources/mode"); NightAIConstructorInputs(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "night-preview-inputs")) { Require(argc==5,"night preview requires db/resources/mode"); NightPreviewInputs(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "script-grenade-chance")) { Require(argc==5,"script grenade chance requires db/resources/mode"); ScriptGrenadeExplicitChance(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "vp-duration-countdown")) { Require(argc==5,"VP countdown requires db/resources/mode"); VPBoostDurationCountdown(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "vp-immediate-overdose")) { Require(argc==5,"VP overdose requires db/resources/mode"); VPBoostImmediateOverdose(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "debug-explosion-routing")) { Require(argc==5,"debug explosion requires db/resources/mode"); DebugExplosionRouting(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "clue-death-reserve")) { Require(argc==5,"clue reserve requires db/resources/mode"); PersonClueCreation(argv[2],argv[3],false,std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "main-menu-version-caption")) { Require(argc==4,"menu version requires db/resources"); MainMenuVersionCaption(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-pk-gate")) { Require(argc==5,"chapter PK gate requires db/resources/mode"); ChapterPanzerkleinGate(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "weather-world-placement")) { Require(argc==5,"weather placement requires db/resources/mode"); WeatherWorldPlacement(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "unit-preview-shot-origin")) { Require(argc==5,"shot origin preview requires db/resources/mode"); UnitPreviewShotOrigin(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "knife-unit-preview")) { Require(argc==5,"native knife preview requires db/resources/mode"); KnifeUnitPreview(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "knife-unit-dispatch")) { Require(argc==5,"game knife dispatch requires db/resources/mode"); KnifeUnitDispatch(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "knife-time-rebase")) { Require(argc==5,"knife clock requires db/resources/mode"); KnifeTimeRebase(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "hidden-skip-budget")) { Require(argc==5,"hidden skip requires db/resources/mode"); HiddenSkipBudget(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "localized-log-style")) { Require(argc==5,"log style requires db/resources/mode"); LocalizedLogStyle(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "carrier-admission")) { Require(argc==5,"carrier admission requires db/resources/mode"); CorpseCarrierAdmission(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "object-sound-stage")) { Require(argc==5,"object sound stage requires db/resources/mode"); ObjectSoundStage(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "corpse-null-taker")) { Require(argc==5,"corpse null taker requires db/resources/mode"); CorpseNullTaker(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "corpse-cancel-state")) { Require(argc == 5, "corpse cancellation requires db, resources and mode"); CorpseCancelState(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "backpack-bone")) { Require(argc==5,"backpack binding requires db, resources and mode"); BackpackBoneBinding(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "bind-places-seed")) { Require(argc==5,"bind seed requires db, resources and mode"); BindPlacesSeed(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "item-initial-floor")) { Require(argc == 5, "item floor contact requires db, resources and mode"); ItemInitialFloorContact(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "inactive-random-encounter")) { Require(argc == 6, "inactive encounter requires db, resources, viewport and mode"); InactiveRandomEncounter(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "global-map-desktop")) { Require(argc == 5, "global desktop requires db, resources and mode"); GlobalMapDesktop(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "global-map-script-lifecycle")) { Require(argc == 6, "global map lifecycle requires db, resources, context and mode"); GlobalMapScriptLifecycle(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-ai-flash")) { Require(argc == 6, "world AI flash requires db, resources, context and mode"); WorldAIFlash(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-clue")) { Require(argc == 6, "world clue requires db, resources, context and mode"); WorldScriptClue(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-video")) { Require(argc == 6, "world video requires db, resources, context and mode"); WorldScriptVideo(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-camera-locator")) { Require(argc == 6, "world camera locator requires db, resources, context and mode"); WorldScriptCameraLocator(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-floor")) { Require(argc == 6, "world floor requires db, resources, context and mode"); WorldScriptFloor(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-camera-lock")) { Require(argc == 6, "world camera lock requires db, resources, context and mode"); WorldScriptCameraLock(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-camera-clipping")) { Require(argc == 6, "world camera clipping requires db, resources, context and mode"); WorldScriptCameraClipping(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-hints")) { Require(argc == 6, "world hints require db, resources, context and mode"); WorldScriptHints(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "world-script-lighting")) { Require(argc == 6, "world lighting requires db, resources, context and mode"); WorldScriptLighting(argv[2],argv[3],std::atoi(argv[4]),std::atoi(argv[5])); return true; }
-    if (!std::strcmp(mode, "script-ambient-variants")) { Require(argc == 5, "script ambient variants requires db, resources and mode"); ScriptAmbientVariants(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "script-immediate-ambient")) { Require(argc == 5, "script immediate ambient requires db, resources and mode"); ScriptImmediateAmbient(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "script-play-effect")) { Require(argc == 5, "script play effect requires db, resources and mode"); ScriptPlayEffect(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "script-ambient-effect")) { Require(argc == 5, "script ambient effect requires db, resources and mode"); ScriptAmbientEffect(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "backdrop-ui-audio-ownership")) { Require(argc == 4, "backdrop UI ownership requires db and resources"); BackdropUIAudioOwnership(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "menu-music-pools")) { Require(argc == 5, "menu music requires db, resources and origin"); MenuMusicPools(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "audio-option-checkboxes") && argc == 4) { AudioOptionCheckboxes(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "audio-option-checkbox-notify") && argc == 4) { AudioOptionCheckboxes(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "audio-option-defaults") && argc == 4) { AudioOptionCheckboxes(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "lua-unused-stack-init")) { LuaUnusedStackInitialization(); return true; }
-    if (!std::strcmp(mode, "in-game-save-button") && argc == 4) { InGameSaveButton(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "in-game-save-shortcut") && argc == 4) { InGameSaveButton(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "backdrop-script-audio-3d") && argc == 4) { BackdropScriptAudio(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "chapter-active-script") && argc == 4) { ChapterActiveScript(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-active-command") && argc == 5) { ChapterActiveScript(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "chapter-clock-step") && argc == 5) { ChapterClockStep(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "legacy-chapter-world-migration") && argc == 5) { LegacyChapterWorldMigration(argv[2],argv[3],argv[4]); return true; }
-    if (!std::strcmp(mode, "chapter-focus-audio") && argc == 4) { ChapterFocusAudio(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-script-initialization") && argc == 4) { ChapterScriptInitialization(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-world-graph") && argc == 4) { ChapterWorldGraph(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "global-sector-description") && argc == 4) { GlobalSectorDescription(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "global-map-return-destination") && argc == 4) { GlobalMapReturnDestination(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "global-map-missing-record") && argc == 4) { GlobalMapReturnDestination(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "failed-global-map-chapter-return") && argc == 4) { GlobalMapReturnDestination(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "chapter-team-marker-tooltip") && argc == 4) { ChapterTeamMarkerToolTip(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "chapter-marker-tooltip-transitions") && argc == 4) { ChapterTeamMarkerToolTip(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "chapter-exit-marker-hint") && argc == 4) { ChapterTeamMarkerToolTip(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "forced-tool-targeting-entry") && argc == 3) { ForcedToolTargetingEntry(argv[2]); return true; }
-    if (!std::strcmp(mode, "tool-targeting-cursor-refresh") && argc == 3) { ToolTargetingCursorRefresh(argv[2]); return true; }
-    if (!std::strcmp(mode, "sound-mixer-clock-catchup")) { SoundMixerClockCatchUp(); return true; }
-    if (!std::strcmp(mode, "first-render-sound-clock")) { FirstRenderSoundClock(); return true; }
-    if (!std::strcmp(mode, "hotseat-opponent-visibility")) { HotseatOpponentVisibility(); return true; }
-    if (!std::strcmp(mode, "restored-clue-close-notification")) { RestoredClueCloseNotification(); return true; }
-    if (!std::strcmp(mode, "hit-label-colour-human") && argc==4) { RejectedHitLabelText(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "hit-label-colour-pk") && argc==4) { RejectedHitLabelText(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "rejected-hit-label-text")) { Require(argc == 4, "hit label text requires db and res"); RejectedHitLabelText(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "oversized-tooltip-position") && argc==4) { OversizedTooltipPosition(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "scaled-edit-text-layout")) { ScaledEditTextLayout(); return true; }
-    if (!std::strcmp(mode, "long-burst-voice-donor") && argc == 4) { LongBurstVoiceDonor(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "fresh-clue-wait-release") && argc == 4) { FreshClueWaitRelease(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mission-sound-game-clock")) { MissionSoundGameClock(); return true; }
-    if (!std::strcmp(mode, "delayed-sound-effect-age") && argc == 3) { DelayedSoundEffectAge(argv[2]); return true; }
-    if (!std::strcmp(mode, "infinite-sound-effect-loop") && argc == 3) { DelayedSoundEffectAge(argv[2],true); return true; }
-    if (!std::strcmp(mode, "late-looping-sound-offset")) { LateLoopingSoundOffset(); return true; }
-    if (!std::strcmp(mode, "sound-2d-ending")) { Sound2DEnding(); return true; }
-    if (!std::strcmp(mode, "released-sound-channel-cleanup")) { ReleasedSoundChannelCleanup(); return true; }
-    if (!std::strcmp(mode, "failed-sound-channel-lifetime")) { FailedSoundChannelLifetime(); return true; }
-    if (!std::strcmp(mode, "headless-music-stream")) { HeadlessMusicStream(); return true; }
-    if (!std::strcmp(mode, "trackless-scene-music")) { TracklessSceneMusicContinuity(); return true; }
-    if (!std::strcmp(mode, "reloaded-music-record")) { ReloadedMusicRecordContinuity(); return true; }
-    if (!std::strcmp(mode, "exit-menu-confirmation") && argc == 4) { ExitMenuConfirmation(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "supplied-defeat-screenshot") && argc == 4) { SuppliedMenuScreenshot(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "supplied-options-screenshot") && argc == 4) { SuppliedMenuScreenshot(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "new-layer-compact-save")) { NewLayerCompactSave(); return true; }
-    if (!std::strcmp(mode, "unsupported-navigation-bake") && argc == 4) { UnsupportedNavigationBake(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "scripted-unconscious-enemy") && argc == 4) { ScriptedEnemyDeath(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "scripted-enemy-death") && argc == 4) { ScriptedEnemyDeath(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "empty-passage-exit") && argc == 4) { ScriptedPassageTransition(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "passage-preview-party-far") && argc==4) { PassagePreview(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "passage-preview-party-near") && argc==4) { PassagePreview(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "passage-preview-actor-far") && argc==4) { PassagePreview(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "passage-preview-split-exits") && argc==4) { PassagePreview(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "passage-preview-alternate-exit") && argc==4) { PassagePreview(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "passage-preview-unconscious") && argc==4) { PassagePreview(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "passage-preview-dead") && argc==4) { PassagePreview(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "passage-preview-forced") && argc==4) { PassagePreview(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "passage-preview-other-owner") && argc==4) { PassagePreview(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "passage-preview-no-zone") && argc==4) { PassagePreview(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "passage-preview-unregistered") && argc==4) { PassagePreview(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "passage-preview-no-target") && argc==4) { PassagePreview(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "scripted-passage-transition") && argc == 4) { ScriptedPassageTransition(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "flying-attack-queue") && argc == 4) { FlyingAttackQueue(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "simple-pose-facing-preference")) { SimplePoseFacingPreference(); return true; }
-    if (!std::strcmp(mode, "ground-passability-precedence")) { GroundPassabilityPrecedence(); return true; }
-    if (!std::strcmp(mode, "ladder-passability-layer-bounds")) { LadderPassabilityLayerBounds(); return true; }
-    if (!std::strcmp(mode, "ladder-passability-facing")) { LadderPassabilityFacing(); return true; }
-    if (!std::strcmp(mode, "anchor-passability")) { AnchorPassability(); return true; }
-    if (!std::strcmp(mode, "simple-cross-layer-pose-entry")) { SimpleCrossLayerPoseEntry(); return true; }
-    if (!std::strcmp(mode, "isolated-source-alias-vector")) { NavigationAliasDestinations(false,true); return true; }
-    if (!std::strcmp(mode, "isolated-source-alias-array")) { NavigationAliasDestinations(true,true); return true; }
-    if (!std::strcmp(mode, "door-creation-flags-0") && argc==4) { DoorCreationFlags(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "door-creation-flags-1") && argc==4) { DoorCreationFlags(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "door-creation-flags-2") && argc==4) { DoorCreationFlags(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "terrain-reduction-passability") && argc==4) { TerrainReduction(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "terrain-reduction-normal-sort") && argc==4) { TerrainReduction(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "terrain-reduction-no-sort") && argc==4) { TerrainReduction(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "terrain-reduction-ladder-map") && argc==4) { TerrainReduction(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "layer-merge-empty-other")) { MovementLayerMerge(0); return true; }
-    if (!std::strcmp(mode, "layer-merge-disconnected-current")) { MovementLayerMerge(1); return true; }
-    if (!std::strcmp(mode, "layer-merge-disconnected-other")) { MovementLayerMerge(2); return true; }
-    if (!std::strcmp(mode, "layer-merge-connected")) { MovementLayerMerge(3); return true; }
-    if (!std::strcmp(mode, "layer-merge-first-h-c")) { MovementLayerMerge(4); return true; }
-    if (!std::strcmp(mode, "layer-merge-other-h-c")) { MovementLayerMerge(5); return true; }
-    if (!std::strcmp(mode, "layer-merge-height")) { MovementLayerMerge(6); return true; }
-    if (!std::strcmp(mode, "layer-merge-displacement")) { MovementLayerMerge(7); return true; }
-    if (!std::strcmp(mode, "layer-merge-empty-current")) { MovementLayerMerge(8); return true; }
-    if (!std::strcmp(mode, "isolated-movement-cell")) { IsolatedMovementCell(); return true; }
-    if (!std::strcmp(mode, "navigation-alias-vector")) { NavigationAliasDestinations(false); return true; }
-    if (!std::strcmp(mode, "navigation-alias-array")) { NavigationAliasDestinations(true); return true; }
-    if (!std::strcmp(mode, "flying-dynamic-locks")) { FlyingDynamicLocks(); return true; }
-    if (!std::strcmp(mode, "arrived-retreat-reaction-lifetime")) { Require(argc == 4, "retreat reaction lifetime requires db and res"); ArrivedRetreatReactionLifetime(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "arrived-retreat-completion") && argc == 4) { ArrivedRetreatCompletion(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "finished-ai-logic-retirement") && argc == 4) { FinishedAILogicRetirement(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "begin-turn-live-watcher") && argc == 4) { BeginTurnLiveContacts(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "begin-turn-live-enemy") && argc == 4) { BeginTurnLiveContacts(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "combat-chooser-context") && argc == 4) { CombatChooserContext(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "live-ai-position") && argc == 4) { LiveAIPosition(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "live-ai-unit-position") && argc == 4) { LiveAIPosition(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "mounted-ai-log-commands")) { MountedAILogCommands(); return true; }
-    if (!std::strcmp(mode, "removed-player-ai-rosters") && argc == 4) { RemovedPlayerAIRosters(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "removed-player-acks") && argc == 4) { RemovedPlayerFootprints(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "removed-player-footprints") && argc == 4) { RemovedPlayerFootprints(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "empty-bullet-retirement") && argc == 4) { EmptyBulletConstruction(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "bullet-nearest-single") && argc==4) { BulletNearestTarget(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "bullet-nearest-multiple") && argc==4) { BulletNearestTarget(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "bullet-nearest-visual-before-hit") && argc==4) { BulletNearestTarget(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "bullet-nearest-retained") && argc==4) { BulletNearestTarget(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "bullet-nearest-visual-only") && argc==4) { BulletNearestTarget(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "empty-bullet-construction") && argc == 4) { EmptyBulletConstruction(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "hidden-unit-tint") && argc == 4) { HiddenUnitTint(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "living-unit-floor-refresh") && argc == 4) { LivingUnitFloorRefresh(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-ai-unit-sliver") && argc == 4) { AICoverProjection(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-ai-unit-near") && argc == 4) { AICoverProjection(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-human-unit-sliver") && argc == 4) { AICoverProjection(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-human-unit-near") && argc == 4) { AICoverProjection(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-tile-sliver-ally") && argc == 4) { AICoverProjection(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-tile-far-ally") && argc == 4) { AICoverProjection(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-tile-near-ally") && argc == 4) { AICoverProjection(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-cover-projection-pk-unit-near") && argc == 4) { AICoverProjection(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-ai-itemmuzzle") && argc == 4) { AICoverMask(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-ai-passonly") && argc == 4) { AICoverMask(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-ai-itemonly") && argc == 4) { AICoverMask(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-ai-fragmentonly") && argc == 4) { AICoverMask(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewhigh-itemmuzzle") && argc == 4) { AICoverMask(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewhigh-passonly") && argc == 4) { AICoverMask(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewhigh-itemonly") && argc == 4) { AICoverMask(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewhigh-fragmentonly") && argc == 4) { AICoverMask(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewlow-itemmuzzle") && argc == 4) { AICoverMask(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewlow-passonly") && argc == 4) { AICoverMask(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewlow-itemonly") && argc == 4) { AICoverMask(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-previewlow-fragmentonly") && argc == 4) { AICoverMask(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-ai-ignored") && argc == 4) { AICoverMask(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "ai-cover-mask-preview-low-far") && argc == 4) { AICoverMask(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "ai-cover-native-fragment-parity") && argc == 4) { AICoverNativeFragmentParity(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-tohit-weapon-armed-empty") && argc == 4) { AIToHitWeaponOwner(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-tohit-weapon-empty-armed") && argc == 4) { AIToHitWeaponOwner(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-tohit-weapon-both-armed") && argc == 4) { AIToHitWeaponOwner(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-tohit-weapon-both-empty") && argc == 4) { AIToHitWeaponOwner(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-tohit-target-null-armed") && argc == 4) { AIToHitTargetValidity(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-tohit-target-invalid-armed") && argc == 4) { AIToHitTargetValidity(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-tohit-target-null-empty") && argc == 4) { AIToHitTargetValidity(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-tohit-target-valid-control") && argc == 4) { AIToHitTargetValidity(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-tohit-target-invalid-empty") && argc == 4) { AIToHitTargetValidity(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-tohit-server-null-armed") && argc == 4) { AIToHitServerValidity(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-tohit-server-invalid-armed") && argc == 4) { AIToHitServerValidity(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-tohit-server-valid-control") && argc == 4) { AIToHitServerValidity(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-tohit-server-null-empty") && argc == 4) { AIToHitServerValidity(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-tohit-server-invalid-empty") && argc == 4) { AIToHitServerValidity(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-query-ratio") && argc == 4) { AICoverPrecision(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-constructor-fractional") && argc == 4) { AICoverPrecision(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-constructor-integer") && argc == 4) { AICoverPrecision(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-constructor-zero") && argc == 4) { AICoverPrecision(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-prediction") && argc == 4) { AICoverPrecision(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-precision-constructor-open") && argc == 4) { AICoverPrecision(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-death") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-unconscious") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-nonlethal") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-blocked") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-anonymous") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-repeat-dead") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-finish-unconscious") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-first-incapacitation-corpse-event") && argc == 4) { AIFirstIncapacitation(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-carrier") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-item") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-person") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-unseen") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-latched") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "scenario-discovery-script-control") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "scenario-initial-carrier") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "scenario-initial-other-tags") && argc == 4) { ScenarioDiscovery(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-ai-far-elevated") && argc == 4) { AICoverRange(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-ai-near-elevated") && argc == 4) { AICoverRange(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-human-far-elevated") && argc == 4) { AICoverRange(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-ai-far-flat-blocked") && argc == 4) { AICoverRange(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-human-far-flat-blocked") && argc == 4) { AICoverRange(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-ai-near-flat-blocked") && argc == 4) { AICoverRange(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-human-near-flat-blocked") && argc == 4) { AICoverRange(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-cover-range-human-near-elevated") && argc == 4) { AICoverRange(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-ignored") && argc == 4) { AICoverTargetReach(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-ai-beyond") && argc == 4) { AICoverTargetReach(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-human-beyond") && argc == 4) { AICoverTargetReach(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-ai-reached") && argc == 4) { AICoverTargetReach(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-human-reached") && argc == 4) { AICoverTargetReach(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-tile") && argc == 4) { AICoverTargetReach(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-pk-beyond") && argc == 4) { AICoverTargetReach(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-cover-target-pk-reached") && argc == 4) { AICoverTargetReach(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-stand") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-crouch") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-crawl") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-turn") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-position") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-no-weapon-argument") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-no-target") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-cover-origin-human") && argc == 4) { AICoverWeaponOrigin(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-live") && argc == 4) { AINearestContact(argv[2],argv[3],0,0); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-zero-hp") && argc == 4) { AINearestContact(argv[2],argv[3],0,1); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-negative-hp") && argc == 4) { AINearestContact(argv[2],argv[3],0,2); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-tie-zero-hp") && argc == 4) { AINearestContact(argv[2],argv[3],0,3); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-corpse") && argc == 4) { AINearestContact(argv[2],argv[3],0,4); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-live-position") && argc == 4) { AINearestContact(argv[2],argv[3],0,5); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-ko") && argc == 4) { AINearestContact(argv[2],argv[3],0,6); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-ally-tie") && argc == 4) { AINearestContact(argv[2],argv[3],0,7); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-live") && argc == 4) { AINearestContact(argv[2],argv[3],1,0); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-zero-hp") && argc == 4) { AINearestContact(argv[2],argv[3],1,1); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-negative-hp") && argc == 4) { AINearestContact(argv[2],argv[3],1,2); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-tie-zero-hp") && argc == 4) { AINearestContact(argv[2],argv[3],1,3); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-corpse") && argc == 4) { AINearestContact(argv[2],argv[3],1,4); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-live-position") && argc == 4) { AINearestContact(argv[2],argv[3],1,5); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-ko") && argc == 4) { AINearestContact(argv[2],argv[3],1,6); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-suspect-tie") && argc == 4) { AINearestContact(argv[2],argv[3],1,7); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-shared-live") && argc == 4) { AINearestContact(argv[2],argv[3],2,0); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-shared-zero-hp") && argc == 4) { AINearestContact(argv[2],argv[3],2,1); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-shared-corpse") && argc == 4) { AINearestContact(argv[2],argv[3],2,4); return true; }
-    if (!std::strcmp(mode, "ai-nearest-contact-shared-tie") && argc == 4) { AINearestContact(argv[2],argv[3],2,7); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-cached") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-neutral") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-allied") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-human") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-transition") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-saved-player") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-no-saved-player") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-no-commander") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-no-world") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-own-ko") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-foreign-backref") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-reowned") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "ai-tactical-views-no-fighters") && argc == 4) { AITacticalWorldViews(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "owned-ai-commander-rosters") && argc == 4) { OwnedAICommanderRosters(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "navigation-colouring-occupancy")) { NavigationColouringOccupancy(); return true; }
-    if (!std::strcmp(mode, "missing-navigation-colourer")) { NavigationColouringOccupancy(1); return true; }
-    if (!std::strcmp(mode, "stale-navigation-colourer")) { NavigationColouringOccupancy(2); return true; }
-    if (!std::strcmp(mode, "ragdoll-restoration")) { RagdollRestoration(); return true; }
-    if (!std::strcmp(mode, "fog-surface-eligibility")) { FogSurfaceEligibility(); return true; }
-    if (!std::strcmp(mode, "head-render-topology") && argc==4) { HeadRenderTopology(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "negative-mesh-bounds")) { NegativeMeshBounds(); return true; }
-    if (!std::strcmp(mode, "sniper-targetless-probe") && argc == 4) { SniperHeldAim(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "sniper-held-aim") && argc == 4) { SniperHeldAim(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "snipe-tile-restriction") && argc == 4) { SnipeTileRestriction(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "person-clue-creation") && argc == 4) { PersonClueCreation(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "native-critical-resistance-perk")) { Require(argc==5,"critical46 requires db/resources/mode"); NativeCriticalResistancePerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-pk-resistance")) { Require(argc==5,"PK critical resistance requires db/resources/mode"); NativeCriticalPKResistance(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-severity-perk")) { Require(argc==5,"critical47 requires db/resources/mode"); NativeCriticalSeverityPerk(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-difficulty-fallback")) { Require(argc==5,"critical fallback requires db/resources/mode"); NativeCriticalDifficultyFallback(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-called-shot")) { Require(argc==5,"melee called shot requires db/resources/mode"); NativeMeleeCalledShot(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "melee-impact-origin") && argc == 5) { NativeMeleeCalledShot(argv[2], argv[3], 0, std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-ranged-called-shot")) { Require(argc==5,"ranged called shot requires db/resources/mode"); NativeRangedCalledShot(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tohit-awareness")) { Require(argc==5,"tohit awareness requires db/resources/mode"); NativeToHitAwareness(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-tohit-night")) { Require(argc==5,"tohit night requires db/resources/mode"); NativeToHitNight(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-world")) { Require(argc==5,"knife world requires db/resources/mode"); NativeKnifeWorldContext(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-direction")) { Require(argc==5,"knife direction requires db/resources/mode"); NativeKnifeImpactDirection(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-launch-target")) { Require(argc==5,"knife launch target requires db/resources/mode"); NativeKnifeLaunchTarget(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-called-shot")) { Require(argc==5,"knife called shot requires db/resources/mode"); NativeKnifeCalledShot(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-chance-truncation")) { Require(argc==5,"knife truncation requires db/resources/mode"); NativeKnifeChanceTruncation(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-ballistic-range")) { Require(argc==5,"knife ballistic range requires db/resources/mode"); NativeKnifeBallisticRange(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-accuracy-range")) { Require(argc==5,"knife accuracy range requires db/resources/mode"); NativeKnifeAccuracyRange(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-launch-speed")) { Require(argc==5,"knife launch speed requires db/resources/mode"); NativeKnifeLaunchSpeed(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-fractional-range")) { Require(argc==5,"knife fractional range requires db/resources/mode"); NativeKnifeFractionalRange(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-knife-skill-context")) { Require(argc==5,"knife skill context requires db/resources/mode"); NativeKnifeSkillContext(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-db-overlay-sentinel")) { Require(argc==4,"DB sentinel requires db/mode"); NativeDBOverlaySentinel(argv[2],std::atoi(argv[3])); return true; }
-    if (!std::strcmp(mode, "native-critical-probability-precision")) { Require(argc==5,"critical probability precision requires db/resources/mode"); NativeCriticalProbabilityPrecision(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-forced")) { Require(argc==5,"forced critical requires db/resources/mode"); NativeCriticalForced(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-cap-order")) { Require(argc==5,"critical cap requires db/resources/mode"); NativeCriticalCapOrder(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-damage-factor")) { Require(argc==5,"critical factor requires db/resources/mode"); NativeCriticalDamageFactor(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-critical-severity-draw")) { Require(argc==5,"severity draw requires db/resources/mode"); NativeCriticalSeverityDraw(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-backstab-awareness")) { Require(argc==5,"backstab awareness requires db/resources/mode"); NativeBackstabAwareness(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-melee-knife-critical")) { Require(argc==5,"knife critical requires db/resources/mode"); NativeMeleeKnifeCritical(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "equipped-melee-attack-cursor")) { Require(argc == 4, "equipped melee cursor requires db and res"); EquippedMeleeAttackCursor(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "melee-attack-cursor") && argc == 4) { MeleeAttackCursor(argv[2]); return true; }
-    if (!std::strcmp(mode, "blocked-attack-caption") && argc == 4) { AttackCaptionWithoutHitChance(argv[2], false); return true; }
-    if (!std::strcmp(mode, "reload-attack-caption") && argc == 4) { AttackCaptionWithoutHitChance(argv[2], true); return true; }
-    if (!std::strcmp(mode, "exact-attack-preview-target") && argc == 4) { ExactAttackPreviewTarget(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "equal-group-attack-caption") && argc == 4) { GroupAttackPreview(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "mixed-group-attack-caption") && argc == 4) { GroupAttackPreview(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "missing-attack-target-caption") && argc == 4) { AttackCaptionWithoutHitChance(argv[2], false, true); return true; }
-    if (!std::strcmp(mode, "pk-damage-resistance-gate") && argc==3) { PKDamageRouting(argv[2],12); return true; }
-    if (!std::strcmp(mode, "pk-damage-penetrating-critical") && argc==3) { PKDamageRouting(argv[2],13); return true; }
-    if (!std::strcmp(mode, "pk-world-stopped") && argc==4) { PKWorldDamageRouting(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "pk-world-bypass") && argc==4) { PKWorldDamageRouting(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "pk-world-rejected") && argc==4) { PKWorldDamageRouting(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "pk-world-penetrating") && argc==4) { PKWorldDamageRouting(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "pk-world-zero") && argc==4) { PKWorldDamageRouting(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "pk-damage-stopped") && argc==3) { PKDamageRouting(argv[2],0); return true; }
-    if (!std::strcmp(mode, "pk-damage-penetrating") && argc==3) { PKDamageRouting(argv[2],1); return true; }
-    if (!std::strcmp(mode, "pk-damage-bypass") && argc==3) { PKDamageRouting(argv[2],2); return true; }
-    if (!std::strcmp(mode, "pk-damage-critical") && argc==3) { PKDamageRouting(argv[2],3); return true; }
-    if (!std::strcmp(mode, "pk-damage-zero") && argc==3) { PKDamageRouting(argv[2],4); return true; }
-    if (!std::strcmp(mode, "pk-damage-overkill") && argc==3) { PKDamageRouting(argv[2],5); return true; }
-    if (!std::strcmp(mode, "pk-damage-godmode") && argc==3) { PKDamageRouting(argv[2],6); return true; }
-    if (!std::strcmp(mode, "pk-damage-broken") && argc==3) { PKDamageRouting(argv[2],7); return true; }
-    if (!std::strcmp(mode, "pk-damage-empty") && argc==3) { PKDamageRouting(argv[2],8); return true; }
-    if (!std::strcmp(mode, "pk-damage-rejected") && argc==3) { PKDamageRouting(argv[2],9); return true; }
-    if (!std::strcmp(mode, "pk-damage-human") && argc==3) { PKDamageRouting(argv[2],10); return true; }
-    if (!std::strcmp(mode, "pk-damage-human-godmode") && argc==3) { PKDamageRouting(argv[2],11); return true; }
-    if (!std::strcmp(mode, "no-manufactured-bleed-blocked") && argc==4) { NoManufacturedBleeding(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "no-manufactured-bleed-hit") && argc==4) { NoManufacturedBleeding(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "bleeding-readout") && argc==4) { BleedingReadout(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "native-direct-attack-xp")) { Require(argc==5,"direct attack XP requires db/resources/mode"); NativeDirectAttackXP(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "native-fatal-bleeding-xp")) { Require(argc==5,"fatal bleeding XP requires db/resources/mode"); NativeFatalBleedingXP(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-fractional") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-whole") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-low-nine") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-low-ten") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-truncation") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-stopped") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-old-event") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-replica") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-realtime") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-clue") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "periodic-bleed-unconscious") && argc==4) { PeriodicBleedingPipeline(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "ray-first-turn-zero") && argc==4) { RayShooterFirstTurn(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ray-first-turn-one") && argc==4) { RayShooterFirstTurn(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ray-first-turn-later") && argc==4) { RayShooterFirstTurn(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ray-first-turn-no-shooter") && argc==4) { RayShooterFirstTurn(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "critical-lifetime-refresh") && argc==4) { PeriodicCriticalLifetime(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "critical-lifetime-finish") && argc==4) { PeriodicCriticalLifetime(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "critical-lifetime-realtime") && argc==4) { PeriodicCriticalLifetime(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "critical-lifetime-permanent") && argc==4) { PeriodicCriticalLifetime(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "critical-lifetime-suspended") && argc==4) { PeriodicCriticalLifetime(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "periodic-clock-thresholds") && argc==4) { PeriodicUnitClocks(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "periodic-clock-independence") && argc==4) { PeriodicUnitClocks(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "fractional-bleeding-no-hit") && argc==4) { PeriodicBleedingAttack(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "integer-bleeding-hit") && argc==4) { PeriodicBleedingAttack(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "loose-ray-ricochet") && argc==4) { LooseRayRicochet(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "loose-ray-probability-zero") && argc==4) { LooseRayRicochet(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "loose-ray-normal-incidence") && argc==4) { LooseRayRicochet(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "loose-ray-probability-equality") && argc==4) { LooseRayRicochet(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "loose-ray-reflected-clear") && argc==4) { LooseRayRicochet(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "loose-ray-stop") && argc==4) { LooseRayTermination(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "loose-ray-terminal-energy") && argc==4) { LooseRayTermination(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-fragment") && argc==4) { LooseRayIncidental(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-certain") && argc==4) { LooseRayIncidental(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-zero-miss") && argc==4) { LooseRayIncidental(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-zero-equality") && argc==4) { LooseRayIncidental(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-threshold-equality") && argc==4) { LooseRayIncidental(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-threshold-miss") && argc==4) { LooseRayIncidental(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-intended") && argc==4) { LooseRayIncidental(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-ignored") && argc==4) { LooseRayIncidental(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-repeated") && argc==4) { LooseRayIncidental(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-reflected") && argc==4) { LooseRayIncidental(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-obstacle") && argc==4) { LooseRayIncidental(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-intended-obstacle") && argc==4) { LooseRayIncidental(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-world-damage") && argc==4) { LooseRayIncidental(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-day") && argc==4) { LooseRayIncidental(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "loose-ray-incidental-night") && argc==4) { LooseRayIncidental(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "loose-ray-bounds") && argc==4) { LooseRayBounds(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "restore-action-state") && argc == 4) { RestoreActionState(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "zone-reentry-action-state") && argc == 4) { RestoreActionState(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "restore-building-hulls") && argc == 4) { RestoreBuildingHulls(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "carried-corpse-stability") && argc == 4) { CarriedCorpseStability(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "replacement-person-inventory-clue") && argc == 4) { PersonClueCreation(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "inventory-ui-0") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "inventory-ui-1") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "inventory-ui-2") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "inventory-ui-3") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "inventory-ui-4") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "inventory-ui-5") && argc==4) { InventoryNoPlaceUI(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "corpse-snap-failure") && argc == 4) { FailedCorpseSnap(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-critical-probe") && argc == 4) { MovementCriticalProbe(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "latest-route-command") && argc == 4) { LatestRouteCommand(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "oversized-dialogue-line") && argc == 4) { OversizedDialogueLine(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "markup-dialogue-progress") && argc == 4) { OversizedDialogueLine(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "markup-leading-whitespace") && argc == 4) { MarkupLeadingWhitespace(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "convenience-markup-symbols") && argc == 4) { MarkupConvenienceSymbols(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "dialogue-formatted-pagination") && (argc == 4 || argc == 5)) { OversizedDialogueLine(argv[2], argv[3], 3, argc==5?std::strtof(argv[4],nullptr):1); return true; }
-    if (!std::strcmp(mode, "dialogue-normal-pagination") && argc == 4) { OversizedDialogueLine(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "forced-move-item-eligibility") && argc==4) { ForcedMoveItemEligibility(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "interrupted-movement-route-save") && argc==4) { InterruptedMovementRoute(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "interrupted-movement-route") && argc==4) { InterruptedMovementRoute(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-full-cancel-action") && argc==4) { MovementFullCancelAction(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "movement-first-step-cancel") && argc == 4) { MovementCallbackCancellation(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "movement-next-step-cancel") && argc == 4) { MovementCallbackCancellation(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "movement-first-step-release") && argc == 4) { MovementCallbackCancellation(argv[2], argv[3], 1, true); return true; }
-    if (!std::strcmp(mode, "movement-next-step-release") && argc == 4) { MovementCallbackCancellation(argv[2], argv[3], 2, true); return true; }
-    if (!std::strcmp(mode, "hide-cooldown") && argc == 4) { HideCooldown(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "explicit-hide-state") && argc == 4) { ExplicitHideState(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "group-hide-shortcut") && argc == 4) { GroupHideShortcut(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "script-hide-state") && argc == 4) { ScriptHideState(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "thrown-knife-orientation") && argc == 4) { ThrownKnifeOrientation(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "mixed-hide-button") && argc == 4) { MixedActionButton(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "mixed-strafe-button") && argc == 4) { MixedActionButton(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "mounted-mode-button") && argc == 4) { EffectiveWeaponMode(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "mounted-weapon-submenu") && argc == 4) { EffectiveWeaponMode(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "mounted-weapon-mode-ui") && argc == 4) { EffectiveWeaponMode(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "effective-weapon-mode") && argc == 4) { EffectiveWeaponMode(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "render-removal")) { RenderRemoval(); return true; }
-    if (!std::strcmp(mode, "render-pass-compaction")) { RenderPassCompaction(); return true; }
-    if (!std::strcmp(mode, "state-lifetime")) { ReentrantStateLifetime(); return true; }
-    if (!std::strcmp(mode, "mounted-mode-command")) { MountedModeCommand(); return true; }
-    if (!std::strcmp(mode, "invalid-ai-weapon")) { InvalidAIWeapon(); return true; }
-    if (!std::strcmp(mode, "stale-cannon-selection")) { StaleWeaponReferences(0); return true; }
-    if (!std::strcmp(mode, "stale-firearm-type")) { StaleWeaponReferences(1); return true; }
-    if (!std::strcmp(mode, "stale-melee-type")) { StaleWeaponReferences(2); return true; }
-    if (!std::strcmp(mode, "stale-ai-reaction")) { StaleAIReaction(); return true; }
-    if (!std::strcmp(mode, "overlapping-unit-locks")) { OverlappingUnitLocks(); return true; }
-    if (!std::strcmp(mode, "invalid-unit-locks")) { InvalidUnitLocks(); return true; }
-    if (!std::strcmp(mode, "dead-unit-locks-single") && argc == 4) { DeadUnitLocks(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "dead-unit-locks-moving") && argc == 4) { DeadUnitLocks(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "dead-unit-locks-selection") && argc == 4) { DeadUnitLocks(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "queue-lifetime")) { ReentrantQueueLifetime(false); return true; }
-    if (!std::strcmp(mode, "queue-animation-lifetime")) { ReentrantQueueLifetime(true); return true; }
-    if (!std::strcmp(mode, "pk-leave")) { ScriptPK(true); return true; }
-    if (!std::strcmp(mode, "pk-wear")) { ScriptPK(false); return true; }
-    if (!std::strcmp(mode, "pk-equipment")) { PKEquipmentTransfer(); return true; }
-    if (!std::strcmp(mode, "pk-fixed-weapon")) { PKFixedWeaponPolicy(); return true; }
-    if (!std::strcmp(mode, "door-collision")) { DoorCollision(); return true; }
-    if (!std::strcmp(mode, "door-swing-direction") && argc == 4) { DoorSwingDirection(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "door-approach-heading") && argc == 4) { DoorApproachHeading(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "door-path-stop") && argc == 4) { DoorPathStop(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-animation-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-direction-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::Direction); return true; }
-    if (!std::strcmp(mode, "deferred-pose-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::Pose); return true; }
-    if (!std::strcmp(mode, "deferred-wish-pose-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::WishPose); return true; }
-    if (!std::strcmp(mode, "deferred-shoot-mode-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::ShootMode); return true; }
-    if (!std::strcmp(mode, "deferred-reload-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::Reload); return true; }
-    if (!std::strcmp(mode, "deferred-weapon-activation-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::ActivateWeapon); return true; }
-    if (!std::strcmp(mode, "deferred-hide-command") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::Hide); return true; }
-    if (!std::strcmp(mode, "deferred-create-activate-command") && argc == 4) { DeferredCreateAndActivateItem(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-take-object-command") && argc == 4) { DeferredTakeObject(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-shoot-command") && argc == 4) { DeferredScriptShot(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-shoot-prepare-command") && argc == 4) { DeferredScriptShot(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "deferred-fly-waypoint-command") && argc == 4) { DeferredWaypointCommand(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-attack-waypoint-command") && argc == 4) { DeferredWaypointCommand(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "deferred-take-corpse-command") && argc == 4) { DeferredCorpseCommand(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-drop-corpse-command") && argc == 4) { DeferredCorpseCommand(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "deferred-leave-pk-command") && argc == 4) { DeferredPKCommand(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-wear-pk-command") && argc == 4) { DeferredPKCommand(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "empty-pk-route-lookup") && argc == 4) { DeferredPKCommand(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "deferred-script-command-order") && argc == 4) { DeferredUnitScriptCommand(argv[2],argv[3],DeferredScriptProducer::ShootMode,true); return true; }
-    if (!std::strcmp(mode, "script-draw-weapon-slot") && argc == 4) { ScriptDrawWeaponSlot(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "deferred-draw-weapon-command") && argc == 4) { ScriptDrawWeaponSlot(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "deferred-draw-grenade-command") && argc == 4) { ScriptDrawWeaponSlot(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "script-held-grenade-activation") && argc == 4) { ScriptHeldGrenadeActivation(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "forced-action-recalc") && argc == 4) { ForcedActionRecalc(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "overlapping-doors")) { OverlappingDoors(); return true; }
-    if (!std::strcmp(mode, "ai-selected-reload-availability") && argc==4) { AISelectedReloadActionCost(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "ai-selected-reload-spend") && argc==4) { AISelectedReloadActionCost(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "retail-reload-action-cost") && argc==3) { RetailReloadActionCost(argv[2]); return true; }
-    if (!std::strcmp(mode, "global-game-difficulty") && argc==3) { GlobalGameDifficulty(argv[2]); return true; }
-    if (!std::strcmp(mode, "weapon-familiarity")) { WeaponFamiliarity(); return true; }
-    if (!std::strcmp(mode, "clue-slots")) { ClueSlotSelection(); return true; }
-    if (!std::strcmp(mode, "conclusions") && argc == 4) { ConclusionRouting(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "pk-placement")) { PKPlacement(); return true; }
-    if (!std::strcmp(mode, "critical-ids") && argc == 3) { CriticalIDs(argv[2]); return true; }
-    if (!std::strcmp(mode, "corpse-target-information") && argc==4) { CorpseTargetInformation(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "mounted-gun-eligibility") && argc==4) { MountedGunEligibility(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "unit-diplomacy-identity") && argc==4) { UnitDiplomacyIdentity(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "cover-perk-multiplier") && argc==4) { CoverPerkMultiplier(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "moving-target-perk") && argc==4) { MovingTargetPerk(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "attacker-level-critical-rolls") && argc==3) { AttackerLevelCriticalRolls(argv[2]); return true; }
-    if (!std::strcmp(mode, "head-body-damage") && argc==3) { HeadBodyDamage(argv[2]); return true; }
-    if (!std::strcmp(mode, "fresh-skill-modifier-values") && argc==3) { FreshSkillModifierValues(argv[2]); return true; }
-    if (!std::strcmp(mode, "repair-order-empty") && argc==4) { RepairOrderGate(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "repair-order-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "repair-order-healthy") && argc==4) { RepairOrderGate(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "repair-order-far") && argc==4) { RepairOrderGate(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "repair-order-inner") && argc==4) { RepairOrderGate(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "repair-order-low-skill") && argc==4) { RepairOrderGate(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "repair-order-missing-perk") && argc==4) { RepairOrderGate(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "repair-order-missing-kit") && argc==4) { RepairOrderGate(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "repair-order-wrong-target") && argc==4) { RepairOrderGate(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "repair-order-no-target") && argc==4) { RepairOrderGate(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "repair-order-healthy-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "repair-order-hostile") && argc==4) { RepairOrderGate(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "repair-order-exhausted") && argc==4) { RepairOrderGate(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "repair-order-medicine-on-pk") && argc==4) { RepairOrderGate(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "repair-order-final") && argc==4) { RepairOrderGate(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "repair-order-non-integral") && argc==4) { RepairOrderGate(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "repair-order-inactive") && argc==4) { RepairOrderGate(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "repair-preparation-dedicated") && argc==4) { RepairOrderGate(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "repair-preparation-ordinary") && argc==4) { RepairOrderGate(argv[2],argv[3],18); return true; }
-    if (!std::strcmp(mode, "repair-preparation-medical-control") && argc==4) { RepairOrderGate(argv[2],argv[3],19); return true; }
-    if (!std::strcmp(mode, "repair-action-empty") && argc==4) { RepairOrderGate(argv[2],argv[3],0,0); return true; }
-    if (!std::strcmp(mode, "repair-action-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1); return true; }
-    if (!std::strcmp(mode, "repair-action-small-empty") && argc==4) { RepairOrderGate(argv[2],argv[3],0,2); return true; }
-    if (!std::strcmp(mode, "repair-action-small-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],1,3); return true; }
-    if (!std::strcmp(mode, "repair-action-budget-empty") && argc==4) { RepairOrderGate(argv[2],argv[3],0,4); return true; }
-    if (!std::strcmp(mode, "repair-action-budget-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],1,5); return true; }
-    if (!std::strcmp(mode, "repair-action-ordinary-kit") && argc==4) { RepairOrderGate(argv[2],argv[3],0,6); return true; }
-    if (!std::strcmp(mode, "repair-action-healthy-in-flight") && argc==4) { RepairOrderGate(argv[2],argv[3],0,7); return true; }
-    if (!std::strcmp(mode, "repair-action-missing-in-flight") && argc==4) { RepairOrderGate(argv[2],argv[3],0,8); return true; }
-    if (!std::strcmp(mode, "repair-finish-dedicated-empty") && argc==4) { RepairOrderGate(argv[2],argv[3],0,0,0); return true; }
-    if (!std::strcmp(mode, "repair-finish-dedicated-worn") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1,1); return true; }
-    if (!std::strcmp(mode, "repair-finish-ordinary") && argc==4) { RepairOrderGate(argv[2],argv[3],0,6,2); return true; }
-    if (!std::strcmp(mode, "repair-finish-cancel-dedicated") && argc==4) { RepairOrderGate(argv[2],argv[3],0,4,3); return true; }
-    if (!std::strcmp(mode, "repair-finish-cancel-ordinary") && argc==4) { RepairOrderGate(argv[2],argv[3],0,6,4); return true; }
-    if (!std::strcmp(mode, "repair-finish-last-dedicated") && argc==4) { RepairOrderGate(argv[2],argv[3],0,0,5); return true; }
-    if (!std::strcmp(mode, "repair-finish-last-ordinary") && argc==4) { RepairOrderGate(argv[2],argv[3],0,6,6); return true; }
-    if (!std::strcmp(mode, "wound-healer-perk-small") && argc==4) { WoundHealerPerk(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "wound-healer-perk-budget") && argc==4) { WoundHealerPerk(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "wound-healer-perk-without-small") && argc==4) { WoundHealerPerk(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "wound-healer-perk-without-budget") && argc==4) { WoundHealerPerk(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "wound-healer-perk-partly-dressed") && argc==4) { WoundHealerPerk(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-small") && argc==4) { WoundHealerPerk(argv[2],argv[3],0,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-budget") && argc==4) { WoundHealerPerk(argv[2],argv[3],1,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-without-small") && argc==4) { WoundHealerPerk(argv[2],argv[3],2,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-without-budget") && argc==4) { WoundHealerPerk(argv[2],argv[3],3,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-partly-dressed") && argc==4) { WoundHealerPerk(argv[2],argv[3],4,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-critical-first-control") && argc==4) { WoundHealerPerk(argv[2],argv[3],5,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-combined-strength") && argc==4) { WoundHealerPerk(argv[2],argv[3],6,true); return true; }
-    if (!std::strcmp(mode, "wound-speed-perk-free-small-control") && argc==4) { WoundHealerPerk(argv[2],argv[3],7,true); return true; }
-    if (!std::strcmp(mode, "treatment-ack-above-half") && argc==4) { TreatmentResultAck(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "treatment-ack-exact-half") && argc==4) { TreatmentResultAck(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "treatment-ack-below-half") && argc==4) { TreatmentResultAck(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "treatment-ack-spent-patient-ap") && argc==4) { TreatmentResultAck(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "treatment-ack-self") && argc==4) { TreatmentResultAck(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "treatment-ack-prior-dressing") && argc==4) { TreatmentResultAck(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "treatment-ack-critical-pending") && argc==4) { TreatmentResultAck(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "treatment-ack-critical-removed") && argc==4) { TreatmentResultAck(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "treatment-ack-critical-complete") && argc==4) { TreatmentResultAck(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "treatment-ack-repair-above-half") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1,-1,0); return true; }
-    if (!std::strcmp(mode, "treatment-ack-repair-exact-half") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1,-1,1); return true; }
-    if (!std::strcmp(mode, "treatment-ack-repair-below-half") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1,-1,2); return true; }
-    if (!std::strcmp(mode, "treatment-ack-repair-spent-pilot-ap") && argc==4) { RepairOrderGate(argv[2],argv[3],1,1,-1,3); return true; }
-    if (!std::strcmp(mode, "treatment-ack-repair-empty-silent") && argc==4) { RepairOrderGate(argv[2],argv[3],0,0,-1,4); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-grenade") && argc==4) { NonUniformAttachment(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-gun") && argc==4) { NonUniformAttachment(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-heavy") && argc==4) { NonUniformAttachment(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-carried-heavy") && argc==4) { NonUniformAttachment(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-hidden") && argc==4) { NonUniformAttachment(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-inactive") && argc==4) { NonUniformAttachment(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-empty") && argc==4) { NonUniformAttachment(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-grenade") && argc==4) { NonUniformAttachment(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-gun") && argc==4) { NonUniformAttachment(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-carried-heavy") && argc==4) { NonUniformAttachment(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-hidden") && argc==4) { NonUniformAttachment(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-detach-grenade") && argc==4) { NonUniformAttachment(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-detach-grenade") && argc==4) { NonUniformAttachment(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-detach-gun") && argc==4) { NonUniformAttachment(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-detach-empty") && argc==4) { NonUniformAttachment(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "nonuniform-attachment-uniform-empty") && argc==4) { NonUniformAttachment(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-0") && argc==4) { PKRepairApproach(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-1") && argc==4) { PKRepairApproach(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-2") && argc==4) { PKRepairApproach(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-3") && argc==4) { PKRepairApproach(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-4") && argc==4) { PKRepairApproach(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-5") && argc==4) { PKRepairApproach(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-6") && argc==4) { PKRepairApproach(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-7") && argc==4) { PKRepairApproach(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-0") && argc==4) { PKRepairApproach(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-1") && argc==4) { PKRepairApproach(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-2") && argc==4) { PKRepairApproach(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-3") && argc==4) { PKRepairApproach(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-4") && argc==4) { PKRepairApproach(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-5") && argc==4) { PKRepairApproach(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-6") && argc==4) { PKRepairApproach(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-worn-7") && argc==4) { PKRepairApproach(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-full-empty") && argc==4) { PKRepairApproach(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-full-worn") && argc==4) { PKRepairApproach(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-wrong-kit") && argc==4) { PKRepairApproach(argv[2],argv[3],18); return true; }
-    if (!std::strcmp(mode, "pk-repair-approach-empty-kit") && argc==4) { PKRepairApproach(argv[2],argv[3],19); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-standing-near") && argc==4) { ProneMedicalApproach(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-standing-wide") && argc==4) { ProneMedicalApproach(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-prone-near") && argc==4) { ProneMedicalApproach(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-prone-wide") && argc==4) { ProneMedicalApproach(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-prone-far") && argc==4) { ProneMedicalApproach(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-crouch-wide") && argc==4) { ProneMedicalApproach(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-qualified-prone-wide") && argc==4) { ProneMedicalApproach(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-prone-medic-standing") && argc==4) { ProneMedicalApproach(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "prone-medical-approach-both-prone") && argc==4) { ProneMedicalApproach(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-backpack-below") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-backpack-exact") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-backpack-above") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-held-below") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-held-exact") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-backpack-spend") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-held-spend") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-medical-cost-free-zero-budget") && argc==4) { AISelectedMedicalCost(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-backpack-current") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-active-current") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-active-planned") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-backpack-planned") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-healthy") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-missing-kit") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-empty-kit") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-planned-fly") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-medical-probe-planned-inactive") && argc==4) { AISelectedMedicalProbe(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-standing-near") && argc==4) { ProneMedicalReach(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-standing-wide") && argc==4) { ProneMedicalReach(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-prone-near") && argc==4) { ProneMedicalReach(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-prone-wide") && argc==4) { ProneMedicalReach(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-prone-far") && argc==4) { ProneMedicalReach(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-crouched-wide") && argc==4) { ProneMedicalReach(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-perk58-prone-wide") && argc==4) { ProneMedicalReach(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-prone-medic-standing-patient") && argc==4) { ProneMedicalReach(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "prone-medical-reach-both-prone-wide") && argc==4) { ProneMedicalReach(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "medical-pose-stand") && argc==4) { MedicalOrderPose(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "medical-pose-crouch") && argc==4) { MedicalOrderPose(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "medical-pose-prone") && argc==4) { MedicalOrderPose(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "medical-pose-fly") && argc==4) { MedicalOrderPose(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "medical-pose-inactive") && argc==4) { MedicalOrderPose(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "medical-pose-ladder") && argc==4) { MedicalOrderPose(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "medical-pose-perk58-fly") && argc==4) { MedicalOrderPose(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "medical-pose-perk58-inactive") && argc==4) { MedicalOrderPose(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "medical-pose-perk58-ladder") && argc==4) { MedicalOrderPose(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "medical-pose-perk58-stand") && argc==4) { MedicalOrderPose(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "medical-requirements-low-skill") && argc==4) { MedicalRequirements(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "medical-requirements-skill-equality") && argc==4) { MedicalRequirements(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "medical-requirements-modifier-equality") && argc==4) { MedicalRequirements(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "medical-requirements-bandage-equality") && argc==4) { MedicalRequirements(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "medical-requirements-required-perk") && argc==4) { MedicalRequirements(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "medical-requirements-perk58-bypass") && argc==4) { MedicalRequirements(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "medical-requirements-perk58-repair") && argc==4) { MedicalRequirements(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "medical-requirements-empty-precedence") && argc==4) { MedicalRequirements(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "medical-requirements-missing-kit") && argc==4) { MedicalRequirements(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "medical-requirements-unrestricted-kit") && argc==4) { MedicalRequirements(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "medical-requirements-low-with-modifier") && argc==4) { MedicalRequirements(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-healthy") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-curable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-noncurable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-wound") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-critical-first-healthy") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-critical-first-curable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-critical-first-noncurable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-penalty-healthy") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-penalty-noncurable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-penalty-curable") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-blood-stop-healthy") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-blood-stop-other-critical") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-blood-stop-bleeding") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-boost-preventive") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-temp-stop-preventive") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-wound-kit-modifier") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-empty-kit") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-missing-kit") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-hostile") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],18); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-wound-quota-equality") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],19); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-penalty-wound-only") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],20); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-hard-critical") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],21); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-penalty-suspended") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],22); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-mixed-criticals") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],23); return true; }
-    if (!std::strcmp(mode, "medical-eligibility-normal-fully-dressed") && argc==4) { MedicalEffectEligibility(argv[2],argv[3],24); return true; }
-    if (!std::strcmp(mode, "repair-planner-small") && argc==4) { RepairPlanner(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "repair-planner-full") && argc==4) { RepairPlanner(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "repair-planner-limited-ap") && argc==4) { RepairPlanner(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "repair-planner-healthy") && argc==4) { RepairPlanner(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "repair-planner-capacity") && argc==4) { RepairPlanner(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "repair-kind-small") && argc==4) { RepairKindImport(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "repair-kind-large") && argc==4) { RepairKindImport(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "repair-kind-controls") && argc==4) { RepairKindImport(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "critical-first-import") && argc==4) { CriticalFirstImport(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "critical-first-priority") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],25); return true; }
-    if (!std::strcmp(mode, "critical-first-fallback") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],26); return true; }
-    if (!std::strcmp(mode, "critical-first-normal-control") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],27); return true; }
-    if (!std::strcmp(mode, "patient-dc-perk-extended") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],20); return true; }
-    if (!std::strcmp(mode, "patient-dc-perk-without-perk") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],21); return true; }
-    if (!std::strcmp(mode, "patient-dc-perk-too-hard") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],22); return true; }
-    if (!std::strcmp(mode, "patient-dc-perk-legacy-limit") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],23); return true; }
-    if (!std::strcmp(mode, "patient-dc-perk-exact-limit") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],24); return true; }
-    if (!std::strcmp(mode, "critical-dc-perk-extended") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],15); return true; }
-    if (!std::strcmp(mode, "critical-dc-perk-without-perk") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],16); return true; }
-    if (!std::strcmp(mode, "critical-dc-perk-too-hard") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],17); return true; }
-    if (!std::strcmp(mode, "critical-dc-perk-legacy-limit") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],18); return true; }
-    if (!std::strcmp(mode, "critical-dc-perk-exact-limit") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],19); return true; }
-    if (!std::strcmp(mode, "timed-critical-long") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "timed-critical-saved") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "timed-critical-short") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "timed-critical-too-hard") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "timed-critical-no-critical") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "timed-critical-fast-perk") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "timed-critical-missing-kit") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "timed-critical-cancel") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "timed-critical-wounds-first") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "timed-critical-normal-fallback") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "timed-critical-bleeding-perk") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "timed-critical-bleeding-gate") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "timed-critical-other-location") && argc==4) { TimedCriticalTreatment(argv[2],argv[3],14); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-one") && argc==4) { HealingMedalAwards(argv[2],argv[3],0,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-two-locations") && argc==4) { HealingMedalAwards(argv[2],argv[3],1,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-self") && argc==4) { HealingMedalAwards(argv[2],argv[3],2,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-no-bleeding") && argc==4) { HealingMedalAwards(argv[2],argv[3],3,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-missing-kit") && argc==4) { HealingMedalAwards(argv[2],argv[3],4,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-hostile") && argc==4) { HealingMedalAwards(argv[2],argv[3],5,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-disabled-npc") && argc==4) { HealingMedalAwards(argv[2],argv[3],6,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-both-actors") && argc==4) { HealingMedalAwards(argv[2],argv[3],7,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-zero-dc") && argc==4) { HealingMedalAwards(argv[2],argv[3],8,true); return true; }
-    if (!std::strcmp(mode, "critical-heal-award-other-critical") && argc==4) { HealingMedalAwards(argv[2],argv[3],9,true); return true; }
-    if (!std::strcmp(mode, "wound-patient-perk-small") && argc==4) { HealingMedalAwards(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "wound-patient-perk-large") && argc==4) { HealingMedalAwards(argv[2],argv[3],10); return true; }
-    if (!std::strcmp(mode, "wound-patient-perk-without-small") && argc==4) { HealingMedalAwards(argv[2],argv[3],11); return true; }
-    if (!std::strcmp(mode, "wound-patient-perk-without-large") && argc==4) { HealingMedalAwards(argv[2],argv[3],12); return true; }
-    if (!std::strcmp(mode, "wound-patient-perk-partly-dressed") && argc==4) { HealingMedalAwards(argv[2],argv[3],13); return true; }
-    if (!std::strcmp(mode, "authored-capacity-small") && argc==4) { HealingMedalAwards(argv[2],argv[3],8,false,false,false,1); return true; }
-    if (!std::strcmp(mode, "authored-capacity-bandage") && argc==4) { HealingMedalAwards(argv[2],argv[3],8,false,false,false,6); return true; }
-    if (!std::strcmp(mode, "wound-capacity-plan") && argc==4) { WoundCapacityPlan(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "wound-complete-one") && argc==4) { HealingMedalAwards(argv[2],argv[3],0,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-complete-several") && argc==4) { HealingMedalAwards(argv[2],argv[3],1,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-complete-self") && argc==4) { HealingMedalAwards(argv[2],argv[3],2,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-complete-already-dressed") && argc==4) { HealingMedalAwards(argv[2],argv[3],3,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-complete-partly-dressed") && argc==4) { HealingMedalAwards(argv[2],argv[3],7,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-complete-pending") && argc==4) { HealingMedalAwards(argv[2],argv[3],8,false,false,true); return true; }
-    if (!std::strcmp(mode, "wound-budget-one") && argc==4) { HealingMedalAwards(argv[2],argv[3],0,false,true); return true; }
-    if (!std::strcmp(mode, "wound-budget-several") && argc==4) { HealingMedalAwards(argv[2],argv[3],1,false,true); return true; }
-    if (!std::strcmp(mode, "wound-budget-self") && argc==4) { HealingMedalAwards(argv[2],argv[3],2,false,true); return true; }
-    if (!std::strcmp(mode, "wound-budget-already-dressed") && argc==4) { HealingMedalAwards(argv[2],argv[3],3,false,true); return true; }
-    if (!std::strcmp(mode, "wound-budget-partly-dressed") && argc==4) { HealingMedalAwards(argv[2],argv[3],7,false,true); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-one") && argc==4) { HealingMedalAwards(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-several") && argc==4) { HealingMedalAwards(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-self") && argc==4) { HealingMedalAwards(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-zero") && argc==4) { HealingMedalAwards(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-missing-kit") && argc==4) { HealingMedalAwards(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-hostile") && argc==4) { HealingMedalAwards(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-disabled-npc") && argc==4) { HealingMedalAwards(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "healing-wound-award-clamped") && argc==4) { HealingMedalAwards(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-recipient") && argc==4) { PenaltyTreatment(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-patient-only") && argc==4) { PenaltyTreatment(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-self") && argc==4) { PenaltyTreatment(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-expiry") && argc==4) { PenaltyTreatment(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-missing-kit") && argc==4) { PenaltyTreatment(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-hostile") && argc==4) { PenaltyTreatment(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-weapon") && argc==4) { PenaltyTreatment(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-duration-perk") && argc==4) { PenaltyTreatment(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-saved") && argc==4) { PenaltyTreatment(argv[2],argv[3],8); return true; }
-    if (!std::strcmp(mode, "penalty-treatment-no-critical") && argc==4) { PenaltyTreatment(argv[2],argv[3],9); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-both") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],0,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-patient-only") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],1,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-self") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],2,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-other-critical") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],3,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-missing-kit") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],4,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-hostile") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],5,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-weapon") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],6,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-repeat") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],7,true); return true; }
-    if (!std::strcmp(mode, "temporary-bleeding-saved") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],8,true); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-both") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-patient-only") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-self") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-other-critical") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-missing-kit") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-hostile") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "bleeding-recipient-weapon") && argc==4) { BleedingTreatmentRecipient(argv[2],argv[3],6); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-no-bleeding-bypass") && argc==3) { CriticalCureGate(argv[2],7); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-no-bypass-high-dc") && argc==3) { CriticalCureGate(argv[2],8); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-wound-suspension") && argc==3) { CriticalCureGate(argv[2],0); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-patient") && argc==3) { CriticalCureGate(argv[2],1); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-bleeding") && argc==3) { CriticalCureGate(argv[2],2); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-eligible") && argc==3) { CriticalCureGate(argv[2],3); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-high-dc") && argc==3) { CriticalCureGate(argv[2],4); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-suspend-eligible") && argc==3) { CriticalCureGate(argv[2],5); return true; }
-    if (!std::strcmp(mode, "critical-cure-gate-empty") && argc==3) { CriticalCureGate(argv[2],6); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-full") && argc==3) { HealWoundRefresh(argv[2],0); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-partial") && argc==3) { HealWoundRefresh(argv[2],1); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-after-criticals") && argc==3) { HealWoundRefresh(argv[2],2); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-zero") && argc==3) { HealWoundRefresh(argv[2],3); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-healthy") && argc==3) { HealWoundRefresh(argv[2],4); return true; }
-    if (!std::strcmp(mode, "heal-wound-refresh-healthy-criticals") && argc==3) { HealWoundRefresh(argv[2],5); return true; }
-    if (!std::strcmp(mode, "health-survival-threshold") && argc==3) { HealthSurvivalThreshold(argv[2]); return true; }
-    if (!std::strcmp(mode, "empty-critical-application") && argc == 3) { EmptyCriticalApplication(argv[2]); return true; }
-    if (!std::strcmp(mode, "idle-blocker") && argc == 4) { IdlePathBlocker(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "hidden-portrait")) { HiddenPortraitAck(); return true; }
-    if (!std::strcmp(mode, "clue-initialization")) { ClueInitialization(); return true; }
-    if (!std::strcmp(mode, "store-drop")) { StoreDropPosition(); return true; }
-    if (!std::strcmp(mode, "inventory-actor")) { InventoryTransferActor(true); return true; }
-    if (!std::strcmp(mode, "slot-actor")) { InventoryTransferActor(false); return true; }
-    if (!std::strcmp(mode, "ownerless-inventory-drag")) { OwnerlessInventoryDrag(); return true; }
-    if (!std::strcmp(mode, "geometry-hash")) { GeometryHashBuckets(); return true; }
-    if (!std::strcmp(mode, "clue-notification") && argc == 4) { ImmediateClueNotification(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "clue-pickup") && argc == 4) { ImmediateCluePickup(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "clue-capacity") && argc == 4) { ImmediateCluePickup(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "dead-pilot") && argc == 4) { PKShellWorld(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "pk-waypoint") && argc == 4) { PKShellWorld(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "pk-critical-feedback") && argc == 4) { PKShellWorld(argv[2], argv[3], false, false, 1); return true; }
-    if (!std::strcmp(mode, "pk-pose-feedback") && argc == 4) { PKShellWorld(argv[2], argv[3], false, false, 2); return true; }
-    if (!std::strcmp(mode, "human-sequence-hiding") && argc == 4) { HiddenUnitTint(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "pk-sequence-hiding") && argc == 4) { PKShellWorld(argv[2], argv[3], false, false, 5); return true; }
-    if (!std::strcmp(mode, "hidden-pk-material") && argc == 4) { PKShellWorld(argv[2], argv[3], false, false, 4); return true; }
-    if (!std::strcmp(mode, "pk-turn-animation") && argc == 4) { PKShellWorld(argv[2], argv[3], false, false, 3); return true; }
-    if (!std::strcmp(mode, "pk-model-ownership") && argc == 4) { PKShellWorld(argv[2], argv[3], false, true); return true; }
-    return false;
+S2_TEST(LegacyDirectionalAmbient) { LegacyDirectionalAmbient(); }
+S2_TEST(ConvenienceTooltipUI, Game()) { ConvenienceTooltipUI(t.Database(),t.Resources()); }
+S2_TEST(ConvenienceMissionClock, Game()) { ConvenienceMissionClock(t.Database(),t.Resources()); }
+S2_TEST(ObjectivesLegacyRows) { ObjectivesRowCompatibility(); }
+S2_TEST(ConvenienceDefaultsInput) { ConvenienceDefaultsAndInput(); }
+S2_TEST(WeaponComparisonState, Game()) { WeaponComparisonState(t.Database(),t.Resources()); }
+S2_TEST(ConvenienceSettingsUI, Game().UserProfile().HeadlessAudio().Serial()) { ConvenienceSettingsUI(t.Database(),t.Resources()); }
+S2_TEST(DefaultMeleeLifetime, Database()) { DefaultMeleeLifetime(t.Database()); }
+S2_TEST(ObjectivesValueRoundTrip, Database()) { ObjectivesValueRoundTrip(t.Database()); }
+S2_TEST_CASES(NativeKnifeSolver, 0, 4, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeKnifeLaunchTarget(t.Database(),t.Resources(),t.Case(),true);
+}
+S2_TEST_CASES(NativeKnifeFlightIntent, 0, 4, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeKnifeFlightIntent(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeFrame, 0, 1, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeKnifeDoorFrame(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamHeardIconAnchorHeight, Game()) { EnemyIconVisibility(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamOwnedMenuSoundPump, Game().HeadlessAudio().Label("native-audio")) { OwnedMenuSoundPump(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMissingUISoundFallback, Game().HeadlessAudio()) { MissingUISoundFallback(t.Database(),t.Resources()); }
+S2_TEST(UpstreamSelectedAttackTargetRejection, Game()) { SelectedAttackTargetRejection(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMeleeCurrentPoseCaption, Game()) { MeleeReachCaption(t.Database(),t.Resources()); }
+S2_TEST(UpstreamCancelledInventoryHiddenItemPose, Game()) { CancelledInventoryHiddenItemPose(t.Database(),t.Resources()); }
+S2_TEST(UpstreamInitialHiddenItemPose, Game()) { CancelledInventoryHiddenItemPose(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamCancelledEquipmentHiddenItemPose, Game()) { CancelledInventoryHiddenItemPose(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamSpentMedkitPoseCleanup, Game()) { SpentMedkitPoseCleanup(t.Database(),t.Resources()); }
+S2_TEST(UpstreamSpentPicklockPoseCleanup, Game()) { SpentPicklockPoseCleanup(t.Database(),t.Resources()); }
+S2_TEST(UpstreamObjectShotLifetimePocket, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamObjectShotLifetimeRestoredPocket, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamObjectPreparationStatus, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamObjectPreparationHolstered, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamObjectShotIdentity, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamObjectShotExtraAP, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamObjectShotSavedTarget, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamObjectShotPointControl, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamObjectShotMissingTarget, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamObjectShotIgnoreTarget, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamObjectShotReload, Game().InGameDirectory().Timeout(90)) { NativeObjectShot(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamMineLateReachNear, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMineLateReachBoundary, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMineLateReachFar, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMineLateReachMissingTool, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMineLateReachUnknown, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamMineLateReachMissingTarget, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamMineLateReachIgnoreTarget, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamMineLateReachRelocated, Game().InGameDirectory().Timeout(60)) { MineLateReach(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamMineApproachStatusOffGrid, Game().InGameDirectory().Timeout(60)) { MineApproachStatus(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMineApproachStatusReachable, Game().InGameDirectory().Timeout(60)) { MineApproachStatus(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMineApproachStatusMissingTarget, Game().InGameDirectory().Timeout(60)) { MineApproachStatus(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMineApproachStatusUnsupported, Game().InGameDirectory().Timeout(60)) { MineApproachStatus(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMinePlacementSuccessorHandoff, Game()) { MinePlacementSuccessorHandoff(t.Database(),t.Resources()); }
+S2_TEST(UpstreamTrapPlacementSuccessorHandoff, Game()) { TrapPlacementSuccessorHandoff(t.Database(),t.Resources()); }
+S2_TEST(UpstreamEngineerTrapPlacementSuccessorHandoff, Game()) { TrapPlacementSuccessorHandoff(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamThrownKnifeSuccessorHandoff, Game()) { ThrownKnifeSuccessorHandoff(t.Database(),t.Resources()); }
+S2_TEST(UpstreamThrownKnifeFeedback, Game()) { ThrownKnifeSuccessorHandoff(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamRestoredGrenadeThrow, Game()) { RestoredGrenadeThrow(t.Database(),t.Resources()); }
+S2_TEST(UpstreamRestoredEngineerGrenadeThrow, Game()) { RestoredGrenadeThrow(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamGrenadeSuccessorHandoff, Game()) { GrenadeSuccessorHandoff(t.Database(),t.Resources()); }
+S2_TEST(UpstreamEngineerGrenadeSuccessorHandoff, Game()) { GrenadeSuccessorHandoff(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamDefaultItemDetachment, Game()) { DefaultItemDetachment(t.Database(),t.Resources()); }
+S2_TEST(UpstreamUnitHitRollEqualityLog, Game()) { HitRollEqualityLog(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamTileHitRollEqualityLog, Game()) { HitRollEqualityLog(t.Database(),t.Resources(),true); }
+S2_TEST_CASES(NativeRecruitmentIdle, 0, 3, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeRecruitmentIdle(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamDeadHeadIdle, Game()) { DownedHeadIdle(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamUnconsciousHeadIdle, Game()) { DownedHeadIdle(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamActiveDoorHullLookup, Game()) { ActiveDoorHullLookup(t.Database(),t.Resources()); }
+S2_TEST(UpstreamProjectiveRayUnprojection) { ProjectiveRayUnprojection(); }
+S2_TEST(UpstreamShootingTorsoTurnLimit, Game()) { ShootingTorsoTurnLimit(t.Database(),t.Resources()); }
+S2_TEST(UpstreamGrenadeThrowAnimationRefresh, Game()) { GrenadeThrowAnimationRefresh(t.Database(),t.Resources()); }
+S2_TEST(UpstreamInvalidatedGrenadeTrajectory, Game()) { InvalidatedGrenadeTrajectory(t.Database(),t.Resources()); }
+S2_TEST(UpstreamGrenadeCompletionVisibility, Game()) { GrenadeCompletionVisibility(t.Database(),t.Resources()); }
+S2_TEST(UpstreamUnavailableAttackShortcut) { UnavailableAttackShortcut(); }
+S2_TEST(UpstreamSharedActionShortcutPriority) { SharedActionShortcutPriority(); }
+S2_TEST(UpstreamHideShortcutEligibility) { HideShortcutEligibility(); }
+S2_TEST(UpstreamNonAttackTileOrders, Game()) { EquippedToolActionAvailability(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamEquippedToolActionAvailability, Game()) { EquippedToolActionAvailability(t.Database(),t.Resources()); }
+S2_TEST(UpstreamAssignedLevelExperience, Database()) { AssignedLevelExperience(t.Database()); }
+S2_TEST(UpstreamActionSkillAcknowledgment, Database()) { ActionSkillAcknowledgment(t.Database()); }
+S2_TEST(UpstreamInterruptSkillAcknowledgment, Database()) { ActionSkillAcknowledgment(t.Database(),true); }
+S2_TEST(UpstreamSnipeSkillAcknowledgment, Database()) { SnipeSkillAcknowledgment(t.Database()); }
+S2_TEST(UpstreamVitalitySkillAcknowledgment, Database()) { VitalitySkillAcknowledgment(t.Database()); }
+S2_TEST(UpstreamPersonaFullDisplayName, Database()) { PersonaFullDisplayName(t.Database()); }
+S2_TEST(UpstreamCharacterPanelFullName, Game()) { CharacterPanelFullName(t.Database(),t.Resources()); }
+S2_TEST(UpstreamTemporaryGroups) { TemporaryGroups(); }
+S2_TEST(UpstreamScrollInitialization) { ScrollInitialization(); }
+S2_TEST(UpstreamAttackLocation) { AttackLocationRefresh(); }
+S2_TEST(NativeBindInitialization) { BindInitialization(); }
+S2_TEST(UpstreamFlyingRestoration) { FlyingRestoration(); }
+S2_TEST(UpstreamSnipingAim) { SnipingAim(); }
+S2_TEST(UpstreamGeometryUnusedVertices) { GeometryUnusedVertices(false); }
+S2_TEST(UpstreamGeometryUnusedVerticesWeighted) { GeometryUnusedVertices(true); }
+S2_TEST(UpstreamDecalRebuild) { DecalRebuild(); }
+S2_TEST(UpstreamLightmappedDecalEligibility) { LightmappedDecalEligibility(); }
+S2_TEST(UpstreamDecalAuthoredOffset) { DecalSurfaceOffset(false); }
+S2_TEST(UpstreamDecalImpactLayer) { DecalSurfaceOffset(true); }
+S2_TEST(UpstreamMemoryMeshDecalProjection) { MemoryMeshDecalProjection(); }
+S2_TEST(UpstreamDecalProjection) { DecalProjection(); }
+S2_TEST(UpstreamEmptyModelFallback, Database()) { EmptyModelFallback(t.Database()); }
+S2_TEST(UpstreamPartialReferenceImport, Database()) { PartialReferenceImport(t.Database()); }
+S2_TEST(UpstreamPermanentClueSingleMap) { PermanentClueSingleMap(); }
+S2_TEST(UpstreamDeferredClickWorld) { DeferredClickWorld(); }
+S2_TEST(UpstreamPointLightWithoutScene) { PointLightWithoutScene(); }
+S2_TEST(UpstreamDynamicAmbientFallback) { DynamicAmbientFallback(); }
+S2_TEST(UpstreamCorpseBackpackDrop, Game().InGameDirectory().Timeout(60)) { CorpseBackpackDrop(t.Database(), t.Resources()); }
+S2_TEST(UpstreamScriptedDialoguePriority, Game().InGameDirectory().Timeout(60)) { ScriptedDialoguePriority(t.Database(), t.Resources()); }
+S2_TEST(UpstreamPointLightSaveLayout) { PointLightSaveLayout(); }
+S2_TEST(UpstreamLegacyPointLightSaveLayout) { PointLightSaveLayout(true); }
+S2_TEST(UpstreamPointLightShadowFlag) { PointLightShadowFlag(); }
+S2_TEST(UpstreamGlobalPointLightShadowFlag) { GlobalPointLightShadowFlag(); }
+S2_TEST(UpstreamPointLightRadiance) { PointLightRadiance(); }
+S2_TEST(UpstreamTinyPointLightCache) { TinyPointLightCache(); }
+S2_TEST(UpstreamInactiveAnimatedLight) { AnimatedPointLightGuard(true); }
+S2_TEST(UpstreamTinyAnimatedLight) { AnimatedPointLightGuard(false); }
+S2_TEST(UpstreamFreshAmbientGraph) { FreshAmbientGraph(); }
+S2_TEST(UpstreamCompressedSaveWriting, Spec().UserProfile()) { CompressedSaveWriting(); }
+S2_TEST(UpstreamSaveSuccessFeedback, Database().InGameDirectory().UserProfile().Timeout(60)) { SaveSuccessFeedback(t.Database()); }
+S2_TEST(UpstreamEncodedSaveCommand, Database().InGameDirectory().UserProfile().Timeout(60)) { SaveSuccessFeedback(t.Database(),true); }
+S2_TEST(UpstreamLoadSuccessFeedback, Game().InGameDirectory().UserProfile().Timeout(60)) { LoadSuccessFeedback(t.Database(),t.Resources()); }
+S2_TEST(UpstreamEncodedLoadCommand, Game().InGameDirectory().UserProfile().Timeout(60)) { LoadSuccessFeedback(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamZoneSnapshotExcludesHUD, Game().InGameDirectory().UserProfile().Timeout(60)) { ZoneSnapshotExcludesHUD(t.Database(),t.Resources()); }
+S2_TEST(UpstreamWindowInterfacePropagation) { WindowInterfacePropagation(); }
+S2_TEST_CASES(NativeVisionDestination, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    VisionDestinationVoxel(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativePointVisionCacheGeometry, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    PointVisionCaching(2,t.Database(),t.Resources());
+}
+S2_TEST(UpstreamPointVisionCache0) { PointVisionCaching(0, nullptr, nullptr); }
+S2_TEST(UpstreamPointVisionCache1) { PointVisionCaching(1, nullptr, nullptr); }
+S2_TEST(NativeVisionVoxelGeometry, Game().InGameDirectory().Label("extended").Timeout(15)) { VisionVoxelQuery(1,t.Database(),t.Resources()); }
+S2_TEST(UpstreamVisionVoxelBoundary, Spec().Timeout(15)) { VisionVoxelQuery(0, nullptr, nullptr); }
+S2_TEST_CASES(UpstreamScriptMiscWeakCleanup, 0, 3) { ScriptMiscWeakCleanup(t.Case()); }
+S2_TEST_CASES(UpstreamWindowActivationFlags, 0, 5) { WindowActivationFlags(t.Case()); }
+S2_TEST(UpstreamWindowChildRegistration) { WindowChildRegistration(); }
+S2_TEST_CASES(UpstreamLuaImplicitEnd, 0, 3) { LuaImplicitEndYield(t.Case()); }
+S2_TEST(UpstreamLuaArgumentState) { LuaArgumentState(); }
+S2_TEST(UpstreamWorldlessUIScript) { WorldlessUIScript(); }
+S2_TEST(UpstreamLuaWindowUserdata) { LuaWindowUserdata(); }
+S2_TEST(UpstreamLuaWindowSetterStack) { LuaWindowSetterStack(); }
+S2_TEST(UpstreamLuaWindowStateContext) { LuaWindowStateContext(); }
+S2_TEST(UpstreamWindowMessageCallbacks) { WindowMessageCallbacks(); }
+S2_TEST(UpstreamWindowCallbackLifetime) { WindowCallbackLifetime(); }
+S2_TEST(UpstreamWindowLazyUpdate) { WindowLazyUpdate(); }
+S2_TEST(UpstreamComboPopupClipping) { ComboPopupClipping(); }
+S2_TEST(UpstreamComboPopupItemWidth) { ComboPopupClipping(true); }
+S2_TEST(UpstreamChapterClueHeading, Game().InGameDirectory()) { ChapterTeamMarkerToolTip(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMedalCursorVisible, Game().InGameDirectory()) { MedalCursorVisible(t.Database(),t.Resources()); }
+S2_TEST(NativeChapterMedalScreenshot, Game().InGameDirectory().Label("extended").Label("native-display"))
+{
+    ChapterMedalScreenshot(t.Database(),t.Resources());
+}
+S2_TEST(NativeMedalPanelCaption, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MedalPanelCaption(t.Database(),t.Resources());
+}
+S2_TEST(NativeMedalPreviewCamera, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MedalPanelCaption(t.Database(),t.Resources(),true);
+}
+S2_TEST(UpstreamWindowNestedWakeup) { WindowNestedWakeup(); }
+S2_TEST(UpstreamWindowTemplateScript, Database().InGameDirectory().Timeout(60)) { WindowTemplateScript(t.Database()); }
+S2_TEST(UpstreamConsoleVisibilityToggle) { ConsoleVisibilityToggle(); }
+S2_TEST(UpstreamScriptAIActivation, Game().InGameDirectory().Timeout(60)) { ScriptAIActivation(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAISnapshotActive, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAISnapshotUnconscious, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAISnapshotDead, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAISnapshotCounters, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAISnapshotContacts, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamAISnapshotHuman, Game().InGameDirectory().Timeout(60)) { AICombatSnapshot(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamAIReactionGuardSuspect, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIReactionGuardAlly, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIReactionRetreatSuspect, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIReactionFearSuspect, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIReactionNormalAlly, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamAIReactionNormalAlarm, Game().InGameDirectory().Timeout(60)) { AIReactionContactDelivery(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamAIFearRouteCalm, Game().InGameDirectory().Timeout(60)) { AIFearRouteRetention(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIFearRouteSuspect, Game().InGameDirectory().Timeout(60)) { AIFearRouteRetention(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIFearRouteEnemy, Game().InGameDirectory().Timeout(60)) { AIFearRouteRetention(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIFearRouteEmpty, Game().InGameDirectory().Timeout(60)) { AIFearRouteRetention(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIPassControlMemoOwn, Game().InGameDirectory().Timeout(60)) { AIPassControlEndMemo(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIPassControlMemoForeign, Game().InGameDirectory().Timeout(60)) { AIPassControlEndMemo(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIPassControlMemoUnbound, Game().InGameDirectory().Timeout(60)) { AIPassControlEndMemo(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIPassControlMemoRestoring, Game().InGameDirectory().Timeout(60)) { AIPassControlEndMemo(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIPassControlAI, Game().InGameDirectory().Timeout(60)) { AIPassControlSnapshots(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamPlayerTBSDispatchStart, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPlayerTBSDispatchFinish, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPlayerTBSDispatchRealtime, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPlayerTBSDispatchCancel, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPlayerTBSDispatchNullFront, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPlayerTBSDispatchNullMiddle, Game().InGameDirectory().Timeout(60)) { PlayerTBSTurnOwnership(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIPassControlHuman, Game().InGameDirectory().Timeout(60)) { AIPassControlSnapshots(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIPassControlForeign, Game().InGameDirectory().Timeout(60)) { AIPassControlSnapshots(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIPassControlRepeat, Game().InGameDirectory().Timeout(60)) { AIPassControlSnapshots(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIAlarmSupportOwnEmpty, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),0,true); }
+S2_TEST(UpstreamAIAlarmSupportCached, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),1,true); }
+S2_TEST(UpstreamAIAlarmSupportNeutral, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),2,true); }
+S2_TEST(UpstreamAIAlarmSupportHuman, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),3,true); }
+S2_TEST(UpstreamAIAlarmSupportKO, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),4,true); }
+S2_TEST(UpstreamAIAlarmSupportHostile, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),5,true); }
+S2_TEST(UpstreamAIAlarmSupportNoSavedOwner, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),7,true); }
+S2_TEST(UpstreamAIAlarmSupportNoWorld, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),8,true); }
+S2_TEST(UpstreamAIAlarmSupportNoCommander, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),9,true); }
+S2_TEST(UpstreamAIAlarmSupportReowned, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),11,true); }
+S2_TEST(UpstreamAIAlarmSupportTransition, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),12,true); }
+S2_TEST(UpstreamAIAlarmSupportRollDecline, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),13,true); }
+S2_TEST(UpstreamAIAlarmTargetOwnEmpty, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIAlarmTargetCached, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIAlarmTargetNeutral, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIAlarmTargetHuman, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIAlarmTargetKO, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIAlarmTargetHostile, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIAlarmTargetNone, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAIAlarmTargetNoSavedOwner, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAIAlarmTargetNoWorld, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAIAlarmTargetNoCommander, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamAIAlarmTargetTie, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamAIAlarmTargetReowned, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamAIAlarmTargetTransition, Game().InGameDirectory().Timeout(60)) { AIAlarmNearestTarget(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamAIAlarmWorldOwnMissing, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIAlarmWorldCached, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIAlarmWorldNeutral, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIAlarmWorldAllied, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIAlarmWorldHostile, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIAlarmWorldFar, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIAlarmWorldKO, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAIAlarmWorldHuman, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAIAlarmWorldTransition, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAIAlarmWorldNoSavedOwner, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamAIAlarmWorldOtherSavedOwner, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamAIAlarmWorldNoCommander, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamAIAlarmWorldNoWorld, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamAIAlarmWorldReowned, Game().InGameDirectory().Timeout(60)) { AIAlarmWorldQuery(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamAIAlarmDeliveryLive, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIAlarmDeliveryCallerPlanHP, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIAlarmDeliveryEnemyPlanHP, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIAlarmDeliveryRecipientPlanHP, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIAlarmDeliveryCallerKO, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamAIAlarmDeliveryEnemyKO, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamAIAlarmDeliveryRecipientKO, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 6); }
+S2_TEST(UpstreamAIAlarmDeliveryHumanRecipient, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 7); }
+S2_TEST(UpstreamAIAlarmDeliveryHumanCaller, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 8); }
+S2_TEST(UpstreamAIAlarmDeliveryLocked, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 9); }
+S2_TEST(UpstreamAIAlarmDeliveryDirty, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 10); }
+S2_TEST(UpstreamAIAlarmDeliveryFar, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 11); }
+S2_TEST(UpstreamAIAlarmDeliveryNoEnemy, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 12); }
+S2_TEST(UpstreamAIAlarmDeliveryNoCaller, Game().InGameDirectory().Timeout(60)) { AIAlarmDelivery(t.Database(), t.Resources(), 13); }
+S2_TEST(UpstreamAIFearAPStand, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIFearAPCrouch, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIFearAPProne, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIFearAPEqual, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIFearAPBelow, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamAIFearAPZero, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamAIFearAPAPCheat, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 6); }
+S2_TEST(UpstreamAIFearAPSequenceCheat, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 7); }
+S2_TEST(UpstreamAIFearAPCalm, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 8); }
+S2_TEST(UpstreamAIFearAPEnemy, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 9); }
+S2_TEST(UpstreamAIFearAPPerk, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 10); }
+S2_TEST(UpstreamAIFearAPPerkZero, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 11); }
+S2_TEST(UpstreamAIFearAPRun, Game().InGameDirectory().Timeout(60)) { AIFearAPReservation(t.Database(), t.Resources(), 12); }
+S2_TEST(UpstreamMissionOverlayReadiness) { MissionOverlayReadiness(); }
+S2_TEST(UpstreamAIPlayerMissionReadiness) { AIPlayerMissionReadiness(); }
+S2_TEST(UpstreamSoundIconVisibility) { OverlayIconVisibility(false); }
+S2_TEST(UpstreamTrapIconVisibility) { OverlayIconVisibility(true); }
+S2_TEST(UpstreamEnemyIconVisibility, Game().InGameDirectory().Timeout(60)) { EnemyIconVisibility(t.Database(), t.Resources()); }
+S2_TEST(UpstreamFinishedMusicSilence, Database().InGameDirectory().HeadlessAudio().Timeout(60)) { FinishedMusicSilence(t.Database()); }
+S2_TEST(UpstreamHolsteredHeavyWeaponMesh, Game().InGameDirectory().Timeout(60)) { HolsteredHeavyWeaponMesh(t.Database(), t.Resources()); }
+S2_TEST(UpstreamHiddenActiveItemMesh, Game()) { HolsteredHeavyWeaponMesh(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamExplicitItemActivationVisibility, Game()) { ExplicitItemActivationVisibility(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovementItemActivationVisibility, Game()) { ExplicitItemActivationVisibility(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamHiddenCarriedHeavyMesh, Game()) { HolsteredHeavyWeaponMesh(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamScriptHolsterPersistence, Game().InGameDirectory().Timeout(60)) { ScriptHolsterPersistence(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMovementHolsterPolicy, Game().InGameDirectory().Timeout(60)) { MovementHolsterPolicy(t.Database(), t.Resources()); }
+S2_TEST(UpstreamShortInactiveMovement, Game().InGameDirectory().Timeout(60))
+{
+    MovementHolsterPolicy(t.Database(), t.Resources(), MovementHolsterCheck::ShortInactive);
+}
+S2_TEST(UpstreamHiddenActiveMovement, Game().InGameDirectory().Timeout(60))
+{
+    MovementHolsterPolicy(t.Database(), t.Resources(), MovementHolsterCheck::HiddenActive);
+}
+S2_TEST(UpstreamEquipmentHolsterReset, Game().InGameDirectory().Timeout(60)) { ExplicitWeaponActivation(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamMovementHolsterReset, Game().InGameDirectory().Timeout(60)) { ExplicitWeaponActivation(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMovementFirstStepWait, Game().InGameDirectory().Timeout(60)) { MovementFirstStepWaitTimer(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMovementCollisionHiddenOther, Game()) { MovementCollisionReveal(t.Database(),t.Resources(),false,true); }
+S2_TEST(UpstreamMovementCollisionHiddenOwn, Game()) { MovementCollisionReveal(t.Database(),t.Resources(),true,true); }
+S2_TEST(UpstreamMovementCollisionVisibleOther, Game()) { MovementCollisionReveal(t.Database(),t.Resources(),false,false); }
+S2_TEST(UpstreamBulletDecalScene, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    BulletDecalEquipmentTarget(t.Database(),t.Resources(),true,true);
+}
+S2_TEST(UpstreamBulletImpactPositive, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamBulletImpactStopped, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamBulletImpactRejected, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamBulletImpactVisualExit, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamBulletImpactOtherReceiver, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamBulletImpactBloodOff, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamBulletImpactNonbloodOff, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamBulletImpactSurfaceExit, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamBulletImpactFloor, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamBulletImpactDisabled, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamBulletImpactUnitDisabled, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamBulletImpactNullArmor, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamBulletImpactDodgeOrder, Game().InGameDirectory().Timeout(60)) { BulletImpactEffects(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamBulletDecalHuman, Game()) { BulletDecalEquipmentTarget(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamBulletDecalPanzerklein, Game()) { BulletDecalEquipmentTarget(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamMovementRotationCreateWire, Game()) { MovementRotationQueueWire(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMovementRotationCancelWire, Game()) { MovementRotationQueueWire(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMovementRotationRerouteWire, Game()) { MovementRotationQueueWire(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMovementRotateContinuation, Game()) { MovementRerouteContinuation(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamMovementStrafeContinuation, Game()) { MovementRerouteContinuation(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamMovementWaitingReroute, Game()) { MovementBlockedWalkingTrajectory(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamMovementRerouteFinalStep, Game()) { MovementRerouteFinalStep(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovementEndRotateWire, Game()) { MovementEndRotateWire(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamMovementLegacyEndRotateWire, Game()) { MovementEndRotateWire(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamMovementBlockedWalking, Game()) { MovementBlockedWalkingTrajectory(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovementTerminalFinished, Game().InGameDirectory().Timeout(60)) { MovementTerminalCompletion(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamMovementTerminalFailed, Game().InGameDirectory().Timeout(60)) { MovementTerminalCompletion(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMovementActionCamera, Game().InGameDirectory().Timeout(60)) { MovementActionCamera(t.Database(), t.Resources()); }
+S2_TEST(UpstreamCannonPersonalPoseReload, Game()) { CannonPersonalPose(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamCannonPersonalPoseNoReload, Game()) { CannonPersonalPose(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamCannonPersonalPoseUnconscious, Game()) { CannonPersonalPose(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamCannonPersonalPoseDead, Game()) { CannonPersonalPose(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamCannonPersonalPoseCancel, Game()) { CannonPersonalPose(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamCannonPersonalPoseRestored, Game()) { CannonPersonalPose(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamCannonDismountLive, Game()) { CannonDismountClip(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamCannonDismountUnconscious, Game()) { CannonDismountClip(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamCannonDismountDead, Game()) { CannonDismountClip(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamCannonDismountRestored, Game()) { CannonDismountClip(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamLadderDoorPathEntry, Game()) { LadderDoorPath(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamLadderDoorPathAligned, Game()) { LadderDoorPath(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamLadderDoorPathMove, Game()) { LadderDoorPath(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamLadderDoorPathTurn, Game()) { LadderDoorPath(t.Database(),t.Resources(),3); }
+S2_TOOL("animation-reseat-write-legacy", 3) { WriteLegacyAnimationWalk(arguments[0],arguments[1],arguments[2]); }
+S2_TEST(UpstreamAnimationReseatLadderRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAnimationReseatLadderStop, Game()) { AnimationReseat(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAnimationReseatRestoredLadderRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAnimationReseatRestoredLadderStop, Game()) { AnimationReseat(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAnimationReseatWalkRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAnimationReseatWalkStop, Game()) { AnimationReseat(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAnimationReseatTurnRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAnimationReseatTurnStop, Game()) { AnimationReseat(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAnimationReseatEndTurnRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAnimationReseatEndTurnStop, Game()) { AnimationReseat(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamAnimationReseatAimRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamAnimationReseatAimStop, Game()) { AnimationReseat(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamAnimationReseatCannonRecalc, Game()) { AnimationReseat(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamAnimationReseatCannonStop, Game()) { AnimationReseat(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamAnimationReseatLegacyWalkRecalc, Game())
+{
+    AnimationReseat(t.Database(),t.Resources(),14,t.Fixture("animation-walk-before-reseat.bin"));
+}
+S2_TEST(UpstreamAnimationReseatLegacyWalkStop, Game())
+{
+    AnimationReseat(t.Database(),t.Resources(),15,t.Fixture("animation-walk-before-reseat.bin"));
+}
+S2_TEST(UpstreamCannonExitAlive, Game()) { CannonExitIncapacitated(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamCannonExitUnconscious, Game()) { CannonExitIncapacitated(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamCannonExitDead, Game()) { CannonExitIncapacitated(t.Database(),t.Resources(),2); }
+S2_TOOL("cannon-entry-legacy-write", 3) { WriteLegacyCannonEntryFixture(arguments[0],arguments[1],arguments[2]); }
+S2_TEST(UpstreamCannonEntryLegacy, Game()) { LegacyCannonEntryCompletion(t.Database(),t.Resources(),t.Fixture("cannon-entry-before-deferred.bin")); }
+S2_TEST(UpstreamCannonEntryCompletion, Game()) { CannonEntryCompletion(t.Database(),t.Resources()); }
+S2_TEST(UpstreamAICannonRouteLook, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICannonRoutePath, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICannonRouteWishPose, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICannonRouteStrafe, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICannonRouteHide, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICannonRouteUnmounted, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICannonRouteShootMode, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICannonRouteWait, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICannonRouteRestored, Game().InGameDirectory().Timeout(60)) { AIMountedRoute(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAICannonUndockPlanLive, Game().InGameDirectory().Timeout(60)) { AICannonUndockPlan(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICannonUndockPlanNullLog, Game().InGameDirectory().Timeout(60)) { AICannonUndockPlan(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICannonUndockPlanNoCannon, Game().InGameDirectory().Timeout(60)) { AICannonUndockPlan(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICannonUndockPlanNullServer, Game().InGameDirectory().Timeout(60)) { AICannonUndockPlan(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICannonUndockPlanInvalidServer, Game().InGameDirectory().Timeout(60)) { AICannonUndockPlan(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamCannonEntryAnimation, Game()) { CannonEntryAnimation(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMountedReloadWeapon, Game().InGameDirectory().Timeout(60)) { MountedReloadWeapon(t.Database(), t.Resources()); }
+S2_TEST(UpstreamQueuedAimSnapMove, Game()) { QueuedAim(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamQueuedAimSnapTurn, Game()) { QueuedAim(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamQueuedAimSnapPose, Game()) { QueuedAim(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamQueuedAimShortMove, Game()) { QueuedAim(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamQueuedAimShortTurn, Game()) { QueuedAim(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamQueuedAimShortPose, Game()) { QueuedAim(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamQueuedAimColdMove, Game()) { QueuedAim(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamQueuedAimColdTurn, Game()) { QueuedAim(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamQueuedAimColdPose, Game()) { QueuedAim(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamQueuedAimDirectAimed, Game()) { QueuedAim(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamQueuedAimEmptyAimed, Game()) { QueuedAim(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamQueuedAimNestedMove, Game()) { QueuedAim(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamQueuedAimNestedTurn, Game()) { QueuedAim(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamQueuedAimBounceMove, Game()) { QueuedAim(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamQueuedAimBounceTurn, Game()) { QueuedAim(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamQueuedAimBouncePose, Game()) { QueuedAim(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamQueuedAimSamePosition, Game()) { QueuedAim(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamQueuedAimDirectCold, Game()) { QueuedAim(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamQueuedAimEmptyCold, Game()) { QueuedAim(t.Database(),t.Resources(),18); }
+S2_TEST(UpstreamQueuedAimColdNestedMove, Game()) { QueuedAim(t.Database(),t.Resources(),19); }
+S2_TEST(UpstreamBurstPreviewCold, Game()) { BurstPreview(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamBurstPreviewAimed, Game()) { BurstPreview(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamBurstPreviewExactBudget, Game()) { BurstPreview(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamBurstPreviewLowBudget, Game()) { BurstPreview(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamBurstPreviewNested, Game()) { BurstPreview(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamBurstPreviewReload, Game()) { BurstPreview(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamBurstPreviewPerkCold, Game()) { BurstPreview(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamBurstPreviewPerkAimed, Game()) { BurstPreview(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamBurstPreviewSnapControl, Game()) { BurstPreview(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamBurstPreviewAimedControl, Game()) { BurstPreview(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamBurstPreviewLongControl, Game()) { BurstPreview(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamBurstPreviewPayCold, Game()) { BurstPreview(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamBurstPreviewPayAimed, Game()) { BurstPreview(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamBurstPreviewPayPerk, Game()) { BurstPreview(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamBurstPreviewDryBudget, Game()) { BurstPreview(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamBurstPreviewSingleRound, Game()) { BurstPreview(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamBurstPreviewZeroLength, Game()) { BurstPreview(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamBurstPreviewOneLength, Game()) { BurstPreview(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamWeaponPreparationUnarmed, Game()) { WeaponPreparation(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamWeaponPreparationHeld, Game()) { WeaponPreparation(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamWeaponPreparationHeldPerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamWeaponPreparationMounted, Game()) { WeaponPreparation(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamWeaponPreparationMountedPerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamWeaponPreparationUnarmedPerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamWeaponPreparationBounds, Game()) { WeaponPreparation(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamWeaponPreparationBoundsPerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamWeaponPreparationMelee, Game()) { WeaponPreparation(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamWeaponPreparationMeleePerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamWeaponPreparationSpend, Game()) { WeaponPreparation(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamWeaponPreparationSpendPerk, Game()) { WeaponPreparation(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamReservedAPCarefulReload, Game()) { ReservedAP(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamReservedAPCarefulNested, Game()) { ReservedAP(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamReservedAPLongBurstReload, Game()) { ReservedAP(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamReservedAPLongBurstNested, Game()) { ReservedAP(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamReservedAPCarefulFloor, Game()) { ReservedAP(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamReservedAPLongBurstFloor, Game()) { ReservedAP(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamReservedAPSnapReload, Game()) { ReservedAP(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamReservedAPAimedReload, Game()) { ReservedAP(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamReservedAPShortBurstReload, Game()) { ReservedAP(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamReservedAPCarefulDirect, Game()) { ReservedAP(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamReservedAPLongBurstDirect, Game()) { ReservedAP(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamReservedAPReloadOnly, Game()) { ReservedAP(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamReservedAPCarefulHolstered, Game()) { ReservedAP(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamReservedAPLongBurstHolstered, Game()) { ReservedAP(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamReservedAPCarefulDirectFloor, Game()) { ReservedAP(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamReservedAPLongBurstDirectFloor, Game()) { ReservedAP(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamReservedAPCarefulMove, Game()) { ReservedAP(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamReservedAPSnapMove, Game()) { ReservedAP(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamApproachRetryPickup, Game()) { ApproachRetry(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamApproachRetryPKTalk, Game()) { ApproachRetry(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamApproachRetryPKTransfer, Game()) { ApproachRetry(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamApproachRetryImmobilePickup, Game()) { ApproachRetry(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamApproachRetryImmobilePKTalk, Game()) { ApproachRetry(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamApproachRetryImmobilePKTransfer, Game()) { ApproachRetry(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamApproachRetryNoWidePickup, Game()) { ApproachRetry(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamApproachRetryReadyPickup, Game()) { ApproachRetry(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPickupRadiiHintImmobile, Game()) { PickupRadii(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPickupRadiiHintMobile, Game()) { PickupRadii(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPickupRadiiDummyMarker, Game()) { PickupRadii(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPickupRadiiOrdinaryApproach, Game()) { PickupRadii(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPickupRadiiNearOrdinary, Game()) { PickupRadii(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPickupRadiiHintOutside, Game()) { PickupRadii(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamPickupRadiiCrouchedHint, Game()) { PickupRadii(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamPickupRadiiProneHint, Game()) { PickupRadii(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPickupRadiiHintTransferMargin, Game()) { PickupRadii(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamPickupRadiiDummyTransfer, Game()) { PickupRadii(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamPickupRadiiHintTransferOutside, Game()) { PickupRadii(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamPickupRadiiOrdinaryTransfer, Game()) { PickupRadii(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamStandingTalkStanding, Game()) { StandingTalk(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamStandingTalkCrouched, Game()) { StandingTalk(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamStandingTalkProne, Game()) { StandingTalk(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamStandingTalkImmobileCrouched, Game()) { StandingTalk(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamStandingTalkImmobileProne, Game()) { StandingTalk(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamStandingTalkImmobileStanding, Game()) { StandingTalk(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamStandingTalkDisabledTarget, Game()) { StandingTalk(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamStandingTalkNonHero, Game()) { StandingTalk(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamStandingTalkTurning, Game()) { StandingTalk(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamStandingTalkCrouchedTarget, Game()) { StandingTalk(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamNearbyPickupImmobileLevel, Game()) { NearbyPickup(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamNearbyPickupImmobileAbove, Game()) { NearbyPickup(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamNearbyPickupImmobileBelow, Game()) { NearbyPickup(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamNearbyPickupPlaneBoundary, Game()) { NearbyPickup(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamNearbyPickupPlaneOutside, Game()) { NearbyPickup(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamNearbyPickupBelowBoundary, Game()) { NearbyPickup(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamNearbyPickupAboveBoundary, Game()) { NearbyPickup(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamNearbyPickupMobileTurn, Game()) { NearbyPickup(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamNearbyPickupAlignedControl, Game()) { NearbyPickup(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamNearbyPickupCrouched, Game()) { NearbyPickup(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamNearbyPickupProne, Game()) { NearbyPickup(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamNearbyPickupBelowInside, Game()) { NearbyPickup(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamNearbyPickupAboveInside, Game()) { NearbyPickup(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamReadyActionMobileReload, Game()) { ReadyAction(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamReadyActionImmobileReload, Game()) { ReadyAction(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamReadyActionHolsteredReload, Game()) { ReadyAction(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamReadyActionImmobileHolstered, Game()) { ReadyAction(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamReadyActionUndrawReload, Game()) { ReadyAction(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamReadyActionImmobileUndraw, Game()) { ReadyAction(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamReadyActionInvalidReload, Game()) { ReadyAction(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamReadyActionCrouchedReload, Game()) { ReadyAction(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamReadyActionAlignedShot, Game()) { ReadyAction(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamReadyActionTurningShot, Game()) { ReadyAction(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamReadyActionImmobileShot, Game()) { ReadyAction(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamHolsteredReloadPreparation, Game().InGameDirectory().Timeout(60)) { HolsteredReloadPreparation(t.Database(), t.Resources()); }
+S2_TEST(UpstreamEmptyClipAttackEntry, Game()) { EmptyClipAttackEntry(t.Database(),t.Resources()); }
+S2_TEST(UpstreamInvalidActionCacheQuery, Game()) { EmptyClipAttackEntry(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamObjectTrapPlacementCursor, Database()) { PlacementCursor(t.Database()); }
+S2_TEST(UpstreamMinePlacementCursor, Database()) { PlacementCursor(t.Database(),true); }
+S2_TEST(UpstreamReloadActionWire, Game().InGameDirectory().Timeout(60)) { ReloadActionWire(t.Database(), t.Resources()); }
+S2_TEST(UpstreamPainVoiceOwner, Game().InGameDirectory().Timeout(60)) { PainVoiceOwner(t.Database(), t.Resources()); }
+S2_TEST(UpstreamUnconsciousPainVoice, Game().InGameDirectory().Timeout(60)) { PainVoiceOwner(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamWorldUIRefreshLatch, Game().InGameDirectory().Timeout(60)) { WorldUIRefreshLatch(t.Database(), t.Resources()); }
+S2_TEST_CASES(UpstreamFollowCameraCommandPolicy, 0, 4) { FollowCameraCommandPolicy(t.Case()); }
+S2_TEST(UpstreamDialogueCameraFilter) { CinematicCameraCommands(0); }
+S2_TEST(UpstreamMovieCameraFilter) { CinematicCameraCommands(1); }
+S2_TEST(UpstreamFadeCameraFilter) { CinematicCameraCommands(2); }
+S2_TEST(UpstreamCompletedZoneRecommendation) { CompletedZoneRecommendation(); }
+S2_TEST(UpstreamPerkTooltipParameters) { PerkTooltipParameters(); }
+S2_TEST_CASES(UpstreamAmbientVariantEmpty, 0, 5) { AmbientVariantEmpty(t.Case()); }
+S2_TEST(UpstreamMechanicalStepSound) { MechanicalStepSound(); }
+S2_TEST(UpstreamLuaEmptyDefault) { EmptyLuaDefault(); }
+S2_TEST(UpstreamMissingLuaGlobalWarning) { MissingLuaGlobalWarning(); }
+S2_TEST(UpstreamSmartAimerBoundary) { SmartAimerBoundary(); }
+S2_TEST(UpstreamRestoredPortraitSelection) { RestoredPortraitPanel(false); }
+S2_TEST(UpstreamRestoredEmptyPortraits) { RestoredPortraitPanel(true); }
+S2_TEST(UpstreamEditEscapeCancel, Spec().DummyVideo()) { EditKeyboardRouting(true); }
+S2_TEST(UpstreamEditKeyboardEdges, Spec().DummyVideo()) { EditKeyboardRouting(false); }
+S2_TEST(UpstreamNativeCursorPosition, Spec().DummyVideo()) { NativeCursorPositioning(); }
+S2_TEST(UpstreamDisabledCursorInput) { DisabledCursorInput(); }
+S2_TEST(UpstreamExitMenuSaveVisibility, Game().InGameDirectory().Timeout(60)) { ExitMenuSavePermission(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamExitMenuSaveShortcut, Game().InGameDirectory().Timeout(60)) { ExitMenuSavePermission(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamMainMenuLoadSaveTab, Game().InGameDirectory().UserProfile().Timeout(60)) { MainMenuLoadSaveTab(t.Database(),t.Resources()); }
+S2_TOOL("chapter-legacy-fixture-write", 3) { WriteLegacyChapterFixture(arguments[0],arguments[1],arguments[2]); }
+S2_TEST(UpstreamScriptSoundStart2D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),false,false,500); }
+S2_TEST(UpstreamScriptSoundStart3D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),true,false,500); }
+S2_TEST(UpstreamScriptSoundUnassigned2D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),false,true); }
+S2_TEST(UpstreamScriptSoundUnassigned3D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),true,true); }
+S2_TEST(UpstreamScriptSoundStop2D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamScriptSoundStop3D, Game().HeadlessAudio().Label("native-audio")) { ScriptSoundStop(t.Database(),t.Resources(),true); }
+S2_TEST(NativeBackdropScriptSound2d, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    BackdropScriptAudio(t.Database(),t.Resources(),false);
+}
+S2_TEST(NativeMainMenuMapScript, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MainMenuMapScript(t.Database(),t.Resources());
+}
+S2_TEST(NativeMainMenuAuthoredScript, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    MainMenuMapScript(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeMainMenuScriptCadence, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MainMenuMapScript(t.Database(),t.Resources(),false,true);
+}
+S2_TEST(NativeMissionLoadingInput, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display").Label("native-input"))
+{
+    MissionLoadingInput(t.Database(),t.Resources());
+}
+S2_TEST(NativeMissionSavePolicy, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MissionSavePolicy(t.Database(),t.Resources());
+}
+S2_TEST(NativeMissionNetworkSavePolicy, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MissionSavePolicy(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeAIUnitFlash, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    AIUnitFlash(t.Database(),t.Resources());
+}
+S2_TEST(NativeBodyHoverLabels, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    BodyHoverLabels(t.Database(),t.Resources());
+}
+S2_TEST(NativeForcedStateCursorCaption, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    ForcedAttackTooltip(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeForcedAttackTooltip, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    ForcedAttackTooltip(t.Database(),t.Resources());
+}
+S2_TEST(NativeHotseatKeyboard, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources(),false,true,true);
+}
+S2_TEST(NativeHotseatKeyboardLegacy, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources(),true,true,true);
+}
+S2_TEST(NativeHotseatHandoff, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources(),false,true);
+}
+S2_TEST(NativeHotseatHandoffLegacy, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources(),true,true);
+}
+S2_TEST(NativeHotseatDialogLegacy, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeHotseatDialogTemplate, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HotseatDialogTemplate(t.Database(),t.Resources());
+}
+S2_TEST(NativeMissionRestartMenu, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MissionRestartMenu(t.Database(),t.Resources());
+}
+S2_TEST(NativeMissionNetworkRestartMenu, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MissionRestartMenu(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeMissionSaveMenu, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    MissionSaveMenu(t.Database(),t.Resources());
+}
+S2_TEST(NativeMissionQuickSave, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display").Label("native-save"))
+{
+    MissionSaveMenu(t.Database(),t.Resources(),true);
+}
+S2_TEST_CASES(NativeStoredAuraEvasion, 0, 12, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    StoredAuraEvasion(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeAttackerIgnore, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMeleeAttackerIgnore(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeObjectMeleeRoute, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeObjectMeleeRoute(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeObjectMeleeSave, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    const int selected=t.Case(); if(selected<6)NativeObjectMeleeSave(t.Database(),t.Resources(),selected); else {Require(selected==6 || selected==7,"unknown object melee filter mode");NativeMeleeTargetFilter(t.Database(),t.Resources(),selected==6?0:3,true);} return;
+}
+S2_TEST(NativeMeleeGodmodeDedup, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),6); }
+S2_TEST(NativeMeleeTargetFilter0, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),0); }
+S2_TEST(NativeMeleeTargetFilter1, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),1); }
+S2_TEST(NativeMeleeTargetFilter2, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),2); }
+S2_TEST(NativeMeleeTargetFilter3, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),3); }
+S2_TEST(NativeMeleeTargetFilter4, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),4); }
+S2_TEST(NativeMeleeTargetFilter5, Game().InGameDirectory().Label("extended").Timeout(120)) { NativeMeleeTargetFilter(t.Database(),t.Resources(),5); }
+S2_TEST_CASES(NativeMeleeWorldContext, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMeleeWorldContext(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePlainRayRoute, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativePlainRayRoute(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeMissGate, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMeleeMissGate(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFragmentSpeed, 0, 4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeFragmentSpeed(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScenarioAttackKnockout, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ScenarioAttackKnockout(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScenarioCarrierDestroyed, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ScenarioCarrierDestroyed(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTerrainGrassFloor, 0, 1, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    TerrainGrassFloor(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWorldVictimAura, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    WorldVictimAuraScope(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAuraPlayerOwnership, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    AuraPlayerOwnership(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeExplosionEvasion, 0, 16, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ExplosionEvasionPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnsignedICChance, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    UnsignedICChance(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeIncidentalDamage, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    IncidentalDamageBase(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFasterTargeting, 0, 13, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    FasterTargetingPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTargetingBase, 0, 13, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    TargetingBaseFormula(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAdditiveOrder, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    AdditiveOrderRegression(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeLiveFamiliarity, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    LiveWeaponFamiliarity(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeExplosiveModifierMath, 0, 17, Spec().Label("extended").Timeout(120)) { ExplosiveModifierMath(t.Case()); }
+S2_TEST_CASES(NativeCheapGrenadeAP, 0, 13, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CheapGrenadeAPPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadeTableAP, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    GrenadeTableAP(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCheapKnifeThrowAP, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CheapKnifeThrowAPPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeThrowKnifeBaseAP, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ThrowKnifeBaseAP(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBetterEvasion, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    BetterEvasionPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCheapMeleeAP, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CheapMeleeAPPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCorpseTrackerAP, 0, 23, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CorpseTrackerAPPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCrouchCostsWalk, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CrouchCostsWalkPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeProneCostsCrouch, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ProneCostsCrouchPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePKUnsupportedPose, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    PKUnsupportedPoseCost(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeObserverStealth, 0, 13, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ObserverStealthPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBetterSpotting, 0, 13, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    BetterSpottingPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeXPThresholdPC240, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),0); }
+S2_TEST(NativeXPThresholdPC241, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),1); }
+S2_TEST(NativeXPThresholdPC242, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),2); }
+S2_TEST(NativeXPThresholdPC243, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),3); }
+S2_TEST(NativeXPThresholdPC244, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),4); }
+S2_TEST(NativeXPThresholdPC245, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeXPThresholdPC24(t.Database(),5); }
+S2_TEST_CASES(NativeKillRewardQuote, 0, 13, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKillRewardQuote(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeD1Precision, 0, 3, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeD1Precision(t.Database(),t.Case()); }
+S2_TEST_CASES(NativeGrenadeRangeStance, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeGrenadeRangeStance(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadeHideLaunch, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeGrenadeHideLaunch(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadePKLaunch, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeGrenadePKLaunch(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeParticleAtlasMargin, 0, 5, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeParticleAtlasMargin(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrassAtlasMargin, 0, 7, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeGrassAtlasMargin(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFloorCulling, 0, 4, Spec().Label("extended").Timeout(60)) { NativeFloorCulling(t.Case()); }
+S2_TEST_CASES(NativeIntegerShadowDepth, 0, 18, Spec().Timeout(60)) { NativeIntegerShadowDepth(t.Case()); }
+S2_TEST_CASES(NativeAllyCoverCache, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAllyCoverCache(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAllyRasterSafety, 0, 8, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAllyRasterSafety(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWoundedAIScared, 0, 17, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeWoundedAIScared(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWoundedAIContacts, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeWoundedAIContacts(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWoundedAIRetreat, 0, 7, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeWoundedAIRetreat(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTooltipDelay, 0, 11, Game().DummyVideo().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeTooltipDelay(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeReach, 0, 8, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    MeleeReachPreview(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePreviewRocketCover, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewRocketCover(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativePreviewObjectLAN, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewObjectWire(t.Database(),t.Resources());
+}
+S2_TEST_CASES(NativePreviewObjectFacing, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewObjectFacing(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePreviewCommandObject, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewCommandObject(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePreviewDispatch, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewDispatch(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePreviewFirstTurnLua, 0, 16, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewFirstTurnLua(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTileShotPreview, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    TileShotPreview(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTileCoverOrigin, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    TileCoverOrigin(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeLedgeRetreat, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120)) { NativeLedgeRetreat(t.Database(),t.Resources()); }
+S2_TEST_CASES(NativeInactiveDoorTurn, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    InactiveDoorTurn(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeSelectorPreview, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewMeleeSelector(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnitFacingPreview, 0, 3, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    PreviewUnitFacing(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDirectedAttackPose, 0, 7, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeDirectedAttackPose(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleePreviewHull, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeMeleePreviewHull(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDeadPKSupport, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeDeadPKSupport(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeObjectHover, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeObjectHoverAttack(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeSmoothRelocation, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeSmoothRelocation(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnitAwarePK, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeUnitAwarePKControl(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnitAwareWaypoint, 0, 3, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeUnitAwareWaypointPlacement(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnitAwareDeploy, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeUnitAwareDeployment(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeExplosiveClearance, 0, 7, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeExplosiveClearance(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeExplosiveGroups, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeExplosiveGroups(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScenarioDefeat, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeScenarioDefeat(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMatchDefeat, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeMatchDefeat(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamCoverLegacyRayWire) { CoverLegacyRayWire(); }
+S2_TEST_CASES(NativeAttackSession, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-world").Timeout(120))
+{
+    NativeAttackSession(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHeroDefeat, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeHeroDefeat(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHotseatEquipmentFlow, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeHotseatEquipmentFlow(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHotseatSetup, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeHotseatSetup(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAIMercAddPlayer, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAIMercAddPlayer(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGroupWaypoint, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeGroupWaypoint(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWorldWaypointRoute, 0, 3, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeWorldWaypointRoute(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePlacementReservations, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativePlacementReservations(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHealthKnockout, 0, 11, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeHealthKnockout(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHealedDamage, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeHealedDamage(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnawareCritical, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeUnawareCritical(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHealingPose, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(180))
+{
+    NativeHealingPose(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHeroSeven, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(180))
+{
+    NativeHeroSeven(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTemporaryCompanions, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(180))
+{
+    NativeTemporaryCompanions(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeSubzoneTransition, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(180))
+{
+    NativeSubzoneTransition(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeStorePassage, 0, 4, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeStorePassage(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAuthoredPointLight, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeAuthoredLight(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFootSupport, 0, 6, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    if(t.Case()<4)NativeFootSupport(t.Database(),t.Resources(),t.Case()); else NativeFootSupportProducer(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCinematicFloorRange, 0, 2, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeCinematicFloorRange(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCameraFloorOwner, 0, 13, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeCameraFloorOwner(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCachedPointShadowFlag, 0, 7, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeCachedPointShadowFlag(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMenuIdleDemo, 0, 7, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeMenuIdleDemo(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutoPlayPresentation, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeAutoPlayPresentation(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutoPlayLifecycle, 0, 9, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeAutoPlayLifecycle(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutoPlaySquads, 0, 1, Game().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(120))
+{
+    NativeAutoPlaySquads(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeTooltipPlacement, 0, 19, Game().DummyVideo().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeTooltipPlacement(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAllyRayClassification, 0, 5, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAllyRayClassification(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAICoverDepth, 0, 7, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAICoverDepth(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePathWaveFlags, 0, 3, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativePathWaveFlags(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAIFlankWave, 0, 3, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAIFlankWave(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCoverWholeCenter, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCoverFramingPolicy(t.Database(),t.Resources(),t.Case(),false);
+}
+S2_TEST_CASES(NativeCoverProjectionExtent, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCoverFramingPolicy(t.Database(),t.Resources(),t.Case(),true);
+}
+S2_TEST_CASES(NativeCoverRangePolicy, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCoverRangePolicy(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeRPGOwnershipDamage, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeRPGOwnershipDamage(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeRPGOwnershipAI, 0, 10, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeRPGOwnershipAI(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHeardAICamera, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeHeardAICamera(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHearingProbability, 0, 5, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeHearingProbability(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeHearingPractice, 0, 3, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeHearingPractice(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeMovementNoise, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMovementNoise(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePKCollapse, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativePKCollapse(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePKCorpseGate, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativePKCorpseGate(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePKPilotExit, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativePKPilotExit(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePKHideGate, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativePKHideGate(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCameraFramingBridge, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCameraFramingBridge(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeContextModLinks, 0, 2, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeContextModLinks(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeContextTrap, 0, 3, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeContextTrap(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCachedLightingPipeline, 0, 2, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Timeout(240))
+{
+    NativeCachedLightingPipeline(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeRuntimeInput, 0, 7, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeRuntimeInputSettings(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDeferredTurns, 0, 8, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeDeferredTurns(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeLootHotseat, 0, 1, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeLootHotseat(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeSharedGlobals, 0, 6, Spec().Label("extended").Timeout(120)) { NativeSharedGlobals(t.Case()); }
+S2_TEST_CASES(NativeLootRecords, 0, 7, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeLootRecords(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeInactiveSwap, 0, 7, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeInactiveSwap(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeContextSwap, 0, 6, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeContextSwap(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeContextEndTurn, 0, 4, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeContextEndTurn(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeContextClue, 0, 1, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeContextClue(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFractionalUIPixels, 0, 17, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeFractionalUIPixels(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutomaticCameraPOI, 0, 8, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAutomaticCameraPOI(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutomaticCameraFOV, 0, 5, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAutomaticCameraFOV(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutomaticCameraFollowing, 0, 2, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAutomaticCameraFollowing(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeAutomaticCameraMission, 0, 2, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
+{
+    NativeAutomaticCameraMission(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCameraCandidate, 0, 7, Spec().InGameDirectory().Label("extended").Timeout(120)) { NativeCameraCandidate(t.Case()); }
+S2_TEST_CASES(NativeCameraSloMoWindow, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCameraSloMoWindow(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCameraFraming, 0, 9, Spec().InGameDirectory().Label("extended").Timeout(120)) { NativeCameraFraming(t.Case()); }
+S2_TEST_CASES(NativeHeldGrenadePriority, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeHeldGrenadePriority(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadeFuse, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeGrenadeFuse(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadePhysics, 0, 14, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeGrenadePhysics(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeSharedAccuracy, 21, 27, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeSharedGrenadeAccuracy(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeSharedMeleeSkill, 0, 3, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeSharedMeleeSkill(t.Database(),t.Case());
+}
+S2_TEST(NativeSharedAccuracy0, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),0); }
+S2_TEST(NativeSharedAccuracy1, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),1); }
+S2_TEST(NativeSharedAccuracy10, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),10); }
+S2_TEST(NativeSharedAccuracy11, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),11); }
+S2_TEST(NativeSharedAccuracy12, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),12); }
+S2_TEST(NativeSharedAccuracy13, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),13); }
+S2_TEST(NativeSharedAccuracy14, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),14); }
+S2_TEST(NativeSharedAccuracy15, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),15); }
+S2_TEST(NativeSharedAccuracy16, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),16); }
+S2_TEST(NativeSharedAccuracy17, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),17); }
+S2_TEST(NativeSharedAccuracy18, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),18); }
+S2_TEST(NativeSharedAccuracy19, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),19); }
+S2_TEST(NativeSharedAccuracy2, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),2); }
+S2_TEST(NativeSharedAccuracy20, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),20); }
+S2_TEST(NativeSharedAccuracy28, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),28); }
+S2_TEST(NativeSharedAccuracy29, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),29); }
+S2_TEST(NativeSharedAccuracy3, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),3); }
+S2_TEST(NativeSharedAccuracy4, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),4); }
+S2_TEST(NativeSharedAccuracy5, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),5); }
+S2_TEST(NativeSharedAccuracy6, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),6); }
+S2_TEST(NativeSharedAccuracy7, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),7); }
+S2_TEST(NativeSharedAccuracy8, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),8); }
+S2_TEST(NativeSharedAccuracy9, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeSharedAccuracy(t.Database(),9); }
+S2_TEST_CASES(NativeAccuracyMovementRange, 0, 9, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeAccuracyMovementRange(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeExtraRoundAP, 0, 15, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeExtraRoundAP(t.Database(),t.Case()); }
+S2_TEST_CASES(NativeHidePractice, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeHidePractice(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMedicalEngineeringPractice, 0, 27, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMedicalEngineeringPractice(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeLearningPerkTraining, 0, 15, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeLearningPerkTraining(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeAssociatedAttributeTraining, 0, 21, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeAssociatedAttributeTraining(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeDynamicSkillRounding, 0, 15, Spec().InGameDirectory().Label("extended").Timeout(120)) { NativeDynamicSkillRounding(t.Case()); }
+S2_TEST_CASES(NativeDynamicSkillUpgrade, 0, 15, Spec().InGameDirectory().Label("extended").Timeout(120)) { NativeDynamicSkillUpgrade(t.Case()); }
+S2_TEST_CASES(NativeFractionalSkillTraining, 0, 23, Database().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeFractionalSkillTraining(t.Database(),t.Case());
+}
+S2_TEST_CASES(NativeUnhideBasePrecision, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    UnhideBasePrecision(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDisarmTraps, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    DisarmTrapsPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeClasslessPerk, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ClasslessPerkQuery(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDifficultTraps, 0, 15, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    DifficultTrapsPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeZeroingBonus, 0, 14, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ZeroingBonusPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBestShootingPose, 0, 10, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    BestShootingPosePerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativePerfectEngineeringTool, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    PerfectEngineeringToolEligibility(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFirstTurnPenaltyPerk, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    FirstTurnPenaltyPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadeUnitFirstTurn, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    GrenadeUnitFirstTurnInput(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeGrenadeThrowNight, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    GrenadeThrowNightInput(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeNightAIInputs, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NightAIConstructorInputs(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeNightPreviewInputs, 0, 4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NightPreviewInputs(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScriptGrenadeChance, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ScriptGrenadeExplicitChance(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeVPDurationCountdown, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    VPBoostDurationCountdown(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeVPImmediateOverdose, 0, 6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    VPBoostImmediateOverdose(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeDebugExplosionRouting, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    DebugExplosionRouting(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeClueDeathReserve, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    PersonClueCreation(t.Database(),t.Resources(),false,t.Case());
+}
+S2_TEST(NativeMainMenuVersionCaption, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display").Timeout(120))
+{
+    MainMenuVersionCaption(t.Database(),t.Resources());
+}
+S2_TEST_CASES(NativeChapterPanzerkleinGate, 0, 6, Game().InGameDirectory().Label("extended").Label("native-display").Timeout(120))
+{
+    ChapterPanzerkleinGate(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeWeatherWorldPlacement, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    WeatherWorldPlacement(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeUnitPreviewShotOrigin, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    UnitPreviewShotOrigin(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeUnitPreview, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    KnifeUnitPreview(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeUnitDispatch, 0, 4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    KnifeUnitDispatch(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeTimeRebase, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    KnifeTimeRebase(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeHiddenSkipBudget, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    HiddenSkipBudget(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeLocalizedLogStyle, 0, 2, Game().InGameDirectory().DummyVideo().Label("extended").Timeout(120))
+{
+    LocalizedLogStyle(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCarrierAdmission, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CorpseCarrierAdmission(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeObjectAttackWorld10, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),10); }
+S2_TEST(NativeObjectAttackWorld11, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),11); }
+S2_TEST(NativeObjectAttackWorld8, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),8); }
+S2_TEST(NativeObjectAttackWorld9, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),9); }
+S2_TEST(NativeObjectSoundStage0, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),0); }
+S2_TEST(NativeObjectSoundStage1, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),1); }
+S2_TEST(NativeObjectSoundStage2, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),2); }
+S2_TEST(NativeObjectSoundStage3, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),3); }
+S2_TEST(NativeObjectSoundStage4, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),4); }
+S2_TEST(NativeObjectSoundStage5, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),5); }
+S2_TEST(NativeObjectSoundStage6, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),6); }
+S2_TEST(NativeObjectSoundStage7, Game().InGameDirectory().Label("extended").Timeout(120)) { ObjectSoundStage(t.Database(),t.Resources(),7); }
+S2_TEST_CASES(NativeCorpseNullTaker, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CorpseNullTaker(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCorpseCancelState, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    CorpseCancelState(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBackpackBone, 0, 4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    BackpackBoneBinding(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBindPlacesSeed, 0, 2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    BindPlacesSeed(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeItemInitialFloor, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    ItemInitialFloorContact(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeInactiveEncounter0_0, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeInactiveEncounter0_1, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeInactiveEncounter0_10, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,10);
+}
+S2_TEST(NativeInactiveEncounter0_11, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,11);
+}
+S2_TEST(NativeInactiveEncounter0_12, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,12);
+}
+S2_TEST(NativeInactiveEncounter0_13, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,13);
+}
+S2_TEST(NativeInactiveEncounter0_14, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,14);
+}
+S2_TEST(NativeInactiveEncounter0_15, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,15);
+}
+S2_TEST(NativeInactiveEncounter0_16, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,16);
+}
+S2_TEST(NativeInactiveEncounter0_17, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,17);
+}
+S2_TEST(NativeInactiveEncounter0_18, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,18);
+}
+S2_TEST(NativeInactiveEncounter0_19, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,19);
+}
+S2_TEST(NativeInactiveEncounter0_2, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeInactiveEncounter0_20, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,20);
+}
+S2_TEST(NativeInactiveEncounter0_21, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,21);
+}
+S2_TEST(NativeInactiveEncounter0_22, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,22);
+}
+S2_TEST(NativeInactiveEncounter0_3, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeInactiveEncounter0_4, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeInactiveEncounter0_5, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,5);
+}
+S2_TEST(NativeInactiveEncounter0_6, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,6);
+}
+S2_TEST(NativeInactiveEncounter0_7, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,7);
+}
+S2_TEST(NativeInactiveEncounter0_8, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,8);
+}
+S2_TEST(NativeInactiveEncounter0_9, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),0,9);
+}
+S2_TEST(NativeInactiveEncounter1_0, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeInactiveEncounter1_1, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeInactiveEncounter1_10, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,10);
+}
+S2_TEST(NativeInactiveEncounter1_11, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,11);
+}
+S2_TEST(NativeInactiveEncounter1_12, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,12);
+}
+S2_TEST(NativeInactiveEncounter1_13, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,13);
+}
+S2_TEST(NativeInactiveEncounter1_14, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,14);
+}
+S2_TEST(NativeInactiveEncounter1_15, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,15);
+}
+S2_TEST(NativeInactiveEncounter1_16, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,16);
+}
+S2_TEST(NativeInactiveEncounter1_17, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,17);
+}
+S2_TEST(NativeInactiveEncounter1_18, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,18);
+}
+S2_TEST(NativeInactiveEncounter1_19, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,19);
+}
+S2_TEST(NativeInactiveEncounter1_2, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeInactiveEncounter1_20, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,20);
+}
+S2_TEST(NativeInactiveEncounter1_21, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,21);
+}
+S2_TEST(NativeInactiveEncounter1_22, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,22);
+}
+S2_TEST(NativeInactiveEncounter1_3, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeInactiveEncounter1_4, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeInactiveEncounter1_5, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,5);
+}
+S2_TEST(NativeInactiveEncounter1_6, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,6);
+}
+S2_TEST(NativeInactiveEncounter1_7, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,7);
+}
+S2_TEST(NativeInactiveEncounter1_8, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,8);
+}
+S2_TEST(NativeInactiveEncounter1_9, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    InactiveRandomEncounter(t.Database(),t.Resources(),1,9);
+}
+S2_TEST_CASES(NativeGlobalMapDesktop, 0, 9, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapDesktop(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeGlobalMapScript0_0, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeGlobalMapScript0_1, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeGlobalMapScript0_2, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeGlobalMapScript0_3, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeGlobalMapScript0_4, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeGlobalMapScript0_5, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,5);
+}
+S2_TEST(NativeGlobalMapScript0_6, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),0,6);
+}
+S2_TEST(NativeGlobalMapScript1_0, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeGlobalMapScript1_1, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeGlobalMapScript1_2, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeGlobalMapScript1_3, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeGlobalMapScript1_4, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeGlobalMapScript1_5, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,5);
+}
+S2_TEST(NativeGlobalMapScript1_6, Game().InGameDirectory().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    GlobalMapScriptLifecycle(t.Database(),t.Resources(),1,6);
+}
+S2_TEST(NativeWorldAIFlash0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldAIFlash0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldAIFlash0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldAIFlash0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldAIFlash0_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeWorldAIFlash1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldAIFlash1_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldAIFlash(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeWorldClue0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldClue0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldClue0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldClue1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldClue1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldClue1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptClue(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldVideo0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldVideo0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldVideo0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldVideo0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldVideo0_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeWorldVideo1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldVideo1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldVideo1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldVideo1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldVideo1_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptVideo(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeWorldCameraLocator0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldCameraLocator0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldCameraLocator0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldCameraLocator0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldCameraLocator0_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeWorldCameraLocator0_5, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,5);
+}
+S2_TEST(NativeWorldCameraLocator0_6, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,6);
+}
+S2_TEST(NativeWorldCameraLocator0_7, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),0,7);
+}
+S2_TEST(NativeWorldCameraLocator1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldCameraLocator1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldCameraLocator1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldCameraLocator1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldCameraLocator1_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeWorldCameraLocator1_5, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,5);
+}
+S2_TEST(NativeWorldCameraLocator1_6, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,6);
+}
+S2_TEST(NativeWorldCameraLocator1_7, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLocator(t.Database(),t.Resources(),1,7);
+}
+S2_TEST(NativeWorldFloor0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldFloor0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldFloor0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldFloor0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldFloor0_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeWorldFloor1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldFloor1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldFloor1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldFloor1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldFloor1_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptFloor(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeWorldCameraLock0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldCameraLock0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldCameraLock0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldCameraLock0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldCameraLock1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldCameraLock1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldCameraLock1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldCameraLock1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraLock(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldCameraClipping0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldCameraClipping0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldCameraClipping0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldCameraClipping1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldCameraClipping1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldCameraClipping1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptCameraClipping(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldHints0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldHints0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldHints0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldHints0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldHints1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldHints1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldHints1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldHints1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptHints(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldLighting0_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,0);
+}
+S2_TEST(NativeWorldLighting0_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,1);
+}
+S2_TEST(NativeWorldLighting0_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,2);
+}
+S2_TEST(NativeWorldLighting0_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,3);
+}
+S2_TEST(NativeWorldLighting0_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,4);
+}
+S2_TEST(NativeWorldLighting0_5, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),0,5);
+}
+S2_TEST(NativeWorldLighting1_0, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,0);
+}
+S2_TEST(NativeWorldLighting1_1, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,1);
+}
+S2_TEST(NativeWorldLighting1_2, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,2);
+}
+S2_TEST(NativeWorldLighting1_3, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,3);
+}
+S2_TEST(NativeWorldLighting1_4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,4);
+}
+S2_TEST(NativeWorldLighting1_5, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    WorldScriptLighting(t.Database(),t.Resources(),1,5);
+}
+S2_TEST_CASES(NativeScriptAmbientVariants, 0, 5, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    ScriptAmbientVariants(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScriptImmediateAmbient, 0, 4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    ScriptImmediateAmbient(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScriptPlayEffect, 0, 4, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    ScriptPlayEffect(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeScriptAmbientEffect, 0, 9, Game().UserProfile().Label("native-display").Label("extended").Timeout(120))
+{
+    ScriptAmbientEffect(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeBackdropUIAudioOwnership, Game().HeadlessAudio().UserProfile().Label("native-display").Label("native-audio").Label("extended").Timeout(120))
+{
+    BackdropUIAudioOwnership(t.Database(),t.Resources());
+}
+S2_TEST_CASES(UpstreamMenuMusicPools, 0, 4, Game().HeadlessAudio().UserProfile().Label("native-display").Label("native-audio").Label("extended").Timeout(120))
+{
+    MenuMusicPools(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeAudioOptionCheckboxes, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    AudioOptionCheckboxes(t.Database(),t.Resources());
+}
+S2_TEST(NativeAudioOptionCheckboxNotify, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    AudioOptionCheckboxes(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeAudioOptionDefaults, Game().InGameDirectory().UserProfile().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    AudioOptionCheckboxes(t.Database(),t.Resources(),false,true);
+}
+S2_TEST(UpstreamLuaUnusedStackInitialization) { LuaUnusedStackInitialization(); }
+S2_TEST(NativeInGameSaveButton, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    InGameSaveButton(t.Database(),t.Resources());
+}
+S2_TEST(NativeInGameSaveShortcut, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    InGameSaveButton(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeBackdropScriptSound3d, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    BackdropScriptAudio(t.Database(),t.Resources(),true);
+}
+S2_TEST(NativeChapterActiveScript, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources()); }
+S2_TEST(NativeChapterActiveCommand1, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources(),1); }
+S2_TEST(NativeChapterActiveCommand2, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources(),2); }
+S2_TEST(NativeChapterActiveCommand3, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources(),3); }
+S2_TEST(NativeChapterActiveCommand4, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources(),4); }
+S2_TEST(NativeChapterActiveCommand5, Game().Label("extended").Label("native-display")) { ChapterActiveScript(t.Database(),t.Resources(),5); }
+S2_TEST(NativeChapterScriptSound6, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    ChapterActiveScript(t.Database(),t.Resources(),6);
+}
+S2_TEST(NativeChapterScriptSound7, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    ChapterActiveScript(t.Database(),t.Resources(),7);
+}
+S2_TEST(NativeChapterScriptSound8, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    ChapterActiveScript(t.Database(),t.Resources(),8);
+}
+S2_TEST(NativeChapterScriptSound9, Game().HeadlessAudio().Label("extended").Label("native-display").Label("native-audio"))
+{
+    ChapterActiveScript(t.Database(),t.Resources(),9);
+}
+S2_TEST(UpstreamChapterClockStep, Game()) { ChapterClockStep(t.Database(),t.Resources(),t.Fixture("chapter-before-world-init.bin")); }
+S2_TEST(UpstreamLegacyChapterWorldMigration, Game())
+{
+    LegacyChapterWorldMigration(t.Database(),t.Resources(),t.Fixture("chapter-before-world-init.bin"));
+}
+S2_TEST(UpstreamChapterFocusAudio, Game().HeadlessAudio().Label("native-audio")) { ChapterFocusAudio(t.Database(),t.Resources()); }
+S2_TEST(UpstreamChapterScriptInitialization, Game()) { ChapterScriptInitialization(t.Database(),t.Resources()); }
+S2_TEST(UpstreamChapterWorldGraph, Game()) { ChapterWorldGraph(t.Database(),t.Resources()); }
+S2_TEST(UpstreamGlobalSectorDescription, Game()) { GlobalSectorDescription(t.Database(),t.Resources()); }
+S2_TEST(UpstreamGlobalMapReturnDestination, Game().InGameDirectory().Timeout(60)) { GlobalMapReturnDestination(t.Database(),t.Resources()); }
+S2_TEST(UpstreamGlobalMapMissingRecord, Game()) { GlobalMapReturnDestination(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamFailedGlobalMapChapterReturn, Game()) { GlobalMapReturnDestination(t.Database(),t.Resources(),true,true); }
+S2_TEST(UpstreamChapterTeamMarkerToolTip, Game()) { ChapterTeamMarkerToolTip(t.Database(),t.Resources()); }
+S2_TEST(UpstreamChapterMarkerToolTipTransitions, Game()) { ChapterTeamMarkerToolTip(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamChapterExitMarkerHint, Game()) { ChapterTeamMarkerToolTip(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamForcedToolTargetingEntry, Database()) { ForcedToolTargetingEntry(t.Database()); }
+S2_TEST(UpstreamToolTargetingCursorRefresh, Database()) { ToolTargetingCursorRefresh(t.Database()); }
+S2_TEST(UpstreamSoundMixerClockCatchUp, Spec().HeadlessAudio()) { SoundMixerClockCatchUp(); }
+S2_TEST(UpstreamFirstRenderSoundClock, Spec().HeadlessAudio()) { FirstRenderSoundClock(); }
+S2_TEST(UpstreamHotseatOpponentVisibility) { HotseatOpponentVisibility(); }
+S2_TEST(UpstreamRestoredClueCloseNotification) { RestoredClueCloseNotification(); }
+S2_TEST(UpstreamHitLabelColourHuman, Game().InGameDirectory().Timeout(60)) { RejectedHitLabelText(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamHitLabelColourPK, Game().InGameDirectory().Timeout(60)) { RejectedHitLabelText(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamRejectedHitLabelText, Game()) { RejectedHitLabelText(t.Database(),t.Resources()); }
+S2_TEST(UpstreamOversizedTooltipPosition, Game().DummyVideo()) { OversizedTooltipPosition(t.Database(),t.Resources()); }
+S2_TEST(UpstreamScaledEditTextLayout, Spec().DummyVideo()) { ScaledEditTextLayout(); }
+S2_TEST(UpstreamLongBurstVoiceDonor, Game()) { LongBurstVoiceDonor(t.Database(),t.Resources()); }
+S2_TEST(UpstreamFreshClueWaitRelease, Game()) { FreshClueWaitRelease(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMissionSoundGameClock) { MissionSoundGameClock(); }
+S2_TEST(UpstreamDelayedSoundEffectAge, Database().HeadlessAudio().Label("native-audio")) { DelayedSoundEffectAge(t.Database()); }
+S2_TEST(UpstreamInfiniteSoundEffectLoop, Database().HeadlessAudio().Label("native-audio")) { DelayedSoundEffectAge(t.Database(),true); }
+S2_TEST(UpstreamLateLoopingSoundOffset, Spec().HeadlessAudio().Label("native-audio")) { LateLoopingSoundOffset(); }
+S2_TEST(UpstreamSound2DEnding, Spec().HeadlessAudio().Label("native-audio")) { Sound2DEnding(); }
+S2_TEST(UpstreamReleasedSoundChannelCleanup, Spec().HeadlessAudio().Label("native-audio")) { ReleasedSoundChannelCleanup(); }
+S2_TEST(UpstreamFailedSoundChannelLifetime, Spec().HeadlessAudio().Label("native-audio")) { FailedSoundChannelLifetime(); }
+S2_TEST(UpstreamHeadlessMusicStream, Spec().HeadlessAudio().UserProfile().Label("native-audio")) { HeadlessMusicStream(); }
+S2_TEST(UpstreamTracklessSceneMusic, Spec().HeadlessAudio().UserProfile().Label("native-audio").Timeout(15)) { TracklessSceneMusicContinuity(); }
+S2_TEST(UpstreamReloadedMusicRecord, Spec().HeadlessAudio().UserProfile().Label("native-audio")) { ReloadedMusicRecordContinuity(); }
+S2_TEST(UpstreamExitMenuConfirmation, Game().InGameDirectory().Timeout(60)) { ExitMenuConfirmation(t.Database(),t.Resources()); }
+S2_TEST(UpstreamSuppliedDefeatScreenshot, Game().InGameDirectory().Timeout(60)) { SuppliedMenuScreenshot(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamSuppliedOptionsScreenshot, Game().InGameDirectory().Timeout(60)) { SuppliedMenuScreenshot(t.Database(),t.Resources()); }
+S2_TEST(UpstreamNewLayerCompactSave) { NewLayerCompactSave(); }
+S2_TEST(UpstreamUnsupportedNavigationBake, Game().InGameDirectory().Timeout(60)) { UnsupportedNavigationBake(t.Database(), t.Resources()); }
+S2_TEST(UpstreamScriptedUnconsciousEnemy, Game().InGameDirectory().Timeout(60)) { ScriptedEnemyDeath(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamScriptedEnemyDeath, Game().InGameDirectory().Timeout(60)) { ScriptedEnemyDeath(t.Database(),t.Resources()); }
+S2_TEST(UpstreamEmptyPassageExit, Game().InGameDirectory().Timeout(60)) { ScriptedPassageTransition(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamPassagePreviewPartyFar, Game()) { PassagePreview(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPassagePreviewPartyNear, Game()) { PassagePreview(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPassagePreviewActorFar, Game()) { PassagePreview(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPassagePreviewSplitExits, Game()) { PassagePreview(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPassagePreviewAlternateExit, Game()) { PassagePreview(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPassagePreviewUnconscious, Game()) { PassagePreview(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamPassagePreviewDead, Game()) { PassagePreview(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamPassagePreviewForced, Game()) { PassagePreview(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPassagePreviewOtherOwner, Game()) { PassagePreview(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamPassagePreviewNoZone, Game()) { PassagePreview(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamPassagePreviewUnregistered, Game()) { PassagePreview(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamPassagePreviewNoTarget, Game()) { PassagePreview(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamScriptedPassageTransition, Game().InGameDirectory().Timeout(60)) { ScriptedPassageTransition(t.Database(),t.Resources()); }
+S2_TEST(UpstreamFlyingAttackQueue, Game().InGameDirectory().Timeout(60)) { FlyingAttackQueue(t.Database(),t.Resources()); }
+S2_TEST(UpstreamSimplePoseFacingPreference) { SimplePoseFacingPreference(); }
+S2_TEST(UpstreamGroundPassabilityPrecedence) { GroundPassabilityPrecedence(); }
+S2_TEST(UpstreamLadderPassabilityLayerBounds) { LadderPassabilityLayerBounds(); }
+S2_TEST(UpstreamLadderPassabilityFacing) { LadderPassabilityFacing(); }
+S2_TEST(UpstreamAnchorPassability) { AnchorPassability(); }
+S2_TEST(UpstreamSimpleCrossLayerPoseEntry) { SimpleCrossLayerPoseEntry(); }
+S2_TEST(UpstreamIsolatedSourceAliasVector) { NavigationAliasDestinations(false,true); }
+S2_TEST(UpstreamIsolatedSourceAliasArray) { NavigationAliasDestinations(true,true); }
+S2_TEST(UpstreamDoorCreationFlagsOrdinaryMap810, Game()) { DoorCreationFlags(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamDoorCreationFlagsOrdinaryMap4517, Game()) { DoorCreationFlags(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamDoorCreationFlagsChestMap4517, Game()) { DoorCreationFlags(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamTerrainReductionPassability, Game()) { TerrainReduction(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamTerrainReductionNormalSort, Game()) { TerrainReduction(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamTerrainReductionNoSort, Game()) { TerrainReduction(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamTerrainReductionLadderMap, Game()) { TerrainReduction(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamLayerMergeEmptyOther) { MovementLayerMerge(0); }
+S2_TEST(UpstreamLayerMergeDisconnectedCurrent) { MovementLayerMerge(1); }
+S2_TEST(UpstreamLayerMergeDisconnectedOther) { MovementLayerMerge(2); }
+S2_TEST(UpstreamLayerMergeConnected) { MovementLayerMerge(3); }
+S2_TEST(UpstreamLayerMergeFirstHC) { MovementLayerMerge(4); }
+S2_TEST(UpstreamLayerMergeOtherHC) { MovementLayerMerge(5); }
+S2_TEST(UpstreamLayerMergeHeight) { MovementLayerMerge(6); }
+S2_TEST(UpstreamLayerMergeDisplacement) { MovementLayerMerge(7); }
+S2_TEST(UpstreamLayerMergeEmptyCurrent) { MovementLayerMerge(8); }
+S2_TEST(UpstreamIsolatedMovementCell) { IsolatedMovementCell(); }
+S2_TEST(UpstreamNavigationAliasVector) { NavigationAliasDestinations(false); }
+S2_TEST(UpstreamNavigationAliasArray) { NavigationAliasDestinations(true); }
+S2_TEST(UpstreamFlyingDynamicLocks) { FlyingDynamicLocks(); }
+S2_TEST(UpstreamArrivedRetreatReactionLifetime, Game()) { ArrivedRetreatReactionLifetime(t.Database(),t.Resources()); }
+S2_TEST(UpstreamArrivedRetreatCompletion, Game().InGameDirectory().Timeout(60)) { ArrivedRetreatCompletion(t.Database(), t.Resources()); }
+S2_TEST(UpstreamFinishedAILogicRetirement, Game().InGameDirectory().Timeout(60)) { FinishedAILogicRetirement(t.Database(), t.Resources()); }
+S2_TEST(UpstreamBeginTurnLiveWatcher, Game().InGameDirectory().Timeout(60)) { BeginTurnLiveContacts(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamBeginTurnLiveEnemy, Game().InGameDirectory().Timeout(60)) { BeginTurnLiveContacts(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCombatChooserContext, Game().InGameDirectory().Timeout(60)) { CombatChooserContext(t.Database(), t.Resources()); }
+S2_TEST(UpstreamLiveAIPosition, Game().InGameDirectory().Timeout(60)) { LiveAIPosition(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamLiveAIUnitPosition, Game().InGameDirectory().Timeout(60)) { LiveAIPosition(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMountedAILogCommands) { MountedAILogCommands(); }
+S2_TEST(UpstreamRemovedPlayerAIRosters, Game().InGameDirectory().Timeout(60)) { RemovedPlayerAIRosters(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRemovedPlayerAcks, Game().InGameDirectory().Timeout(60)) { RemovedPlayerFootprints(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamRemovedPlayerFootprints, Game().InGameDirectory().Timeout(60)) { RemovedPlayerFootprints(t.Database(), t.Resources()); }
+S2_TEST(UpstreamEmptyBulletRetirement, Game().InGameDirectory().Timeout(60)) { EmptyBulletConstruction(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamBulletNearestSingle, Game().InGameDirectory().Timeout(60)) { BulletNearestTarget(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamBulletNearestMultiple, Game().InGameDirectory().Timeout(60)) { BulletNearestTarget(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamBulletNearestVisualBeforeHit, Game().InGameDirectory().Timeout(60)) { BulletNearestTarget(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamBulletNearestRetained, Game().InGameDirectory().Timeout(60)) { BulletNearestTarget(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamBulletNearestVisualOnly, Game().InGameDirectory().Timeout(60)) { BulletNearestTarget(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamEmptyBulletConstruction, Game().InGameDirectory().Timeout(60)) { EmptyBulletConstruction(t.Database(), t.Resources()); }
+S2_TEST(UpstreamHiddenUnitTint, Game().InGameDirectory().Timeout(60)) { HiddenUnitTint(t.Database(), t.Resources()); }
+S2_TEST(UpstreamLivingUnitFloorRefresh, Game().InGameDirectory().Timeout(60)) { LivingUnitFloorRefresh(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAICoverProjectionAIUnitSliver, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverProjectionAIUnitNear, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverProjectionHumanUnitSliver, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverProjectionHumanUnitNear, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverProjectionTileSliverAlly, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverProjectionTileFarAlly, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICoverProjectionTileNearAlly, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICoverProjectionPKUnitNear, Game().InGameDirectory().Timeout(60)) { AICoverProjection(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICoverMaskAIItemMuzzle, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverMaskAIPassOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverMaskAIItemOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverMaskAIFragmentOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverMaskPreviewHighItemMuzzle, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverMaskPreviewHighPassOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICoverMaskPreviewHighItemOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICoverMaskPreviewHighFragmentOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICoverMaskPreviewLowItemMuzzle, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAICoverMaskPreviewLowPassOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamAICoverMaskPreviewLowItemOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamAICoverMaskPreviewLowFragmentOnly, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamAICoverMaskAIIgnoredMuzzle, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamAICoverMaskPreviewLowFarMuzzle, Game().InGameDirectory().Timeout(60)) { AICoverMask(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamAICoverNativeFragmentParity, Game().InGameDirectory().Timeout(60)) { AICoverNativeFragmentParity(t.Database(),t.Resources()); }
+S2_TEST(UpstreamAIToHitWeaponArmedShooterEmptyTarget, Game().InGameDirectory().Timeout(60)) { AIToHitWeaponOwner(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIToHitWeaponEmptyShooterArmedTarget, Game().InGameDirectory().Timeout(60)) { AIToHitWeaponOwner(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIToHitWeaponBothArmed, Game().InGameDirectory().Timeout(60)) { AIToHitWeaponOwner(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIToHitWeaponBothEmpty, Game().InGameDirectory().Timeout(60)) { AIToHitWeaponOwner(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIToHitTargetNullArmed, Game().InGameDirectory().Timeout(60)) { AIToHitTargetValidity(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIToHitTargetInvalidArmed, Game().InGameDirectory().Timeout(60)) { AIToHitTargetValidity(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIToHitTargetNullEmpty, Game().InGameDirectory().Timeout(60)) { AIToHitTargetValidity(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIToHitTargetValidControl, Game().InGameDirectory().Timeout(60)) { AIToHitTargetValidity(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIToHitTargetInvalidEmpty, Game().InGameDirectory().Timeout(60)) { AIToHitTargetValidity(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIToHitServerNullArmed, Game().InGameDirectory().Timeout(60)) { AIToHitServerValidity(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIToHitServerInvalidArmed, Game().InGameDirectory().Timeout(60)) { AIToHitServerValidity(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIToHitServerValidControl, Game().InGameDirectory().Timeout(60)) { AIToHitServerValidity(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIToHitServerNullEmpty, Game().InGameDirectory().Timeout(60)) { AIToHitServerValidity(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIToHitServerInvalidEmpty, Game().InGameDirectory().Timeout(60)) { AIToHitServerValidity(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverPrecisionQueryRatio, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverPrecisionConstructorFractional, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverPrecisionConstructorInteger, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverPrecisionConstructorZero, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverPrecisionPrediction, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverPrecisionConstructorOpen, Game().InGameDirectory().Timeout(60)) { AICoverPrecision(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIFirstIncapacitationDeath, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIFirstIncapacitationUnconscious, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIFirstIncapacitationNonlethal, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIFirstIncapacitationBlocked, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIFirstIncapacitationAnonymous, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIFirstIncapacitationRepeatDead, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIFirstIncapacitationFinishUnconscious, Game().InGameDirectory().Timeout(60))
+{
+    AIFirstIncapacitation(t.Database(),t.Resources(),6);
+}
+S2_TEST(UpstreamAIFirstIncapacitationCorpseEvent, Game().InGameDirectory().Timeout(60)) { AIFirstIncapacitation(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamScenarioDiscoveryCarrier, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamScenarioDiscoveryItem, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamScenarioDiscoveryPerson, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamScenarioDiscoveryUnseen, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamScenarioDiscoveryLatched, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamScenarioDiscoveryScriptControl, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamScenarioInitialCarrier, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamScenarioInitialOtherTags, Game().InGameDirectory().Timeout(60)) { ScenarioDiscovery(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICoverRangeAIFarElevated, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverRangeAINearElevated, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverRangeHumanFarElevated, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverRangeAIFarFlatBlocked, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverRangeHumanFarFlatBlocked, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverRangeAINearFlatBlocked, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICoverRangeHumanNearFlatBlocked, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICoverRangeHumanNearElevated, Game().InGameDirectory().Timeout(60)) { AICoverRange(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICoverTargetIgnored, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAICoverTargetAIBeyond, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverTargetHumanBeyond, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverTargetAIReached, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverTargetHumanReached, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverTargetTile, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverTargetPKBeyond, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICoverTargetPKReached, Game().InGameDirectory().Timeout(60)) { AICoverTargetReach(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICoverOriginStand, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAICoverOriginCrouch, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAICoverOriginCrawl, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAICoverOriginTurn, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAICoverOriginPosition, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAICoverOriginNoWeaponArgument, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAICoverOriginNoTarget, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAICoverOriginHuman, Game().InGameDirectory().Timeout(60)) { AICoverWeaponOrigin(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAINearestContactAllyLive, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,0); }
+S2_TEST(UpstreamAINearestContactAllyZeroHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,1); }
+S2_TEST(UpstreamAINearestContactAllyNegativeHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,2); }
+S2_TEST(UpstreamAINearestContactAllyTieZeroHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,3); }
+S2_TEST(UpstreamAINearestContactAllyCorpse, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,4); }
+S2_TEST(UpstreamAINearestContactAllyLivePosition, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,5); }
+S2_TEST(UpstreamAINearestContactAllyKO, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,6); }
+S2_TEST(UpstreamAINearestContactAllyTie, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),0,7); }
+S2_TEST(UpstreamAINearestContactSuspectLive, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,0); }
+S2_TEST(UpstreamAINearestContactSuspectZeroHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,1); }
+S2_TEST(UpstreamAINearestContactSuspectNegativeHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,2); }
+S2_TEST(UpstreamAINearestContactSuspectTieZeroHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,3); }
+S2_TEST(UpstreamAINearestContactSuspectCorpse, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,4); }
+S2_TEST(UpstreamAINearestContactSuspectLivePosition, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,5); }
+S2_TEST(UpstreamAINearestContactSuspectKO, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,6); }
+S2_TEST(UpstreamAINearestContactSuspectTie, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),1,7); }
+S2_TEST(UpstreamAINearestContactSharedLive, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),2,0); }
+S2_TEST(UpstreamAINearestContactSharedZeroHP, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),2,1); }
+S2_TEST(UpstreamAINearestContactSharedCorpse, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),2,4); }
+S2_TEST(UpstreamAINearestContactSharedTie, Game().InGameDirectory().Timeout(60)) { AINearestContact(t.Database(),t.Resources(),2,7); }
+S2_TEST(UpstreamAITacticalViewsCached, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAITacticalViewsNeutral, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAITacticalViewsAllied, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAITacticalViewsHuman, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAITacticalViewsTransition, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAITacticalViewsSavedPlayer, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAITacticalViewsNoSavedPlayer, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAITacticalViewsNoCommander, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAITacticalViewsNoWorld, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAITacticalViewsOwnKO, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamAITacticalViewsForeignBackref, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamAITacticalViewsReowned, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamAITacticalViewsNoFighters, Game().InGameDirectory().Timeout(60)) { AITacticalWorldViews(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamOwnedAICommanderRosters, Game().InGameDirectory().Timeout(60)) { OwnedAICommanderRosters(t.Database(), t.Resources()); }
+S2_TEST(UpstreamNavigationColouringOccupancy) { NavigationColouringOccupancy(); }
+S2_TEST(UpstreamMissingNavigationColourer) { NavigationColouringOccupancy(1); }
+S2_TEST(UpstreamStaleNavigationColourer) { NavigationColouringOccupancy(2); }
+S2_TEST(UpstreamRagdollRestoration) { RagdollRestoration(); }
+S2_TEST(UpstreamFogSurfaceEligibility) { FogSurfaceEligibility(); }
+S2_TEST(UpstreamHeadRenderTopology, Game().InGameDirectory()) { HeadRenderTopology(t.Database(),t.Resources()); }
+S2_TEST(UpstreamNegativeMeshBounds) { NegativeMeshBounds(); }
+S2_TEST(UpstreamSniperTargetlessProbe, Game().InGameDirectory().Timeout(60)) { SniperHeldAim(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamSniperHeldAim, Game().InGameDirectory().Timeout(60)) { SniperHeldAim(t.Database(), t.Resources()); }
+S2_TEST(UpstreamSnipeTileRestriction, Game()) { SnipeTileRestriction(t.Database(),t.Resources()); }
+S2_TEST(UpstreamPersonClueCreation, Game().InGameDirectory().Timeout(60)) { PersonClueCreation(t.Database(), t.Resources()); }
+S2_TEST_CASES(NativeCriticalResistancePerk, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalResistancePerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCriticalPKResistance, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalPKResistance(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCriticalSeverityPerk, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalSeverityPerk(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCriticalDifficultyFallback, 0, 10, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDifficultyFallback(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeCalledShot, 0, 14, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMeleeCalledShot(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamMeleeImpactCurrentTarget, Game()) { NativeMeleeCalledShot(t.Database(), t.Resources(), 0, 1); }
+S2_TEST(UpstreamMeleeImpactStationaryTarget, Game()) { NativeMeleeCalledShot(t.Database(), t.Resources(), 0, 0); }
+S2_TEST_CASES(NativeRangedCalledShot, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeRangedCalledShot(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeToHitAwareness, 0, 14, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeToHitAwareness(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeToHitNight, 0, 11, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeToHitNight(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeWorldContext, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeWorldContext(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeImpactDirection, 0, 3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeImpactDirection(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeLaunchTarget, 0, 4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeLaunchTarget(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeCalledShot, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeCalledShot(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeChanceTruncation, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeChanceTruncation(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeBallisticRange, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeBallisticRange(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeAccuracyRange, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeAccuracyRange(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeLaunchSpeed, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeLaunchSpeed(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeFractionalRange, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeFractionalRange(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeKnifeSkillContext, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeKnifeSkillContext(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeDBOverlaySentinel0, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),0); }
+S2_TEST(NativeDBOverlaySentinel1, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),1); }
+S2_TEST(NativeDBOverlaySentinel2, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),2); }
+S2_TEST(NativeDBOverlaySentinel3, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),3); }
+S2_TEST(NativeDBOverlaySentinel4, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),4); }
+S2_TEST(NativeDBOverlaySentinel5, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),5); }
+S2_TEST(NativeDBOverlaySentinel6, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),6); }
+S2_TEST(NativeDBOverlaySentinel7, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),7); }
+S2_TEST(NativeDBOverlaySentinel8, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),8); }
+S2_TEST(NativeDBOverlaySentinel9, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),9); }
+S2_TEST(NativeDifficultyCanSaveOverlay0, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),10); }
+S2_TEST(NativeDifficultyCanSaveOverlay1, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),11); }
+S2_TEST(NativeDifficultyCanSaveOverlay2, Database().InGameDirectory().Label("extended").Timeout(120)) { NativeDBOverlaySentinel(t.Database(),12); }
+S2_TEST_CASES(NativeCriticalProbabilityPrecision, 0, 8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalProbabilityPrecision(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCriticalForced, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalForced(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeCriticalCapOrder, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalCapOrder(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeCriticalDamageFactor0, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),0);
+}
+S2_TEST(NativeCriticalDamageFactor1, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),1);
+}
+S2_TEST(NativeCriticalDamageFactor2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),2);
+}
+S2_TEST(NativeCriticalDamageFactor3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),3);
+}
+S2_TEST(NativeCriticalDamageFactor4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),4);
+}
+S2_TEST(NativeCriticalDamageFactor5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),5);
+}
+S2_TEST(NativeCriticalDamageFactor6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),6);
+}
+S2_TEST(NativeCriticalDamageFactor7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),7);
+}
+S2_TEST(NativeCriticalDamageFactor8, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),8);
+}
+S2_TEST(NativeCriticalDamageFactor9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),9);
+}
+S2_TEST(NativeCriticalSeverityApply0, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),10);
+}
+S2_TEST(NativeCriticalSeverityApply1, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),11);
+}
+S2_TEST(NativeCriticalSeverityApply2, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),12);
+}
+S2_TEST(NativeCriticalSeverityApply3, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),13);
+}
+S2_TEST(NativeCriticalSeverityApply4, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),14);
+}
+S2_TEST(NativeCriticalSeverityApply5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),15);
+}
+S2_TEST(NativeCriticalSeverityApply6, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),16);
+}
+S2_TEST(NativeCriticalSeverityApply7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalDamageFactor(t.Database(),t.Resources(),17);
+}
+S2_TEST_CASES(NativeCriticalSeverityDraw, 0, 5, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeCriticalSeverityDraw(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeBackstabAwareness, 0, 9, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeBackstabAwareness(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeMeleeKnifeCritical, 0, 7, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeMeleeKnifeCritical(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamEquippedMeleeAttackCursor, Game()) { EquippedMeleeAttackCursor(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMeleeAttackCursor, Game().InGameDirectory().Timeout(60)) { MeleeAttackCursor(t.Database()); }
+S2_TEST(UpstreamBlockedAttackCaption, Game().InGameDirectory().Timeout(60)) { AttackCaptionWithoutHitChance(t.Database(), false); }
+S2_TEST(UpstreamReloadAttackCaption, Game().InGameDirectory().Timeout(60)) { AttackCaptionWithoutHitChance(t.Database(), true); }
+S2_TEST(UpstreamExactAttackPreviewTarget, Game().InGameDirectory().Timeout(60)) { ExactAttackPreviewTarget(t.Database(), t.Resources()); }
+S2_TEST(UpstreamEqualGroupAttackCaption, Game().InGameDirectory().Timeout(60)) { GroupAttackPreview(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamMixedGroupAttackCaption, Game().InGameDirectory().Timeout(60)) { GroupAttackPreview(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMissingAttackTargetCaption, Game().InGameDirectory().Timeout(60)) { AttackCaptionWithoutHitChance(t.Database(), false, true); }
+S2_TEST(UpstreamPKDamageResistanceGate, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),12); }
+S2_TEST(UpstreamPKDamagePenetratingCritical, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),13); }
+S2_TEST(UpstreamPKWorldStopped, Game().InGameDirectory().Timeout(60)) { PKWorldDamageRouting(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPKWorldBypass, Game().InGameDirectory().Timeout(60)) { PKWorldDamageRouting(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPKWorldRejected, Game().InGameDirectory().Timeout(60)) { PKWorldDamageRouting(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPKWorldPenetrating, Game().InGameDirectory().Timeout(60)) { PKWorldDamageRouting(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPKWorldZero, Game().InGameDirectory().Timeout(60)) { PKWorldDamageRouting(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPKDamageStopped, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),0); }
+S2_TEST(UpstreamPKDamagePenetrating, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),1); }
+S2_TEST(UpstreamPKDamageBypass, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),2); }
+S2_TEST(UpstreamPKDamageCritical, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),3); }
+S2_TEST(UpstreamPKDamageZero, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),4); }
+S2_TEST(UpstreamPKDamageOverkill, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),5); }
+S2_TEST(UpstreamPKDamageGodMode, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),6); }
+S2_TEST(UpstreamPKDamageBroken, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),7); }
+S2_TEST(UpstreamPKDamageEmpty, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),8); }
+S2_TEST(UpstreamPKDamageRejected, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),9); }
+S2_TEST(UpstreamPKDamageHuman, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),10); }
+S2_TEST(UpstreamPKDamageHumanGodMode, Database().InGameDirectory().Timeout(60)) { PKDamageRouting(t.Database(),11); }
+S2_TEST(UpstreamNoManufacturedBleedingBlocked, Game().InGameDirectory().Timeout(60)) { NoManufacturedBleeding(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamNoManufacturedBleedingHit, Game().InGameDirectory().Timeout(60)) { NoManufacturedBleeding(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamBleedingReadout, Game().InGameDirectory().Timeout(60)) { BleedingReadout(t.Database(),t.Resources()); }
+S2_TEST_CASES(NativeDirectAttackXP, 0, 18, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeDirectAttackXP(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST_CASES(NativeFatalBleedingXP, 0, 10, Game().InGameDirectory().Label("extended").Timeout(120))
+{
+    NativeFatalBleedingXP(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(UpstreamPeriodicBleedFractional, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPeriodicBleedWhole, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPeriodicBleedLowNine, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPeriodicBleedLowTen, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPeriodicBleedTruncation, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPeriodicBleedStopped, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamPeriodicBleedOldEvent, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamPeriodicBleedReplica, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPeriodicBleedRealtime, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamPeriodicBleedClue, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamPeriodicBleedUnconscious, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingPipeline(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamRayFirstTurnZero, Game().InGameDirectory().Timeout(60)) { RayShooterFirstTurn(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamRayFirstTurnOne, Game().InGameDirectory().Timeout(60)) { RayShooterFirstTurn(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamRayFirstTurnLater, Game().InGameDirectory().Timeout(60)) { RayShooterFirstTurn(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamRayFirstTurnNoShooter, Game().InGameDirectory().Timeout(60)) { RayShooterFirstTurn(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamCriticalLifetimeRefresh, Game().InGameDirectory().Timeout(60)) { PeriodicCriticalLifetime(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamCriticalLifetimeFinish, Game().InGameDirectory().Timeout(60)) { PeriodicCriticalLifetime(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamCriticalLifetimeRealtime, Game().InGameDirectory().Timeout(60)) { PeriodicCriticalLifetime(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamCriticalLifetimePermanent, Game().InGameDirectory().Timeout(60)) { PeriodicCriticalLifetime(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamCriticalLifetimeSuspended, Game().InGameDirectory().Timeout(60)) { PeriodicCriticalLifetime(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPeriodicClockThresholds, Game().InGameDirectory().Timeout(60)) { PeriodicUnitClocks(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamPeriodicClockIndependence, Game().InGameDirectory().Timeout(60)) { PeriodicUnitClocks(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamFractionalBleedingNoHit, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingAttack(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamIntegerBleedingHit, Game().InGameDirectory().Timeout(60)) { PeriodicBleedingAttack(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamLooseRayRicochet, Game().InGameDirectory().Timeout(60)) { LooseRayRicochet(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamLooseRayProbabilityZero, Game().InGameDirectory().Timeout(60)) { LooseRayRicochet(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamLooseRayNormalIncidence, Game().InGameDirectory().Timeout(60)) { LooseRayRicochet(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamLooseRayProbabilityEquality, Game().InGameDirectory().Timeout(60)) { LooseRayRicochet(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamLooseRayReflectedClear, Game().InGameDirectory().Timeout(60)) { LooseRayRicochet(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamLooseRayStop, Game().InGameDirectory().Timeout(60)) { LooseRayTermination(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamLooseRayTerminalEnergy, Game().InGameDirectory().Timeout(60)) { LooseRayTermination(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamLooseRayIncidentalFragment, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamLooseRayIncidentalCertain, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamLooseRayIncidentalZeroMiss, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamLooseRayIncidentalZeroEquality, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamLooseRayIncidentalThresholdEquality, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamLooseRayIncidentalThresholdMiss, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamLooseRayIncidentalIntended, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamLooseRayIncidentalIgnored, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamLooseRayIncidentalRepeated, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamLooseRayIncidentalReflected, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamLooseRayIncidentalObstacle, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamLooseRayIncidentalIntendedObstacle, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamLooseRayIncidentalWorldDamage, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamLooseRayIncidentalDay, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamLooseRayIncidentalNight, Game().InGameDirectory().Timeout(60)) { LooseRayIncidental(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamLooseRayBounds, Game().InGameDirectory().Timeout(60)) { LooseRayBounds(t.Database(),t.Resources()); }
+S2_TEST(UpstreamRestoreActionState, Game().InGameDirectory().Timeout(60)) { RestoreActionState(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamZoneReentryActionState, Game().InGameDirectory().Timeout(60)) { RestoreActionState(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamRestoreBuildingHulls, Game().InGameDirectory().Timeout(60)) { RestoreBuildingHulls(t.Database(), t.Resources()); }
+S2_TEST(UpstreamCarriedCorpseStability, Game().InGameDirectory().Timeout(60)) { CarriedCorpseStability(t.Database(), t.Resources()); }
+S2_TEST(UpstreamReplacementPersonInventoryClue, Game().InGameDirectory().Timeout(60)) { PersonClueCreation(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamInventoryNoPlaceBackpack, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamInventoryNoPlaceAnyPlace, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamInventoryNoPlaceRoomControl, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamInventoryNoPlaceFreedControl, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamInventoryNoPlaceEquipDenied, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamInventoryNoPlaceMissingHand, Game()) { InventoryNoPlaceUI(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamCorpseSnapFailure, Game().InGameDirectory().Timeout(60)) { FailedCorpseSnap(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMovementCriticalProbe, Game().InGameDirectory().Timeout(60)) { MovementCriticalProbe(t.Database(), t.Resources()); }
+S2_TEST(UpstreamLatestRouteCommand, Game().InGameDirectory().Timeout(60)) { LatestRouteCommand(t.Database(), t.Resources()); }
+S2_TEST(UpstreamOversizedDialogueLine, Game().InGameDirectory().Timeout(60)) { OversizedDialogueLine(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMarkupDialogueProgress, Game().InGameDirectory().Timeout(60)) { OversizedDialogueLine(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMarkupLeadingWhitespace, Game().InGameDirectory().Timeout(60)) { MarkupLeadingWhitespace(t.Database(),t.Resources()); }
+S2_TEST(ConvenienceMarkupSymbols, Game()) { MarkupConvenienceSymbols(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDialogueFormattedPagination, Game().InGameDirectory().DummyVideo().Timeout(60))
+{
+    OversizedDialogueLine(t.Database(), t.Resources(), 3, 1);
+}
+S2_TEST(UpstreamDialogueFormattedPagination150, Game().InGameDirectory().DummyVideo().Timeout(60))
+{
+    OversizedDialogueLine(t.Database(), t.Resources(), 3, 1.5f);
+}
+S2_TEST(UpstreamDialogueFormattedPagination200, Game().InGameDirectory().DummyVideo().Timeout(60))
+{
+    OversizedDialogueLine(t.Database(), t.Resources(), 3, 2.0f);
+}
+S2_TEST(UpstreamDialogueNormalPagination, Game().InGameDirectory().Timeout(60)) { OversizedDialogueLine(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamForcedMoveItemEligibility, Game().InGameDirectory().Timeout(60)) { ForcedMoveItemEligibility(t.Database(),t.Resources()); }
+S2_TEST(UpstreamInterruptedMovementRouteSave, Game()) { InterruptedMovementRoute(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamInterruptedMovementRoute, Game()) { InterruptedMovementRoute(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovementFullCancelAction, Game()) { MovementFullCancelAction(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovementFirstStepCancel, Game().InGameDirectory().Timeout(60)) { MovementCallbackCancellation(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamMovementNextStepCancel, Game().InGameDirectory().Timeout(60)) { MovementCallbackCancellation(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamMovementFirstStepRelease, Game().InGameDirectory().Timeout(60))
+{
+    MovementCallbackCancellation(t.Database(), t.Resources(), 1, true);
+}
+S2_TEST(UpstreamMovementNextStepRelease, Game().InGameDirectory().Timeout(60))
+{
+    MovementCallbackCancellation(t.Database(), t.Resources(), 2, true);
+}
+S2_TEST(UpstreamHideCooldown, Game().InGameDirectory().Timeout(60)) { HideCooldown(t.Database(), t.Resources()); }
+S2_TEST(UpstreamExplicitHideState, Game()) { ExplicitHideState(t.Database(), t.Resources()); }
+S2_TEST(UpstreamGroupHideShortcut, Game()) { GroupHideShortcut(t.Database(), t.Resources()); }
+S2_TEST(UpstreamScriptHideState, Game()) { ScriptHideState(t.Database(), t.Resources()); }
+S2_TEST(UpstreamThrownKnifeOrientation, Game()) { ThrownKnifeOrientation(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMixedHideButton, Game().InGameDirectory().Timeout(60)) { MixedActionButton(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMixedStrafeButton, Game().InGameDirectory().Timeout(60)) { MixedActionButton(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamMountedModeButton, Game().InGameDirectory().Timeout(60)) { EffectiveWeaponMode(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamMountedWeaponSubmenu, Game().InGameDirectory().Timeout(60)) { EffectiveWeaponMode(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamMountedWeaponModeUI, Game().InGameDirectory().Timeout(60)) { EffectiveWeaponMode(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamEffectiveWeaponMode, Game().InGameDirectory().Timeout(60)) { EffectiveWeaponMode(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRenderRemoval) { RenderRemoval(); }
+S2_TEST(UpstreamRenderPassCompaction) { RenderPassCompaction(); }
+S2_TEST(UpstreamStateLifetime) { ReentrantStateLifetime(); }
+S2_TEST(UpstreamMountedModeCommand) { MountedModeCommand(); }
+S2_TEST(UpstreamInvalidAIWeapon) { InvalidAIWeapon(); }
+S2_TEST(UpstreamStaleCannonSelection) { StaleWeaponReferences(0); }
+S2_TEST(UpstreamStaleFirearmType) { StaleWeaponReferences(1); }
+S2_TEST(UpstreamStaleMeleeType) { StaleWeaponReferences(2); }
+S2_TEST(UpstreamStaleAIReaction) { StaleAIReaction(); }
+S2_TEST(UpstreamOverlappingUnitLocks) { OverlappingUnitLocks(); }
+S2_TEST(UpstreamInvalidUnitLocks) { InvalidUnitLocks(); }
+S2_TEST(UpstreamDeadUnitLocksSingle, Game().InGameDirectory().Timeout(60)) { DeadUnitLocks(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamDeadUnitLocksMoving, Game().InGameDirectory().Timeout(60)) { DeadUnitLocks(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamDeadUnitLocksSelection, Game().InGameDirectory().Timeout(60)) { DeadUnitLocks(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamQueueLifetime) { ReentrantQueueLifetime(false); }
+S2_TEST(UpstreamQueueAnimationLifetime) { ReentrantQueueLifetime(true); }
+S2_TEST(UpstreamPKLeave) { ScriptPK(true); }
+S2_TEST(UpstreamPKWear) { ScriptPK(false); }
+S2_TEST(UpstreamPKEquipment) { PKEquipmentTransfer(); }
+S2_TEST(UpstreamPKFixedWeapon) { PKFixedWeaponPolicy(); }
+S2_TEST(UpstreamDoorCollision) { DoorCollision(); }
+S2_TEST(UpstreamDoorSwingDirection, Game()) { DoorSwingDirection(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDoorApproachHeading, Game()) { DoorApproachHeading(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDoorPathStop, Game()) { DoorPathStop(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredAnimationCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredDirectionCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::Direction); }
+S2_TEST(UpstreamDeferredPoseCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::Pose); }
+S2_TEST(UpstreamDeferredWishPoseCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::WishPose); }
+S2_TEST(UpstreamDeferredShootModeCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::ShootMode); }
+S2_TEST(UpstreamDeferredReloadCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::Reload); }
+S2_TEST(UpstreamDeferredWeaponActivationCommand, Game())
+{
+    DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::ActivateWeapon);
+}
+S2_TEST(UpstreamDeferredHideCommand, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::Hide); }
+S2_TEST(UpstreamDeferredCreateActivateCommand, Game()) { DeferredCreateAndActivateItem(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredTakeObjectCommand, Game()) { DeferredTakeObject(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredShootCommand, Game()) { DeferredScriptShot(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredShootPrepareCommand, Game()) { DeferredScriptShot(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamDeferredFlyWaypointCommand, Game()) { DeferredWaypointCommand(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredAttackWaypointCommand, Game()) { DeferredWaypointCommand(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamDeferredTakeCorpseCommand, Game()) { DeferredCorpseCommand(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredDropCorpseCommand, Game()) { DeferredCorpseCommand(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamDeferredLeavePKCommand, Game()) { DeferredPKCommand(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredWearPKCommand, Game()) { DeferredPKCommand(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamEmptyPKRouteLookup, Game()) { DeferredPKCommand(t.Database(),t.Resources(),false,true); }
+S2_TEST(UpstreamDeferredScriptCommandOrder, Game()) { DeferredUnitScriptCommand(t.Database(),t.Resources(),DeferredScriptProducer::ShootMode,true); }
+S2_TEST(UpstreamScriptDrawWeaponSlot, Game()) { ScriptDrawWeaponSlot(t.Database(),t.Resources()); }
+S2_TEST(UpstreamDeferredDrawWeaponCommand, Game()) { ScriptDrawWeaponSlot(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamDeferredDrawGrenadeCommand, Game()) { ScriptDrawWeaponSlot(t.Database(),t.Resources(),true,true); }
+S2_TEST(UpstreamScriptHeldGrenadeActivation, Game()) { ScriptHeldGrenadeActivation(t.Database(),t.Resources()); }
+S2_TEST(UpstreamForcedActionRecalc, Game()) { ForcedActionRecalc(t.Database(),t.Resources()); }
+S2_TEST(UpstreamOverlappingDoors) { OverlappingDoors(); }
+S2_TEST(UpstreamAISelectedReloadAvailability, Game()) { AISelectedReloadActionCost(t.Database(),t.Resources(),false); }
+S2_TEST(UpstreamAISelectedReloadSpend, Game()) { AISelectedReloadActionCost(t.Database(),t.Resources(),true); }
+S2_TEST(UpstreamRetailReloadActionCost, Database()) { RetailReloadActionCost(t.Database()); }
+S2_TEST(UpstreamGlobalGameDifficulty, Database().UserProfile()) { GlobalGameDifficulty(t.Database()); }
+S2_TEST(UpstreamWeaponFamiliarity) { WeaponFamiliarity(); }
+S2_TEST(UpstreamClueSlots) { ClueSlotSelection(); }
+S2_TEST(UpstreamConclusions, Game().InGameDirectory().Timeout(60)) { ConclusionRouting(t.Database(), t.Resources()); }
+S2_TEST(UpstreamPKPlacement) { PKPlacement(); }
+S2_TEST(UpstreamCriticalIDs, Database()) { CriticalIDs(t.Database()); }
+S2_TEST(UpstreamCorpseTargetInformation, Game()) { CorpseTargetInformation(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMountedGunEligibility, Game()) { MountedGunEligibility(t.Database(),t.Resources()); }
+S2_TEST(UpstreamUnitDiplomacyIdentity, Game()) { UnitDiplomacyIdentity(t.Database(),t.Resources()); }
+S2_TEST(UpstreamCoverPerkMultiplier, Game()) { CoverPerkMultiplier(t.Database(),t.Resources()); }
+S2_TEST(UpstreamMovingTargetPerk, Game()) { MovingTargetPerk(t.Database(),t.Resources()); }
+S2_TEST(UpstreamAttackerLevelCriticalRolls, Database()) { AttackerLevelCriticalRolls(t.Database()); }
+S2_TEST(UpstreamHeadBodyDamage, Database()) { HeadBodyDamage(t.Database()); }
+S2_TEST(UpstreamFreshSkillModifierValues, Database()) { FreshSkillModifierValues(t.Database()); }
+S2_TEST(UpstreamRepairOrderEmpty, Game()) { RepairOrderGate(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamRepairOrderWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamRepairOrderHealthy, Game()) { RepairOrderGate(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamRepairOrderFar, Game()) { RepairOrderGate(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamRepairOrderInner, Game()) { RepairOrderGate(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamRepairOrderLowSkill, Game()) { RepairOrderGate(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamRepairOrderMissingPerk, Game()) { RepairOrderGate(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamRepairOrderMissingKit, Game()) { RepairOrderGate(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamRepairOrderWrongTarget, Game()) { RepairOrderGate(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamRepairOrderNoTarget, Game()) { RepairOrderGate(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamRepairOrderHealthyWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamRepairOrderHostile, Game()) { RepairOrderGate(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamRepairOrderExhausted, Game()) { RepairOrderGate(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamRepairOrderMedicineOnPK, Game()) { RepairOrderGate(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamRepairOrderFinal, Game()) { RepairOrderGate(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamRepairOrderNonIntegral, Game()) { RepairOrderGate(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamRepairOrderInactive, Game()) { RepairOrderGate(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamRepairPreparationDedicated, Game()) { RepairOrderGate(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamRepairPreparationOrdinary, Game()) { RepairOrderGate(t.Database(),t.Resources(),18); }
+S2_TEST(UpstreamRepairPreparationMedicalControl, Game()) { RepairOrderGate(t.Database(),t.Resources(),19); }
+S2_TEST(UpstreamRepairActionEmpty, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,0); }
+S2_TEST(UpstreamRepairActionWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1); }
+S2_TEST(UpstreamRepairActionSmallEmpty, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,2); }
+S2_TEST(UpstreamRepairActionSmallWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,3); }
+S2_TEST(UpstreamRepairActionBudgetEmpty, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,4); }
+S2_TEST(UpstreamRepairActionBudgetWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,5); }
+S2_TEST(UpstreamRepairActionOrdinaryKit, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,6); }
+S2_TEST(UpstreamRepairActionHealthyInFlight, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,7); }
+S2_TEST(UpstreamRepairActionMissingInFlight, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,8); }
+S2_TEST(UpstreamRepairFinishDedicatedEmpty, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,0,0); }
+S2_TEST(UpstreamRepairFinishDedicatedWorn, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1,1); }
+S2_TEST(UpstreamRepairFinishOrdinary, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,6,2); }
+S2_TEST(UpstreamRepairFinishCancelDedicated, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,4,3); }
+S2_TEST(UpstreamRepairFinishCancelOrdinary, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,6,4); }
+S2_TEST(UpstreamRepairFinishLastDedicated, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,0,5); }
+S2_TEST(UpstreamRepairFinishLastOrdinary, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,6,6); }
+S2_TEST(UpstreamWoundHealerPerkSmall, Game()) { WoundHealerPerk(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamWoundHealerPerkBudget, Game()) { WoundHealerPerk(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamWoundHealerPerkWithoutSmall, Game()) { WoundHealerPerk(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamWoundHealerPerkWithoutBudget, Game()) { WoundHealerPerk(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamWoundHealerPerkPartlyDressed, Game()) { WoundHealerPerk(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamWoundSpeedPerkSmall, Game()) { WoundHealerPerk(t.Database(),t.Resources(),0,true); }
+S2_TEST(UpstreamWoundSpeedPerkBudget, Game()) { WoundHealerPerk(t.Database(),t.Resources(),1,true); }
+S2_TEST(UpstreamWoundSpeedPerkWithoutSmall, Game()) { WoundHealerPerk(t.Database(),t.Resources(),2,true); }
+S2_TEST(UpstreamWoundSpeedPerkWithoutBudget, Game()) { WoundHealerPerk(t.Database(),t.Resources(),3,true); }
+S2_TEST(UpstreamWoundSpeedPerkPartlyDressed, Game()) { WoundHealerPerk(t.Database(),t.Resources(),4,true); }
+S2_TEST(UpstreamWoundSpeedPerkCriticalFirstControl, Game()) { WoundHealerPerk(t.Database(),t.Resources(),5,true); }
+S2_TEST(UpstreamWoundSpeedPerkCombinedStrength, Game()) { WoundHealerPerk(t.Database(),t.Resources(),6,true); }
+S2_TEST(UpstreamWoundSpeedPerkFreeSmallControl, Game()) { WoundHealerPerk(t.Database(),t.Resources(),7,true); }
+S2_TEST(UpstreamTreatmentAckAboveHalf, Game()) { TreatmentResultAck(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamTreatmentAckExactHalf, Game()) { TreatmentResultAck(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamTreatmentAckBelowHalf, Game()) { TreatmentResultAck(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamTreatmentAckSpentPatientAP, Game()) { TreatmentResultAck(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamTreatmentAckSelf, Game()) { TreatmentResultAck(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamTreatmentAckPriorDressing, Game()) { TreatmentResultAck(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamTreatmentAckCriticalPending, Game()) { TreatmentResultAck(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamTreatmentAckCriticalRemoved, Game()) { TreatmentResultAck(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamTreatmentAckCriticalComplete, Game()) { TreatmentResultAck(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamTreatmentAckRepairAboveHalf, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1,-1,0); }
+S2_TEST(UpstreamTreatmentAckRepairExactHalf, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1,-1,1); }
+S2_TEST(UpstreamTreatmentAckRepairBelowHalf, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1,-1,2); }
+S2_TEST(UpstreamTreatmentAckRepairSpentPilotAP, Game()) { RepairOrderGate(t.Database(),t.Resources(),1,1,-1,3); }
+S2_TEST(UpstreamTreatmentAckRepairEmptySilent, Game()) { RepairOrderGate(t.Database(),t.Resources(),0,0,-1,4); }
+S2_TEST(UpstreamNonUniformAttachmentGrenade, Game()) { NonUniformAttachment(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamNonUniformAttachmentGun, Game()) { NonUniformAttachment(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamNonUniformAttachmentHeavy, Game()) { NonUniformAttachment(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamNonUniformAttachmentCarriedHeavy, Game()) { NonUniformAttachment(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamNonUniformAttachmentHidden, Game()) { NonUniformAttachment(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamNonUniformAttachmentInactive, Game()) { NonUniformAttachment(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamNonUniformAttachmentEmpty, Game()) { NonUniformAttachment(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamNonUniformAttachmentUniformGrenade, Game()) { NonUniformAttachment(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamNonUniformAttachmentUniformGun, Game()) { NonUniformAttachment(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamNonUniformAttachmentUniformCarriedHeavy, Game()) { NonUniformAttachment(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamNonUniformAttachmentUniformHidden, Game()) { NonUniformAttachment(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamNonUniformAttachmentDetachGrenade, Game()) { NonUniformAttachment(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamNonUniformAttachmentUniformDetachGrenade, Game()) { NonUniformAttachment(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamNonUniformAttachmentDetachGun, Game()) { NonUniformAttachment(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamNonUniformAttachmentDetachEmpty, Game()) { NonUniformAttachment(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamNonUniformAttachmentUniformEmpty, Game()) { NonUniformAttachment(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamPKRepairApproachEmpty0, Game()) { PKRepairApproach(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPKRepairApproachEmpty1, Game()) { PKRepairApproach(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPKRepairApproachEmpty2, Game()) { PKRepairApproach(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPKRepairApproachEmpty3, Game()) { PKRepairApproach(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPKRepairApproachEmpty4, Game()) { PKRepairApproach(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPKRepairApproachEmpty5, Game()) { PKRepairApproach(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamPKRepairApproachEmpty6, Game()) { PKRepairApproach(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamPKRepairApproachEmpty7, Game()) { PKRepairApproach(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPKRepairApproachWorn0, Game()) { PKRepairApproach(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamPKRepairApproachWorn1, Game()) { PKRepairApproach(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamPKRepairApproachWorn2, Game()) { PKRepairApproach(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamPKRepairApproachWorn3, Game()) { PKRepairApproach(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamPKRepairApproachWorn4, Game()) { PKRepairApproach(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamPKRepairApproachWorn5, Game()) { PKRepairApproach(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamPKRepairApproachWorn6, Game()) { PKRepairApproach(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamPKRepairApproachWorn7, Game()) { PKRepairApproach(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamPKRepairApproachFullEmpty, Game()) { PKRepairApproach(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamPKRepairApproachFullWorn, Game()) { PKRepairApproach(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamPKRepairApproachWrongKit, Game()) { PKRepairApproach(t.Database(),t.Resources(),18); }
+S2_TEST(UpstreamPKRepairApproachEmptyKit, Game()) { PKRepairApproach(t.Database(),t.Resources(),19); }
+S2_TEST(UpstreamProneMedicalApproachStandingNear, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamProneMedicalApproachStandingWide, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamProneMedicalApproachProneNear, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamProneMedicalApproachProneWide, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamProneMedicalApproachProneFar, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamProneMedicalApproachCrouchWide, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamProneMedicalApproachQualifiedProneWide, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamProneMedicalApproachProneMedicStanding, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamProneMedicalApproachBothProne, Game()) { ProneMedicalApproach(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamAIMedicalCostBackpackBelow, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIMedicalCostBackpackExact, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIMedicalCostBackpackAbove, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIMedicalCostHeldBelow, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIMedicalCostHeldExact, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIMedicalCostBackpackSpend, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIMedicalCostHeldSpend, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAIMedicalCostFreeZeroBudget, Game()) { AISelectedMedicalCost(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAIMedicalProbeBackpackCurrent, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAIMedicalProbeActiveCurrent, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAIMedicalProbeActivePlanned, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAIMedicalProbeBackpackPlanned, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAIMedicalProbeHealthy, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAIMedicalProbeMissingKit, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAIMedicalProbeEmptyKit, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamAIMedicalProbePlannedFly, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamAIMedicalProbePlannedInactive, Game()) { AISelectedMedicalProbe(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamProneMedicalReachStandingNear, Game()) { ProneMedicalReach(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamProneMedicalReachStandingWide, Game()) { ProneMedicalReach(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamProneMedicalReachProneNear, Game()) { ProneMedicalReach(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamProneMedicalReachProneWide, Game()) { ProneMedicalReach(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamProneMedicalReachProneFar, Game()) { ProneMedicalReach(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamProneMedicalReachCrouchedWide, Game()) { ProneMedicalReach(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamProneMedicalReachPerk58ProneWide, Game()) { ProneMedicalReach(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamProneMedicalReachProneMedicStandingPatient, Game()) { ProneMedicalReach(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamProneMedicalReachBothProneWide, Game()) { ProneMedicalReach(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamMedicalPoseStand, Game()) { MedicalOrderPose(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMedicalPoseCrouch, Game()) { MedicalOrderPose(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMedicalPoseProne, Game()) { MedicalOrderPose(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMedicalPoseFly, Game()) { MedicalOrderPose(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMedicalPoseInactive, Game()) { MedicalOrderPose(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamMedicalPoseLadder, Game()) { MedicalOrderPose(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamMedicalPosePerk58Fly, Game()) { MedicalOrderPose(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamMedicalPosePerk58Inactive, Game()) { MedicalOrderPose(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamMedicalPosePerk58Ladder, Game()) { MedicalOrderPose(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamMedicalPosePerk58Stand, Game()) { MedicalOrderPose(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamMedicalRequirementLowSkill, Game()) { MedicalRequirements(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMedicalRequirementSkillEquality, Game()) { MedicalRequirements(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMedicalRequirementModifierEquality, Game()) { MedicalRequirements(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMedicalRequirementBandageEquality, Game()) { MedicalRequirements(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMedicalRequirementRequiredPerk, Game()) { MedicalRequirements(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamMedicalRequirementPerk58Bypass, Game()) { MedicalRequirements(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamMedicalRequirementPerk58Repair, Game()) { MedicalRequirements(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamMedicalRequirementEmptyPrecedence, Game()) { MedicalRequirements(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamMedicalRequirementMissingKit, Game()) { MedicalRequirements(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamMedicalRequirementUnrestrictedKit, Game()) { MedicalRequirements(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamMedicalRequirementLowWithModifier, Game()) { MedicalRequirements(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamMedicalEligibilityNormalHealthy, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamMedicalEligibilityNormalCurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamMedicalEligibilityNormalNoncurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamMedicalEligibilityNormalWound, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamMedicalEligibilityCriticalFirstHealthy, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamMedicalEligibilityCriticalFirstCurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamMedicalEligibilityCriticalFirstNoncurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamMedicalEligibilityPenaltyHealthy, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamMedicalEligibilityPenaltyNoncurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamMedicalEligibilityPenaltyCurable, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamMedicalEligibilityBloodStopHealthy, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamMedicalEligibilityBloodStopOtherCritical, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamMedicalEligibilityBloodStopBleeding, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamMedicalEligibilityBoostPreventive, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamMedicalEligibilityTempStopPreventive, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamMedicalEligibilityWoundKitModifier, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamMedicalEligibilityEmptyKit, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamMedicalEligibilityMissingKit, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamMedicalEligibilityHostile, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),18); }
+S2_TEST(UpstreamMedicalEligibilityWoundQuotaEquality, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),19); }
+S2_TEST(UpstreamMedicalEligibilityPenaltyWoundOnly, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),20); }
+S2_TEST(UpstreamMedicalEligibilityNormalHardCritical, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),21); }
+S2_TEST(UpstreamMedicalEligibilityPenaltySuspended, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),22); }
+S2_TEST(UpstreamMedicalEligibilityNormalMixedCriticals, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),23); }
+S2_TEST(UpstreamMedicalEligibilityNormalFullyDressed, Game()) { MedicalEffectEligibility(t.Database(),t.Resources(),24); }
+S2_TEST(UpstreamRepairPlannerSmall, Game()) { RepairPlanner(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamRepairPlannerFull, Game()) { RepairPlanner(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamRepairPlannerLimitedAP, Game()) { RepairPlanner(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamRepairPlannerHealthy, Game()) { RepairPlanner(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamRepairPlannerCapacity, Game()) { RepairPlanner(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamRepairKindSmall, Game()) { RepairKindImport(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamRepairKindLarge, Game()) { RepairKindImport(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamRepairKindControls, Game()) { RepairKindImport(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamCriticalFirstImport, Game()) { CriticalFirstImport(t.Database(),t.Resources()); }
+S2_TEST(UpstreamCriticalFirstPriority, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),25); }
+S2_TEST(UpstreamCriticalFirstFallback, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),26); }
+S2_TEST(UpstreamCriticalFirstNormalControl, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),27); }
+S2_TEST(UpstreamPatientDCPerkExtended, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),20); }
+S2_TEST(UpstreamPatientDCPerkWithoutPerk, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),21); }
+S2_TEST(UpstreamPatientDCPerkTooHard, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),22); }
+S2_TEST(UpstreamPatientDCPerkLegacyLimit, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),23); }
+S2_TEST(UpstreamPatientDCPerkExactLimit, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),24); }
+S2_TEST(UpstreamCriticalDCPerkExtended, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),15); }
+S2_TEST(UpstreamCriticalDCPerkWithoutPerk, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),16); }
+S2_TEST(UpstreamCriticalDCPerkTooHard, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),17); }
+S2_TEST(UpstreamCriticalDCPerkLegacyLimit, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),18); }
+S2_TEST(UpstreamCriticalDCPerkExactLimit, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),19); }
+S2_TEST(UpstreamTimedCriticalLong, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamTimedCriticalSaved, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamTimedCriticalShort, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamTimedCriticalTooHard, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamTimedCriticalNoCritical, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamTimedCriticalFastPerk, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamTimedCriticalMissingKit, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamTimedCriticalCancel, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamTimedCriticalWoundsFirst, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamTimedCriticalNormalFallback, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamTimedCriticalBleedingPerk, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamTimedCriticalBleedingGate, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamTimedCriticalOtherLocation, Game()) { TimedCriticalTreatment(t.Database(),t.Resources(),14); }
+S2_TEST(UpstreamCriticalHealAwardOne, Game()) { HealingMedalAwards(t.Database(),t.Resources(),0,true); }
+S2_TEST(UpstreamCriticalHealAwardTwoLocations, Game()) { HealingMedalAwards(t.Database(),t.Resources(),1,true); }
+S2_TEST(UpstreamCriticalHealAwardSelf, Game()) { HealingMedalAwards(t.Database(),t.Resources(),2,true); }
+S2_TEST(UpstreamCriticalHealAwardNoBleeding, Game()) { HealingMedalAwards(t.Database(),t.Resources(),3,true); }
+S2_TEST(UpstreamCriticalHealAwardMissingKit, Game()) { HealingMedalAwards(t.Database(),t.Resources(),4,true); }
+S2_TEST(UpstreamCriticalHealAwardHostile, Game()) { HealingMedalAwards(t.Database(),t.Resources(),5,true); }
+S2_TEST(UpstreamCriticalHealAwardDisabledNPC, Game()) { HealingMedalAwards(t.Database(),t.Resources(),6,true); }
+S2_TEST(UpstreamCriticalHealAwardBothActors, Game()) { HealingMedalAwards(t.Database(),t.Resources(),7,true); }
+S2_TEST(UpstreamCriticalHealAwardZeroDC, Game()) { HealingMedalAwards(t.Database(),t.Resources(),8,true); }
+S2_TEST(UpstreamCriticalHealAwardOtherCritical, Game()) { HealingMedalAwards(t.Database(),t.Resources(),9,true); }
+S2_TEST(UpstreamWoundPatientPerkSmall, Game()) { HealingMedalAwards(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamWoundPatientPerkLarge, Game()) { HealingMedalAwards(t.Database(),t.Resources(),10); }
+S2_TEST(UpstreamWoundPatientPerkWithoutSmall, Game()) { HealingMedalAwards(t.Database(),t.Resources(),11); }
+S2_TEST(UpstreamWoundPatientPerkWithoutLarge, Game()) { HealingMedalAwards(t.Database(),t.Resources(),12); }
+S2_TEST(UpstreamWoundPatientPerkPartlyDressed, Game()) { HealingMedalAwards(t.Database(),t.Resources(),13); }
+S2_TEST(UpstreamAuthoredCapacitySmall, Game()) { HealingMedalAwards(t.Database(),t.Resources(),8,false,false,false,1); }
+S2_TEST(UpstreamAuthoredCapacityBandage, Game()) { HealingMedalAwards(t.Database(),t.Resources(),8,false,false,false,6); }
+S2_TEST(UpstreamWoundCapacityPlan, Game()) { WoundCapacityPlan(t.Database(),t.Resources()); }
+S2_TEST(UpstreamWoundCompleteOne, Game()) { HealingMedalAwards(t.Database(),t.Resources(),0,false,false,true); }
+S2_TEST(UpstreamWoundCompleteSeveral, Game()) { HealingMedalAwards(t.Database(),t.Resources(),1,false,false,true); }
+S2_TEST(UpstreamWoundCompleteSelf, Game()) { HealingMedalAwards(t.Database(),t.Resources(),2,false,false,true); }
+S2_TEST(UpstreamWoundCompleteAlreadyDressed, Game()) { HealingMedalAwards(t.Database(),t.Resources(),3,false,false,true); }
+S2_TEST(UpstreamWoundCompletePartlyDressed, Game()) { HealingMedalAwards(t.Database(),t.Resources(),7,false,false,true); }
+S2_TEST(UpstreamWoundCompletePending, Game()) { HealingMedalAwards(t.Database(),t.Resources(),8,false,false,true); }
+S2_TEST(UpstreamWoundBudgetOne, Game()) { HealingMedalAwards(t.Database(),t.Resources(),0,false,true); }
+S2_TEST(UpstreamWoundBudgetSeveral, Game()) { HealingMedalAwards(t.Database(),t.Resources(),1,false,true); }
+S2_TEST(UpstreamWoundBudgetSelf, Game()) { HealingMedalAwards(t.Database(),t.Resources(),2,false,true); }
+S2_TEST(UpstreamWoundBudgetAlreadyDressed, Game()) { HealingMedalAwards(t.Database(),t.Resources(),3,false,true); }
+S2_TEST(UpstreamWoundBudgetPartlyDressed, Game()) { HealingMedalAwards(t.Database(),t.Resources(),7,false,true); }
+S2_TEST(UpstreamHealingWoundAwardOne, Game()) { HealingMedalAwards(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamHealingWoundAwardSeveral, Game()) { HealingMedalAwards(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamHealingWoundAwardSelf, Game()) { HealingMedalAwards(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamHealingWoundAwardZero, Game()) { HealingMedalAwards(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamHealingWoundAwardMissingKit, Game()) { HealingMedalAwards(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamHealingWoundAwardHostile, Game()) { HealingMedalAwards(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamHealingWoundAwardDisabledNPC, Game()) { HealingMedalAwards(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamHealingWoundAwardClamped, Game()) { HealingMedalAwards(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPenaltyTreatmentRecipient, Game()) { PenaltyTreatment(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamPenaltyTreatmentPatientOnly, Game()) { PenaltyTreatment(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamPenaltyTreatmentSelf, Game()) { PenaltyTreatment(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamPenaltyTreatmentExpiry, Game()) { PenaltyTreatment(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamPenaltyTreatmentMissingKit, Game()) { PenaltyTreatment(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamPenaltyTreatmentHostile, Game()) { PenaltyTreatment(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamPenaltyTreatmentWeapon, Game()) { PenaltyTreatment(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamPenaltyTreatmentDurationPerk, Game()) { PenaltyTreatment(t.Database(),t.Resources(),7); }
+S2_TEST(UpstreamPenaltyTreatmentSaved, Game()) { PenaltyTreatment(t.Database(),t.Resources(),8); }
+S2_TEST(UpstreamPenaltyTreatmentNoCritical, Game()) { PenaltyTreatment(t.Database(),t.Resources(),9); }
+S2_TEST(UpstreamTemporaryBleedingBoth, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),0,true); }
+S2_TEST(UpstreamTemporaryBleedingPatientOnly, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),1,true); }
+S2_TEST(UpstreamTemporaryBleedingSelf, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),2,true); }
+S2_TEST(UpstreamTemporaryBleedingOtherCritical, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),3,true); }
+S2_TEST(UpstreamTemporaryBleedingMissingKit, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),4,true); }
+S2_TEST(UpstreamTemporaryBleedingHostile, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),5,true); }
+S2_TEST(UpstreamTemporaryBleedingWeapon, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),6,true); }
+S2_TEST(UpstreamTemporaryBleedingRepeat, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),7,true); }
+S2_TEST(UpstreamTemporaryBleedingSaved, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),8,true); }
+S2_TEST(UpstreamBleedingRecipientBoth, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamBleedingRecipientPatientOnly, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamBleedingRecipientSelf, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamBleedingRecipientOtherCritical, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamBleedingRecipientMissingKit, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamBleedingRecipientHostile, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamBleedingRecipientWeapon, Game()) { BleedingTreatmentRecipient(t.Database(),t.Resources(),6); }
+S2_TEST(UpstreamCriticalCureGateNoBleedingBypass, Database()) { CriticalCureGate(t.Database(),7); }
+S2_TEST(UpstreamCriticalCureGateNoBypassHighDC, Database()) { CriticalCureGate(t.Database(),8); }
+S2_TEST(UpstreamCriticalCureGateWoundSuspension, Database()) { CriticalCureGate(t.Database(),0); }
+S2_TEST(UpstreamCriticalCureGatePatient, Database()) { CriticalCureGate(t.Database(),1); }
+S2_TEST(UpstreamCriticalCureGateBleeding, Database()) { CriticalCureGate(t.Database(),2); }
+S2_TEST(UpstreamCriticalCureGateEligible, Database()) { CriticalCureGate(t.Database(),3); }
+S2_TEST(UpstreamCriticalCureGateHighDC, Database()) { CriticalCureGate(t.Database(),4); }
+S2_TEST(UpstreamCriticalCureGateSuspendEligible, Database()) { CriticalCureGate(t.Database(),5); }
+S2_TEST(UpstreamCriticalCureGateEmpty, Database()) { CriticalCureGate(t.Database(),6); }
+S2_TEST(UpstreamHealWoundRefreshFull, Database()) { HealWoundRefresh(t.Database(),0); }
+S2_TEST(UpstreamHealWoundRefreshPartial, Database()) { HealWoundRefresh(t.Database(),1); }
+S2_TEST(UpstreamHealWoundRefreshAfterCriticals, Database()) { HealWoundRefresh(t.Database(),2); }
+S2_TEST(UpstreamHealWoundRefreshZero, Database()) { HealWoundRefresh(t.Database(),3); }
+S2_TEST(UpstreamHealWoundRefreshHealthy, Database()) { HealWoundRefresh(t.Database(),4); }
+S2_TEST(UpstreamHealWoundRefreshHealthyCriticals, Database()) { HealWoundRefresh(t.Database(),5); }
+S2_TEST(UpstreamHealthSurvivalThreshold, Database()) { HealthSurvivalThreshold(t.Database()); }
+S2_TEST(UpstreamEmptyCriticalApplication, Database()) { EmptyCriticalApplication(t.Database()); }
+S2_TEST(UpstreamIdleBlocker, Game().InGameDirectory().Timeout(60)) { IdlePathBlocker(t.Database(), t.Resources()); }
+S2_TEST(UpstreamHiddenPortrait) { HiddenPortraitAck(); }
+S2_TEST(UpstreamClueInitialization) { ClueInitialization(); }
+S2_TEST(UpstreamStoreDrop) { StoreDropPosition(); }
+S2_TEST(UpstreamInventoryActor) { InventoryTransferActor(true); }
+S2_TEST(UpstreamSlotActor) { InventoryTransferActor(false); }
+S2_TEST(UpstreamOwnerlessInventoryDrag) { OwnerlessInventoryDrag(); }
+S2_TEST(UpstreamGeometryHash) { GeometryHashBuckets(); }
+S2_TEST(UpstreamClueNotification, Game().InGameDirectory().Timeout(60)) { ImmediateClueNotification(t.Database(), t.Resources()); }
+S2_TEST(UpstreamCluepickup, Game().InGameDirectory().Timeout(60)) { ImmediateCluePickup(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCluecapacity, Game().InGameDirectory().Timeout(60)) { ImmediateCluePickup(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamDeadPilot, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamPKWaypoint, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamPKCriticalFeedback, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, false, 1); }
+S2_TEST(UpstreamPKPoseFeedback, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, false, 2); }
+S2_TEST(UpstreamHumanSequenceHiding, Game().InGameDirectory().Timeout(60)) { HiddenUnitTint(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamPKSequenceHiding, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, false, 5); }
+S2_TEST(UpstreamHiddenPKMaterial, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, false, 4); }
+S2_TEST(UpstreamPKTurnAnimation, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, false, 3); }
+S2_TEST(UpstreamPKModelOwnership, Game().InGameDirectory().Timeout(60)) { PKShellWorld(t.Database(), t.Resources(), false, true); }
 }

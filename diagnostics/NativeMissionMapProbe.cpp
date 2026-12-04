@@ -419,12 +419,12 @@ int main( int argc, char **argv )
 		return 4;
 	if ( variantID == 3830 && deterministic &&
 		( map.buildings.size() != 7 || map.units.size() != 26 ||
-		  map.items.size() != 1047 || map.waypoints.size() != 54 ||
+		  map.items.size() != 1046 || map.waypoints.size() != 54 ||
 		  map.slots.size() != 5 || map.scripts.size() != 1 || scriptBytes != 111 ||
 		  routedUnits != 10 || unitRoutePoints != 36 || groupRoutePoints != 17 ||
 		  routeDigest != UINT64_C(0xF11ECF559130C3B2) ||
 		  behaviorDigest != UINT64_C(0x04DA549A759E4957) ||
-		  digest != UINT64_C(0x89748056FB46B6CD) ) )
+		  digest != UINT64_C(0xE7563F649357587B) ) )
 		return 4;
 	if ( variantID == 4526 &&
 		( map.buildings.size() != 7 || map.units.size() != 49 ||

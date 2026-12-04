@@ -67,6 +67,18 @@ brew install cmake ninja pkg-config libgsf libpng
 
 Use the Android job in the [release workflow](../.github/workflows/engine-release.yml). It specifies the JDK, SDK, NDK, and CMake versions and builds the APK.
 
+## Tests
+
+Run the tests of an existing build with one command:
+
+```sh
+python3 tools/run-tests.py                     # all tests of the default build
+python3 tools/run-tests.py --quick -j 4        # skip long tests (label extended)
+python3 tools/run-tests.py --game-dir <data copy> -R AIContactCache
+```
+
+Without `--game-dir`, only tests that do not need the original data run; with it, the rest are added. Point it to a copy of the data rather than the installed game: tests keep their profiles in the build directory but run in the data directory. The default build directory is `build`, `build-linux`, or `build-mac`; use `--build-dir` for another one. On Linux, tests that open windows need X11; CI runs them under xvfb with [test-linux.sh](../.github/scripts/test-linux.sh). [AGENTS.md](../AGENTS.md#тесты) explains how regression tests are declared.
+
 ## Run the engine with game data
 
 Run `Game` or `Game.exe` with the original game data folder as its working directory. Use the runtime libraries and fonts from the build. On Linux, add the directory with the SDL3 and FFmpeg shared libraries to `LD_LIBRARY_PATH`.

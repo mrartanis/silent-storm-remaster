@@ -17,4 +17,5 @@ for attempt in {1..100}; do
   sleep 0.1
 done
 if [[ "$ready" != true ]]; then cat "$XDG_RUNTIME_DIR/openbox.log"; exit 1; fi
-ctest --test-dir "$build" -C Release --output-on-failure --no-tests=error --timeout 120 --parallel 1 "$@"
+root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+python3 "$root/tools/run-tests.py" --build-dir "$build" --config Release --timeout 120 -- "$@"
