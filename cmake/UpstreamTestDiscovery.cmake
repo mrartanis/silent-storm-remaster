@@ -2,6 +2,10 @@
 # the built executable lists with --ctest-manifest. The registrations are cached
 # until the executable or the discovery settings change.
 
+# CTest runs this file without cmake_minimum_required; older CTest versions
+# then default to the OLD behavior and reject if(... IN_LIST ...).
+cmake_policy(SET CMP0057 NEW)
+
 if(NOT EXISTS "${S2_TEST_EXECUTABLE}")
   # Keep the missing build visible instead of silently running no tests.
   add_test("${S2_TEST_TARGET}_NOT_BUILT" "${S2_TEST_EXECUTABLE}")
