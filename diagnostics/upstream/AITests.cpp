@@ -1932,53 +1932,72 @@ static void OwnedAIEnemySelection(bool placeSource)
 }
 }
 
-bool RunAITests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "ai-panzerklein-policy") && argc == 5) { AIPanzerkleinPolicy(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-place-source-policy") && argc == 5) { AIPlaceSourcePolicy(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-cannon-candidate-position") && argc == 4) { AICannonCandidatePosition(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-logic-readiness") && argc == 5) { AILogicReadiness(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-command-log-policy") && argc == 5) { AICommandLogPolicy(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-contact-perception") && argc == 5) { AIContactPerception(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "default-deployment-route") && argc == 5) { DefaultDeploymentRoute(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-snipe-command-ap") && argc == 5) { AISnipeCommandAP(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-cancel-mounted-gunner") && argc == 4) { CancelMountedGunner(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "scripted-fear-reaction") && argc == 5) { ScriptedFearReaction(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "ai-job-scheduler") && argc == 3) { AIJobScheduler(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "ai-alarm-without-route") && argc == 4) { AIAlarmWithoutRoute(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-weapon-switch-order") && argc == 5) { AIWeaponSwitchOrder(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-self-healing-bandaged-health") && argc == 4) { SelfHealingWithBandagedHealth(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "map-deployment-reactions") && argc == 5) { MapDeploymentReactions(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "ai-reaction-reset-contacts")) { AIReactionResetContacts(); return true; }
-    if (!std::strcmp(mode, "ai-reaction-value-latch") && argc == 4) { AIReactionValueLatch(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-event-collection-locks") && argc == 4) { AIEventCollectionLocks(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-immediate-event-dispatch") && argc == 4) { AIContactEventDispatch(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "ai-reaction-contact-edits") && argc == 4) { AIContactEventDispatch(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "ai-world-sighting-dispatch") && argc == 4) { AIContactEventDispatch(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "ai-immediate-event-guards") && argc == 4) { AIContactEventDispatch(argv[2], argv[3], 3); return true; }
-    if (!std::strcmp(mode, "ai-contact-cache-enemy") && argc == 4) { AIContactMembership(argv[2], argv[3], 0, 0); return true; }
-    if (!std::strcmp(mode, "ai-contact-cache-possible") && argc == 4) { AIContactMembership(argv[2], argv[3], 1, 0); return true; }
-    if (!std::strcmp(mode, "ai-contact-cache-ally") && argc == 4) { AIContactMembership(argv[2], argv[3], 2, 0); return true; }
-    if (!std::strcmp(mode, "ai-contact-refresh-enemy") && argc == 4) { AIContactMembership(argv[2], argv[3], 0, 1); return true; }
-    if (!std::strcmp(mode, "ai-contact-refresh-possible") && argc == 4) { AIContactMembership(argv[2], argv[3], 1, 1); return true; }
-    if (!std::strcmp(mode, "ai-contact-refresh-ally") && argc == 4) { AIContactMembership(argv[2], argv[3], 2, 1); return true; }
-    if (!std::strcmp(mode, "ai-contact-remove-enemy") && argc == 4) { AIContactMembership(argv[2], argv[3], 0, 2); return true; }
-    if (!std::strcmp(mode, "ai-contact-remove-possible") && argc == 4) { AIContactMembership(argv[2], argv[3], 1, 2); return true; }
-    if (!std::strcmp(mode, "ai-contact-remove-ally") && argc == 4) { AIContactMembership(argv[2], argv[3], 2, 2); return true; }
-    if (!std::strcmp(mode, "ai-contact-eligibility-enemy") && argc == 4) { AIContactMembership(argv[2], argv[3], 0, 3); return true; }
-    if (!std::strcmp(mode, "ai-contact-eligibility-possible") && argc == 4) { AIContactMembership(argv[2], argv[3], 1, 3); return true; }
-    if (!std::strcmp(mode, "ai-contact-eligibility-ally") && argc == 4) { AIContactMembership(argv[2], argv[3], 2, 3); return true; }
-    if (!std::strcmp(mode, "restored-ai-event-owner") && argc == 4) { AIEventOwnerBinding(argv[2], argv[3], 0); return true; }
-    if (!std::strcmp(mode, "fresh-ai-event-owner") && argc == 4) { AIEventOwnerBinding(argv[2], argv[3], 1); return true; }
-    if (!std::strcmp(mode, "legacy-ai-event-owner") && argc == 4) { AIEventOwnerBinding(argv[2], argv[3], 2); return true; }
-    if (!std::strcmp(mode, "removed-selected-enemy")) { RemovedSelectedAIContact(0); return true; }
-    if (!std::strcmp(mode, "combat-interrupt-handover") && argc == 4) { CombatInterruptHandover(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "removed-selected-possible")) { RemovedSelectedAIContact(1); return true; }
-    if (!std::strcmp(mode, "removed-selected-ally")) { RemovedSelectedAIContact(2); return true; }
-    if (!std::strcmp(mode, "owned-ai-action-enemy")) { OwnedAIEnemySelection(false); return true; }
-    if (!std::strcmp(mode, "owned-ai-place-enemy")) { OwnedAIEnemySelection(true); return true; }
-    if (!std::strcmp(mode, "ai-idle") && argc == 4) { IdleAI(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-roaming-current-position") && argc == 4) { RoamingUsesCurrentPosition(argv[2], argv[3]); return true; }
-    return false;
-}
+S2_TEST(UpstreamAIEmptyPanzerkleinApproach, Game()) { AIPanzerkleinPolicy(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIEmptyPanzerkleinSkill, Game()) { AIPanzerkleinPolicy(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIPanzerkleinActionGate, Game()) { AIPanzerkleinPolicy(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIPanzerkleinSuicideCharge, Game()) { AIPanzerkleinPolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIAttackRequiresContact, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAICandidatePassability, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIDefensiveLiveAP, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIGuardInvestigationLiveAP, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamAIInvestigateCarriedAlly, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamAIInvestigationPartialPath, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAICannonCandidatePosition, Game()) { AICannonCandidatePosition(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAICommandReadiness, Game()) { AILogicReadiness(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIPauseDepth, Game()) { AILogicReadiness(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAISavedLoopUnits, Game()) { AILogicReadiness(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIMoveCommandPolicy, Game()) { AICommandLogPolicy(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIRetailSpendAPRecord, Game()) { AICommandLogPolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAISupportedModeCommand, Game()) { AICommandLogPolicy(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIBulletHullPerception, Game()) { AIContactPerception(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamAILossInSequence, Game()) { AIContactPerception(t.Database(), t.Resources(), false); }
+S2_TEST_CASES(UpstreamDefaultDeploymentRoute, 0, 2, Game()) { DefaultDeploymentRoute(t.Database(), t.Resources(), t.Case()); }
+S2_TEST(UpstreamAISnipeLegacyAP, Game()) { AISnipeCommandAP(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAISnipePreciseAP, Game()) { AISnipeCommandAP(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAISnipeReplacedRefresh, Game()) { AISnipeCommandAP(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAISnipeRetainedRefresh, Game()) { AISnipeCommandAP(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAICancelMountedGunner, Game()) { CancelMountedGunner(t.Database(), t.Resources()); }
+S2_TEST(UpstreamScriptedFearReaction, Game()) { ScriptedFearReaction(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamScriptedPanicReaction, Game()) { ScriptedFearReaction(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamAIJobBoundedCredit) { AIJobScheduler(3); }
+S2_TEST(UpstreamAIJobDuplicateRemoval) { AIJobScheduler(1); }
+S2_TEST(UpstreamAIJobExternalCompletion) { AIJobScheduler(0); }
+S2_TEST(UpstreamAIJobInvalidPriority) { AIJobScheduler(2); }
+S2_TEST(UpstreamAIAlarmWithoutRoute, Game().InGameDirectory().Timeout(60)) { AIAlarmWithoutRoute(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAIWeaponSwitchDrawFromBareHands, Game()) { AIWeaponSwitchOrder(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIWeaponSwitchStowToBareHands, Game()) { AIWeaponSwitchOrder(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIWeaponSwitchSwap, Game()) { AIWeaponSwitchOrder(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAISelfHealingBandagedHealth, Game()) { SelfHealingWithBandagedHealth(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMapDeploymentAIReactions, Game()) { MapDeploymentReactions(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamMapDeploymentSequenceReactions, Game()) { MapDeploymentReactions(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamAIReactionResetContacts) { AIReactionResetContacts(); }
+S2_TEST(UpstreamAIReactionValueLatch, Game().InGameDirectory().Timeout(60)) { AIReactionValueLatch(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAIEventCollectionLocks, Game().InGameDirectory().Timeout(60)) { AIEventCollectionLocks(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAIImmediateEventDispatch, Game().InGameDirectory().Timeout(60)) { AIContactEventDispatch(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIReactionContactEdits, Game().InGameDirectory().Timeout(60)) { AIContactEventDispatch(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIWorldSightingDispatch, Game().InGameDirectory().Timeout(60)) { AIContactEventDispatch(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIImmediateEventGuards, Game().InGameDirectory().Timeout(60)) { AIContactEventDispatch(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamAIContactCacheEnemy, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 0, 0); }
+S2_TEST(UpstreamAIContactCachePossible, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 1, 0); }
+S2_TEST(UpstreamAIContactCacheAlly, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 2, 0); }
+S2_TEST(UpstreamAIContactRefreshEnemy, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 0, 1); }
+S2_TEST(UpstreamAIContactRefreshPossible, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 1, 1); }
+S2_TEST(UpstreamAIContactRefreshAlly, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 2, 1); }
+S2_TEST(UpstreamAIContactRemoveEnemy, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 0, 2); }
+S2_TEST(UpstreamAIContactRemovePossible, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 1, 2); }
+S2_TEST(UpstreamAIContactRemoveAlly, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 2, 2); }
+S2_TEST(UpstreamAIContactEligibilityEnemy, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 0, 3); }
+S2_TEST(UpstreamAIContactEligibilityPossible, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 1, 3); }
+S2_TEST(UpstreamAIContactEligibilityAlly, Game().InGameDirectory().Timeout(60)) { AIContactMembership(t.Database(), t.Resources(), 2, 3); }
+S2_TEST(UpstreamRestoredAIEventOwner, Game().InGameDirectory().Timeout(60)) { AIEventOwnerBinding(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamFreshAIEventOwner, Game().InGameDirectory().Timeout(60)) { AIEventOwnerBinding(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamLegacyAIEventOwner, Game().InGameDirectory().Timeout(60)) { AIEventOwnerBinding(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamRemovedSelectedEnemy) { RemovedSelectedAIContact(0); }
+S2_TEST(UpstreamAICombatInterruptHandover, Game()) { CombatInterruptHandover(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRemovedSelectedPossible) { RemovedSelectedAIContact(1); }
+S2_TEST(UpstreamRemovedSelectedAlly) { RemovedSelectedAIContact(2); }
+S2_TEST(UpstreamOwnedAIActionEnemy) { OwnedAIEnemySelection(false); }
+S2_TEST(UpstreamOwnedAIPlaceEnemy) { OwnedAIEnemySelection(true); }
+S2_TEST(UpstreamAIIdle, Game().InGameDirectory().Timeout(60)) { IdleAI(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAIRoamingCurrentPosition, Game().InGameDirectory().Timeout(60)) { RoamingUsesCurrentPosition(t.Database(), t.Resources()); }
 }

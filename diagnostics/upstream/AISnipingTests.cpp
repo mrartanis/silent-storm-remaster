@@ -328,18 +328,19 @@ static void AISnipeSelectedWeapon(const char* databasePath, const char* resource
 }
 }
 
-bool RunAISnipingTests(const char* mode, int argc, char** argv)
+S2_TEST(UpstreamAISnipeRetarget, Game()) { AISnipeSelectedWeapon(t.Database(), t.Resources(), 7, 4); }
+S2_TEST(UpstreamAISnipePlanKeepPose, Game()) { AISnipeSelectedWeapon(t.Database(), t.Resources(), 7, 3); }
+S2_TEST(UpstreamAISnipePlanLiveAP, Game()) { AISnipeSelectedWeapon(t.Database(), t.Resources(), 7, 2); }
+S2_TEST(UpstreamAISnipePlanStartAP, Game()) { AISnipeSelectedWeapon(t.Database(), t.Resources(), 7, 1); }
+S2_TEST(UpstreamAISnipeProposedPoseAndTarget, Game().UserProfile().HeadlessAudio().Label("extended").Timeout(120))
 {
-    if (!std::strcmp(mode, "ai-snipe-retarget") && argc == 4) { AISnipeSelectedWeapon(argv[2], argv[3], 7, 4); return true; }
-    if (!std::strcmp(mode, "ai-snipe-live-ap") && argc == 5) { AISnipeSelectedWeapon(argv[2], argv[3], 7, std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ai-snipe-proposed-pose-and-target") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],7); return true; }
-    if (!std::strcmp(mode, "ai-snipe-selected-empty-hand") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],0); return true; }
-    if (!std::strcmp(mode, "ai-snipe-selected-current-hand") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],1); return true; }
-    if (!std::strcmp(mode, "ai-snipe-selected-no-ammo") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],2); return true; }
-    if (!std::strcmp(mode, "ai-snipe-escape-four-visible") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],3); return true; }
-    if (!std::strcmp(mode, "ai-snipe-escape-four-blocked") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],4); return true; }
-    if (!std::strcmp(mode, "ai-snipe-facing-parity-visible") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],5); return true; }
-    if (!std::strcmp(mode, "ai-snipe-facing-parity-blocked") && argc == 4) { AISnipeSelectedWeapon(argv[2],argv[3],6); return true; }
-    return false;
+    AISnipeSelectedWeapon(t.Database(),t.Resources(),7);
 }
+S2_TEST(UpstreamAISnipeSelectedWeaponEmptyHand, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),0); }
+S2_TEST(UpstreamAISnipeSelectedWeaponCurrentHand, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),1); }
+S2_TEST(UpstreamAISnipeSelectedWeaponNoAmmo, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),2); }
+S2_TEST(UpstreamAISnipeEscapeFourVisible, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),3); }
+S2_TEST(UpstreamAISnipeEscapeFourBlocked, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),4); }
+S2_TEST(UpstreamAISnipeFacingParityVisible, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),5); }
+S2_TEST(UpstreamAISnipeFacingParityBlocked, Game().InGameDirectory().Timeout(60)) { AISnipeSelectedWeapon(t.Database(),t.Resources(),6); }
 }
