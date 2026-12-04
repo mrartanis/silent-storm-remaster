@@ -222,13 +222,17 @@ inline bool EraseInvalidRefs( TContainer *pData )
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // class for convinient handling of framework`s contexts
+// Sets a framework pointer for the current scope. Restores the previous value
+// on exit, so a nested scope (e.g. CWorld::ProcessTBSEvents inside
+// CWorld::UpdateWorld) does not clear the outer one.
 class CFWContext
 {
 	void **pFrameworkPtr;
+	void *pPrevious;
 public:
 	template<class T>
-		CFWContext( T **pF, T *pData ): pFrameworkPtr((void**)pF) { *pF = pData; }
-	~CFWContext() { *pFrameworkPtr = 0; }
+		CFWContext( T **pF, T *pData ): pFrameworkPtr((void**)pF), pPrevious(*pF) { *pF = pData; }
+	~CFWContext() { *pFrameworkPtr = pPrevious; }
 };
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // strips a leading const off a source type so const pointers can take the offset-correct
