@@ -36,6 +36,10 @@
 #include "../../Main/aiRouteLogic.h"
 #include "../../Main/aiRoute.h"
 #include "../../Main/aiRouteMisc.h"
+#include "../../Main/wMainPath.h"
+#include "../../Main/aiMoveAction.h"
+#include "../../Main/aiPath.h"
+#include "../../DBFormat/DataDifficulty.h"
 #include "../../Main/aistate.h"
 #include "../../Main/aiTaskCommand.h"
 #include "../../Main/aiThreatTracker.h"
@@ -1328,6 +1332,98 @@ void AIPanzerkleinPolicy(const char* databasePath, const char* resourcePath, int
     Require(!noCharge.bCanDo, "AI started a suicide rush in an armored suit without a charge");
 }
 
+// Difficulty option AICheckCorpses: an AI approach must not stall because a fallen ally lies nearby.
+// 0: the ally lies on the unit's own tile, so every safe search fails; the unit still gets a route.
+// 1: the ally lies on the direct line; the bounded search keeps looking for an approach around it.
+void AIRoundUpAroundCorpse(const char* databasePath, const char* resourcePath, int mode)
+{
+    CObj<NRPG::CGlobalGame> game;
+    auto world = FixtureWorld(databasePath, resourcePath, true, &game, 4517);
+    auto* actor = MovementPolicyActor(world);
+    auto* network = world->GetPathNetwork();
+    const auto origin = actor->GetPosition();
+    auto* difficulty = world->GetGlobalGame()->pDifficulty.GetPtr();
+    Require(IsValid(difficulty), "the fixture has no difficulty record");
+    struct RestoreOption { NDb::CDBDifficulty* record; bool value; ~RestoreOption() { record->bAICheckCorpses = value; } }
+        restore{difficulty, difficulty->bAICheckCorpses};
+    difficulty->bAICheckCorpses = true;
+
+    // The approach target is a reachable place at medium range.
+    auto* mover = static_cast<NWorld::CUnit*>(actor);
+    NAI::SUnitPosition target;
+    bool found = false;
+    for (int heading = 0; heading < 8 && !found; ++heading) {
+        const float angle = heading * FP_2PI / 8;
+        vector<NAI::SPathPlace> around;
+        network->GetNearPlaces(SSphere(origin.GetCP() + CVec3(std::cos(angle), std::sin(angle), 0) * 19.f, 4.f), &around);
+        for (const auto& place : around) {
+            const auto candidate = NAI::GetUnitPos(place, network);
+            const float distance = fabs(candidate.GetCP() - origin.GetCP());
+            if (distance < 16.f || distance > 22.f) continue;
+            vector<NAI::SPathPlace> goal{place};
+            CPtr<NAI::CPath> route(NWorld::FindPath(network, mover, origin.pos.p, goal, mover, false, NAI::PF_DEFAULT,
+                false, false, true));
+            if (IsValid(route) && !route->points.empty()) {
+                target = candidate;
+                found = true;
+                break;
+            }
+        }
+    }
+    Require(found, "the fixture has no reachable place at approach range");
+    NAI::SPosition stop, flank, attack;
+    Require(NAI::GetRoundUpPlaces(actor, target, &stop, &flank, &attack, true),
+        "the approach fails even without a fallen ally");
+
+    NAI::SPosition body = origin.pos;
+    if (mode == 1) {
+        // Retail planning rejects its first candidate here and gives up.
+        const CVec3 onLine = origin.GetCP() + (target.GetCP() - origin.GetCP()) * 0.4f;
+        vector<NAI::SPathPlace> nearby;
+        network->GetNearPlaces(SSphere(onLine, 2.f), &nearby);
+        Require(!nearby.empty(), "the direct line has no walkable place for the fallen ally");
+        body = NAI::GetPos(nearby.front(), network);
+    }
+    NAI::SUnitPosition lying = origin;
+    lying.pos = body;
+    auto* ally = world->AddUnitInGame(body.p, NRPG::CreateUnit(NDb::GetPers(103)), actor->GetTBSPlayer());
+    Require(IsValid(ally) && actor->GetDiplomacyState(ally) == NDb::DS_ALLY, "the fixture needs a friendly unit");
+    ally->GetUnitRPG()->GetRPGUnit()->Kill();
+    ally->Die(false, false);
+    ally->SetPosition(lying);
+    ally->animator.AlignTime();
+    ally->animator.PlaceUnit(lying);
+    Require(!ally->CanFight(), "the friendly unit did not fall");
+    CVec3 corpse;
+    ally->GetRealUnitPosition(&corpse);
+    const vector<CVec3> points{corpse};
+
+    if (mode == 0) {
+        Require(!NAI::GetRoundUpPlaces(actor, target, &stop, &flank, &attack, true),
+            "an ally on the unit's own tile did not block every safe approach");
+        vector<CPtr<NAI::CTaskCommand>> commands;
+        NAI::RouteAddRoundUp(actor, nullptr, target, NAI::RUN, commands, true);
+        Require(std::any_of(commands.begin(), commands.end(), [](const auto& command) {
+            return dynamic_cast<NAI::CTaskCommandGoto*>(command.GetPtr()) != nullptr;
+        }), "the AI stayed in place next to a fallen ally instead of approaching");
+        return;
+    }
+    Require(NAI::GetRoundUpPlaces(actor, target, &stop, &flank, &attack, true),
+        "the AI found no approach around a fallen ally on the direct line");
+    auto* unit = mover;
+    auto pathTo = [&](const NAI::SPathPlace& from, const NAI::SPathPlace& to) {
+        vector<NAI::SPathPlace> targets{to};
+        return CPtr<NAI::CPath>(NWorld::FindPath(network, unit, from, targets, unit, false, NAI::PF_DEFAULT,
+            false, false, true));
+    };
+    auto toFlank = pathTo(origin.pos.p, flank.p);
+    Require(IsValid(toFlank) && !toFlank->points.empty() && !NAI::IsNear(network, *toFlank, points, 4.f),
+        "the chosen flank route passes the fallen ally");
+    auto toAttack = pathTo(toFlank->points.back(), attack.p);
+    Require(IsValid(toAttack) && !toAttack->points.empty() && !NAI::IsNear(network, *toAttack, points, 4.f),
+        "the chosen attack route passes the fallen ally");
+}
+
 void AIPlaceSourcePolicy(const char* databasePath, const char* resourcePath, int mode)
 {
     CObj<NRPG::CGlobalGame> game;
@@ -1942,6 +2038,8 @@ S2_TEST(UpstreamAIDefensiveLiveAP, Game()) { AIPlaceSourcePolicy(t.Database(), t
 S2_TEST(UpstreamAIGuardInvestigationLiveAP, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 5); }
 S2_TEST(UpstreamAIInvestigateCarriedAlly, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 4); }
 S2_TEST(UpstreamAIInvestigationPartialPath, Game()) { AIPlaceSourcePolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIRoundUpBesideCorpse, Game()) { AIRoundUpAroundCorpse(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIRoundUpAroundCorpse, Game()) { AIRoundUpAroundCorpse(t.Database(), t.Resources(), 1); }
 S2_TEST(UpstreamAICannonCandidatePosition, Game()) { AICannonCandidatePosition(t.Database(), t.Resources()); }
 S2_TEST(UpstreamAICommandReadiness, Game()) { AILogicReadiness(t.Database(), t.Resources(), 1); }
 S2_TEST(UpstreamAIPauseDepth, Game()) { AILogicReadiness(t.Database(), t.Resources(), 0); }
