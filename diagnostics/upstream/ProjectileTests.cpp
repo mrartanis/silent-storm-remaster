@@ -1481,6 +1481,114 @@ void StuckKnifeFloor(const char* databasePath, const char* resourcePath)
     Require(frozen && frozen->GetFloor() == floor, "the stuck knife lost the floor of the surface it hit");
 }
 
+class CapDebrisWorld : public NWorld::CWorld
+{
+    OBJECT_NOCOPY_METHODS(CapDebrisWorld);
+public:
+    explicit CapDebrisWorld(NRPG::CGlobalGame* game = nullptr) : CWorld(game) {}
+    bool AdvanceDebris(STime time)
+    {
+        GetTime()->Set(time);
+        MarkNewDGFrame();
+        SSphere invalidation;
+        CDebrisController::Segment(GetAIMap(), &invalidation);
+        return HasDynamicItems();
+    }
+    NWorld::CDFrozenItem* FindCosmetic(NDb::CModel* model) const
+    {
+        for (const auto& item : showFrozenItems)
+            if (item->GetModel().pModel == model && !item->GetInvItem())
+                return item;
+        return nullptr;
+    }
+};
+
+// A fallen cap settles as a frozen body whose model has no armor record.
+// A thrown knife must treat that hull as default armor instead of crashing.
+void KnifeHitsArmorlessCap(const char* databasePath, const char* resourcePath)
+{
+    auto world = FixtureWorld(databasePath, resourcePath, true, nullptr, 810,
+        [](NRPG::CGlobalGame* game) -> NWorld::CWorld* { return new CapDebrisWorld(game); });
+    auto* fixture = static_cast<CapDebrisWorld*>(world.GetPtr());
+    auto* actor = MovementPolicyActor(world);
+    auto* map = world->GetAIMap();
+    CObj<NDb::CModel> cap;
+    CDBIterator<NDb::CRPGPers> people(*NDatabase::GetTable<NDb::CRPGPers>());
+    while (!cap && people.MoveNext()) {
+        auto* uniform = people.Get()->pUniform.GetPtr();
+        if (!IsValid(uniform) || !IsValid(uniform->pCapModel)) continue;
+        SRand random;
+        CObj<NDb::CModel> model = uniform->pCapModel->CreateModel(&random);
+        if (IsValid(model) && !model->pRPGArmor && IsValid(model->pGeometry) &&
+            IsValid(model->pGeometry->pAIGeometry) &&
+            (NWorld::GetMask(model->pGeometry->pAIGeometry, nullptr) & NWorld::TS_FRAGMENTED))
+            cap = model;
+    }
+    Require(cap, "the fixture needs an authored damageable cap model without armor");
+
+    NDb::CRPGMeleeWeapon* record = nullptr;
+    CDBIterator<NDb::CRPGMeleeWeapon> blades(*NDatabase::GetTable<NDb::CRPGMeleeWeapon>());
+    while (!record && blades.MoveNext())
+        if (blades.Get()->bThrowing && IsValid(blades.Get()->pItem) && IsValid(blades.Get()->pItem->pModel))
+            record = blades.Get();
+    Require(record, "the fixture has no authored throwing knife");
+
+    // Drop the cap the way a falling unit does: item-less debris that settles on the ground.
+    const CVec3 ground = actor->GetPosition().GetCP();
+    const STime dropped = world->GetTime()->GetValue();
+    world->AddDebris(NWorld::SItemRenderInfo(cap.GetPtr()), map, ground + CVec3(2.f, 0, 0.6f), QNULL, VNULL3, world->GetTime(),
+        false, nullptr, nullptr, actor->GetFloor());
+    for (int step = 1; step <= 100 && fixture->AdvanceDebris(dropped + 100 * step); ++step) {}
+    CPtr<NWorld::CDFrozenItem> body = fixture->FindCosmetic(cap);
+    Require(IsValid(body), "the dropped cap did not settle into a frozen world body");
+    map->Sync();
+
+    CRay shot;
+    float distance = 0.f;
+    for (int heading = 0; heading < 16 && !distance; ++heading) {
+        for (float lift = 0.02f; lift < 0.3f && !distance; lift += 0.04f) {
+            const float angle = heading * FP_2PI / 16;
+            const CVec3 target = body->GetPos() + CVec3(0, 0, lift);
+            CRay ray;
+            ray.ptOrigin = target + CVec3(std::cos(angle), std::sin(angle), 0.3f) * 1.5f;
+            ray.ptDir = target - ray.ptOrigin;
+            Normalize(&ray.ptDir);
+            vector<NAI::SInterval> hits;
+            map->Trace(ray, &hits, NWorld::TS_FRAGMENTED | NWorld::TS_ITEM_BLOCKER);
+            const NAI::SInterval* first = nullptr;
+            for (const auto& hit : hits)
+                if (hit.enter.fT > 0.f && (!first || hit.enter.fT < first->enter.fT))
+                    first = &hit;
+            if (first && first->pSrc->pUserData == body.GetPtr() && !first->pSrc->pArmor) {
+                distance = first->enter.fT;
+                shot = ray;
+            }
+        }
+    }
+    Require(distance > 0.f, "the authored world has no clear knife ray to the dropped cap");
+
+    SRand random;
+    CObj<NDb::CModel> model = record->pItem->pModel->CreateModel(&random);
+    CObj<NRPG::CMeleeWeaponItem> item = new NRPG::CMeleeWeaponItem(record);
+    item->nQuantity = 1;
+    NRPG::CAttackPortion hit(100000, 0, 0.f, 0, 0, 0);
+    NRPG::SAttackRayInfo ray(hit, shot.ptOrigin, shot.ptDir, false, 0.f, distance + 1.f, nullptr);
+    const auto start = world->GetTime()->GetValue();
+    CObj<NWorld::IDynamicObject> knife = dynamic_cast<NWorld::IDynamicObject*>(
+        world->ThrowKnife(ray, 10.f, start, distance + 1.f, model, item));
+    Require(knife && !knife->Segment(), "the knife fixture hit before the projectile advanced");
+    world->GetTime()->Set(start + STime(std::ceil((distance + 0.05f) * 100)));
+    MarkNewDGFrame();
+    Require(knife->Segment(), "the knife did not retire on the dropped cap");
+
+    auto* armor = NDb::GetArmor(NDb::N_DEFAULT_ARMOR);
+    Require(IsValid(armor) && IsValid(armor->pMaterial), "the database has no default armor material");
+    const int resistance = armor->pMaterial->nDR;
+    const bool stuck = resistance == 1 || resistance == 2;
+    Require(!stuck || world->GetFrozenItem(item), "the knife did not stick into the default-armor cap");
+    Require(IsValid(body), "the knife destroyed the dropped cap");
+}
+
 void ShotRayWithoutCoverCandidates(const char* databasePath, const char* resourcePath)
 {
     auto world = FixtureWorld(databasePath, resourcePath, true);
@@ -1598,6 +1706,7 @@ S2_TEST(UpstreamGrenadeWithoutGeometry, Game()) { InvalidProjectileResources(t.D
 S2_TEST(UpstreamRocketWithoutAmmunition, Game()) { InvalidProjectileResources(t.Database(), t.Resources(), 2); }
 S2_TEST(UpstreamRocketWithoutGeometry, Game()) { InvalidProjectileResources(t.Database(), t.Resources(), 1); }
 S2_TEST(UpstreamStuckKnifeFloor, Game()) { StuckKnifeFloor(t.Database(), t.Resources()); }
+S2_TEST(UpstreamKnifeHitsArmorlessCap, Game()) { KnifeHitsArmorlessCap(t.Database(), t.Resources()); }
 S2_TEST(UpstreamShotRayWithoutCoverCandidates, Game()) { ShotRayWithoutCoverCandidates(t.Database(), t.Resources()); }
 S2_TEST(UpstreamRangedHitRollRange, Game()) { RangedHitRollRange(t.Database(), t.Resources()); }
 }

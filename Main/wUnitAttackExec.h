@@ -49,6 +49,9 @@ bool CanMeleeAttack( CUnitServer *pUS, const NAI::SUnitPosition &from, const CVe
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Reload participates in the same active-item preparation queue as other actions.
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// Hand a clip that did not fit in the backpack to the player cursor, or drop it.
+void PlaceUnloadedClip( CUnitServer *pUS, NRPG::IInventoryItem *pItem );
+
 class CExecLoadWeapon: public CCommandExecute
 {
 	OBJECT_BASIC_METHODS(CExecLoadWeapon);
@@ -80,9 +83,6 @@ private:
 public:
 	ZEND int operator&( CStructureSaver &f ) { f.Add(1,(CExecLoadWeapon*)this); f.Add(2,&nSlot); f.Add(3,&bSameColor); return 0; }
 	CExecReload( CUnitServer *_pUS = 0, int _nSlot = -1 );
-	int GetStartAP() const override;
-	int GetActionAP( int nAlreadyReservedAP = 0 ) const override;
-	void Run() override;
 	bool TimeLabelReached() override;
 	EUnitCommandResult CanDoIt();
 	EUnitCommandResult CanDoIt( const NAI::SUnitPosition &from ) { return CanDoIt(); }

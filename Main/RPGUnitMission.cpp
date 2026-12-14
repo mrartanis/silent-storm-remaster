@@ -289,8 +289,8 @@ public:
 	virtual void ReleaseMotionless() { --nMotionless; }    // retail @0x2c5a80
 	virtual bool CanMove() const { return nMotionless == 0; }
 	virtual void Reload();
-	virtual bool LoadWeapon( IWeaponItemInfo *pWeapon, IClipItem *pClip );
-	virtual bool UnloadWeapon( IWeaponItemInfo *pWeapon );
+	virtual bool LoadWeapon( IWeaponItemInfo *pWeapon, IClipItem *pClip, vector<CObj<IInventoryItem> > *pOverflow );
+	virtual bool UnloadWeapon( IWeaponItemInfo *pWeapon, vector<CObj<IInventoryItem> > *pOverflow );
 	virtual void AddLastCritical( NDb::ECritical eCA ) { lastCriticals.push_back( eCA ); }
 	virtual void GetLastCriticals( vector<NDb::ECritical> *pResCritical ) { *pResCritical = lastCriticals; lastCriticals.clear(); }
 	virtual void UseTwoHanded( bool bUse ) { bUseTwoHanded = bUse;}
@@ -733,7 +733,7 @@ int CUnitMission::GetActionAP( NAI::EPose curPose, EAction action, IInventoryIte
 		case AC_BURST:
 			return pRPGUnit->GetWeaponBurstAP();
 		case AC_RELOAD:
-			return pRPGUnit->GetWeaponReloadActionAP();
+			return pRPGUnit->GetWeaponReloadActionAP( pItem ? CDynamicCast<CWeaponItem>( pItem ).GetPtr() : 0 );
 		case AC_OPEN_CLOSE:
 			return 4;
 		case AC_APPROACH_CANNON:
@@ -2225,7 +2225,7 @@ void CUnitMission::Reload()
 		pW->Reload( pRPGUnit->GetInventory() );
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-bool CUnitMission::LoadWeapon( IWeaponItemInfo *pWeapon, IClipItem *pClip )
+bool CUnitMission::LoadWeapon( IWeaponItemInfo *pWeapon, IClipItem *pClip, vector<CObj<IInventoryItem> > *pOverflow )
 {
 	CDynamicCast<CWeaponItem> pWeaponItem( pWeapon );
 	if ( !IsValid( pWeaponItem ) )
@@ -2234,21 +2234,22 @@ bool CUnitMission::LoadWeapon( IWeaponItemInfo *pWeapon, IClipItem *pClip )
 	if ( !pWeaponItem->CanLoad( pClip ) )
 		return false;
 
-	if ( pWeaponItem->HasAmmo() &&
-		pWeaponItem->GetInnerClip()->GetDBAmmo()->color != pClip->GetDBAmmo()->color &&
-		!pWeaponItem->Unload( pRPGUnit->GetInventory() ) )
-		return false;
+	// A color change replaces the ammo container. Recover all of its rounds
+	// first, even when the internal capacity exceeds one portable clip.
+	while ( pWeaponItem->HasAmmo() && pWeaponItem->GetInnerClip()->GetDBAmmo()->color != pClip->GetDBAmmo()->color )
+		if ( !pWeaponItem->Unload( pRPGUnit->GetInventory(), pOverflow ) )
+			return false;
 
 	return pWeaponItem->Load( pClip );
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-bool CUnitMission::UnloadWeapon( IWeaponItemInfo *pWeapon )
+bool CUnitMission::UnloadWeapon( IWeaponItemInfo *pWeapon, vector<CObj<IInventoryItem> > *pOverflow )
 {
 	CDynamicCast<CWeaponItem> pWeaponItem( pWeapon );
 	if ( !IsValid( pWeaponItem ) )
 		return false;
 
-	return pWeaponItem->Unload( pRPGUnit->GetInventory() );
+	return pWeaponItem->Unload( pRPGUnit->GetInventory(), pOverflow );
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CUnitMission::SetCannonItem( IWeaponItem *pItem )

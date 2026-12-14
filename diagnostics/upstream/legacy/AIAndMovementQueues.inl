@@ -648,7 +648,7 @@ static void CannonPersonalPose(const char* databasePath,const char* resourcePath
     Require(rpg->GetCannonItem()==mounted && cannon->GetCurrentUnit()==actor && actor->GetState()==NWorld::CUnit::ST_MACHINE_GUN && !actor->animator.IsActiveItem() && !fixture.world->IsAction(),
         "personal cannon pose fixture did not holster its personal weapon and finish real native entry");
     if(mode!=1) {
-        while(mounted->GetAmmoQuantity()>0)Require(mounted->Unload(inventory),"personal cannon pose fixture cannot unload its actual cannon ammunition to the native inventory");
+        vector<CObj<NRPG::IInventoryItem>> spill;while(mounted->GetAmmoQuantity()>0)Require(mounted->Unload(inventory,&spill) && spill.empty(),"personal cannon pose fixture cannot unload its actual cannon ammunition to the native inventory");
         Require(mounted->CanReload(inventory),"personal cannon pose fixture lacks actual compatible cannon ammunition");
         CObj<NWorld::CCmdReload> request=new NWorld::CCmdReload;
         CObj<NWorld::CCommandExecute> reload=NWorld::CreateExecutor(actor,request,&result);

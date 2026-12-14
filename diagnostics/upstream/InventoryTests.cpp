@@ -34,6 +34,7 @@
 #include "../../Main/UIInterface.h"
 #include "../../Main/aiUnit.h"
 #include "../../Main/aiWeapon.h"
+#include "../../Main/aiMisc.h"
 #include "../../Main/AILog.h"
 #include "../../Main/A5Script.h"
 #include "../../Main/scriptPtr.h"
@@ -318,8 +319,19 @@ struct ReloadFixture
     CObj<NRPG::CWeaponItem> weapon;
     NRPG::CClipItem* installed;
 
-    ReloadFixture(const char* databasePath, const char* resourcePath)
-        : world(FixtureWorld(databasePath, resourcePath, true)), actor(MovementPolicyActor(world)),
+    static NWorld::CUnitServer* AIActor(NWorld::CWorld* world)
+    {
+        list<CPtr<NWorld::CUnitServer>> units;
+        world->GetAllUnits(&units);
+        for (auto unit : units)
+            if (IsValid(unit) && unit->IsAIUnit() && unit->CanFight())
+                return unit;
+        throw std::runtime_error("fixture lacks a combat-capable AI unit");
+    }
+
+    ReloadFixture(const char* databasePath, const char* resourcePath, bool aiOwned = false)
+        : world(FixtureWorld(databasePath, resourcePath, true)),
+          actor(aiOwned ? AIActor(world) : MovementPolicyActor(world)),
           inventory(actor->GetUnitRPG()->GetInventory())
     {
         auto* record = NDb::GetWeapon(65);
@@ -499,6 +511,134 @@ void CursorClipOntoWeapon(const char* databasePath, const char* resourcePath, bo
         "the load label consumed the wrong clip, lost a partial clip, or retained an empty cursor item");
     Require(fixture.inventory->GetActive() == fixture.weapon && (!inactiveSlot || fixture.weapon->GetAmmoQuantity() == otherAmmo),
         "the drop changed the active slot or loaded a different firearm");
+}
+
+// Ejected rounds must survive a full backpack.
+// 0: unload with a free cursor puts the clip on the cursor;
+// 1: an AI-owned unit has no cursor, so the clip drops next to it;
+// 2: loading another ammunition color stores the old rounds where the consumed clip was.
+void UnloadIntoFullBackpack(const char* databasePath, const char* resourcePath, int mode)
+{
+    using namespace NWorld;
+    ReloadFixture fixture(databasePath, resourcePath, mode == 1);
+    auto* actor = fixture.actor;
+    auto* inventory = fixture.inventory;
+    auto* player = actor->GetTBSPlayer();
+    fixture.world->GivePlayerTurn(player);
+    Require(NAI::IsAIPlayer(player) == (mode == 1), "the fixture picked a unit of the wrong side");
+    auto* dbClip = fixture.installed->GetDBClip();
+    auto* dbAmmo = fixture.installed->GetDBAmmo();
+    const int loaded = fixture.installed->GetMaxIncQuantity() - 1;
+    fixture.installed->GetItem()->nQuantity = loaded;
+
+    CObj<NRPG::IInventoryItem> incoming;
+    if (mode == 2) {
+        CDBIterator<NDb::CRPGAmmo> ammo(*NDatabase::GetTable<NDb::CRPGAmmo>());
+        while (!incoming && ammo.MoveNext())
+            if (ammo.Get()->nAmmoGroup == dbClip->nAmmoGroup && ammo.Get()->color != dbAmmo->color)
+                incoming = NRPG::CreateClipItem(dbClip, ammo.Get(), 2);
+        CTPoint<int> cell;
+        Require(incoming && inventory->FindPlace(incoming, &cell) && inventory->Place(cell, incoming),
+            "the fixture needs compatible ammunition of another color in the backpack");
+    }
+    for (;;) {
+        CObj<NRPG::IInventoryItem> filler = NRPG::CreateClipItem(dbClip, dbAmmo, 1);
+        CTPoint<int> cell;
+        if (!inventory->FindPlace(filler, &cell)) break;
+        Require(inventory->Place(cell, filler), "the fixture could not fill the backpack");
+    }
+    const auto backpack = inventory->GetItems().size();
+    auto ejected = [&](NRPG::IInventoryItem* item) {
+        CDynamicCast<NRPG::IClipItem> clip(item);
+        return clip && item != incoming && clip->GetDBAmmo() == dbAmmo &&
+            clip->GetIncQuantity() == loaded;
+    };
+
+    if (mode == 2) {
+        CObj<CExecLoadWeapon> executor = new CExecLoadWeapon(actor, fixture.weapon, SItem(actor, SItem::BACKPACK, incoming));
+        Require(executor->CanDoIt() == UCR_OK, "the actual load executor rejected the other ammunition color");
+        executor->TimeLabelReached();
+        Require(fixture.weapon->GetAmmoQuantity() == 2 && fixture.installed->GetDBAmmo() != dbAmmo,
+            "the weapon did not switch to the other ammunition color");
+        const auto& items = inventory->GetItems();
+        Require(std::none_of(items.begin(), items.end(), [&](const auto& entry) { return entry.pItem == incoming; }),
+            "the consumed clip stayed in the backpack");
+        Require(items.size() == backpack &&
+            std::any_of(items.begin(), items.end(), [&](const auto& entry) { return ejected(entry.pItem); }),
+            "the replaced rounds were lost instead of taking the consumed clip's place");
+        return;
+    }
+
+    CObj<CCmdUnloadWeapon> command = new CCmdUnloadWeapon(fixture.weapon);
+    EUnitCommandResult result = UCR_UNAVAILABLE;
+    CObj<CCommandExecute> order = actor->CreateExecutor(command, &result);
+    Require(order && result == UCR_OK, "the actual unload command is unavailable");
+    order->Run();
+    Require(fixture.weapon->GetAmmoQuantity() == 0 && inventory->GetItems().size() == backpack,
+        "the unload did not empty the weapon or changed the full backpack");
+    SItem hand;
+    if (mode == 0) {
+        Require(player->GetInHandItem(&hand) && ejected(hand.pItem) && hand.eType == SItem::BACKPACK,
+            "the ejected clip did not wait on the cursor");
+        return;
+    }
+    Require(!player->GetInHandItem(&hand), "an AI-owned unit received a cursor item");
+    list<IVisible*> flying;
+    fixture.world->GetVisibleDynamicItems(SSphere(actor->GetPosition().GetCP(), 5.f), &flying);
+    Require(std::any_of(flying.begin(), flying.end(), [&](IVisible* object) {
+        auto* item = dynamic_cast<CDItem*>(object);
+        return item && ejected(item->GetInvItem());
+    }), "the ejected clip was lost instead of dropping next to the unit");
+}
+
+// The slot reload button prices and spends the reload of the weapon in that slot,
+// not of the active weapon.
+void ReloadOtherHandCost(const char* databasePath, const char* resourcePath)
+{
+    using namespace NWorld;
+    ReloadFixture fixture(databasePath, resourcePath);
+    auto* actor = fixture.actor;
+    auto* inventory = fixture.inventory;
+    fixture.world->GivePlayerTurn(actor->GetTBSPlayer());
+    if (inventory->Get(NDb::SLOT_2))
+        inventory->TakeOff(NDb::SLOT_2);
+    CObj<NRPG::CWeaponItem> other;
+    CDBIterator<NDb::CRPGWeapon> weapons(*NDatabase::GetTable<NDb::CRPGWeapon>());
+    while (!other && weapons.MoveNext()) {
+        auto* record = weapons.Get();
+        if (!IsValid(record->pInnerClip) || !IsValid(record->pItem) || record->nReloadAP == fixture.weapon->GetReloadAP())
+            continue;
+        CObj<NRPG::CWeaponItem> candidate = new NRPG::CWeaponItem(record);
+        if (candidate->GetInnerClip() && inventory->CanEquip(NDb::SLOT_2, candidate) && inventory->Equip(NDb::SLOT_2, candidate))
+            other = candidate;
+    }
+    Require(other, "the fixture needs an off-hand firearm with a different reload cost");
+    Require(inventory->GetActive() == fixture.weapon, "equipping the off-hand firearm changed the active weapon");
+    auto* installed = dynamic_cast<NRPG::CClipItem*>(other->GetInnerClip());
+    Require(installed && installed->GetItem() && installed->GetMaxIncQuantity() > 1,
+        "the off-hand firearm has no magazine to top up");
+    installed->GetItem()->nQuantity = installed->GetMaxIncQuantity() - 1;
+    CObj<NRPG::IInventoryItem> spare = NRPG::CreateClipItem(installed->GetDBClip(), installed->GetDBAmmo(), 2);
+    CTPoint<int> cell;
+    Require(spare && inventory->FindPlace(spare, &cell) && inventory->Place(cell, spare),
+        "the fixture could not stock off-hand ammunition");
+
+    auto* rpg = actor->GetUnitRPG()->GetRPGUnit();
+    const int expected = rpg->GetWeaponReloadActionAP(other);
+    Require(expected != rpg->GetWeaponReloadActionAP(fixture.weapon), "both reload costs are equal");
+    CObj<CCmdReload> command = new CCmdReload(NDb::SLOT_2);
+    int shown = -1;
+    Require(actor->CanDo(command, nullptr, &shown) == UCR_OK && shown == expected,
+        "the slot reload button priced the active weapon instead of the off-hand one");
+    EUnitCommandResult result = UCR_UNAVAILABLE;
+    CObj<CCommandExecute> order = actor->CreateExecutor(command, &result);
+    Require(order && result == UCR_OK && order->GetStartAP() == expected, "the off-hand reload order has the wrong cost");
+    const int before = actor->GetAP();
+    order->Run();
+    Require(before - actor->GetAP() == expected, "the off-hand reload spent the active weapon's cost");
+    order->TimeLabelReached();
+    Require(other->GetAmmoQuantity() == installed->GetMaxIncQuantity() && fixture.weapon->GetAmmoQuantity() > 0,
+        "the off-hand reload filled the wrong weapon");
 }
 
 void ItemHintOnInventoryPlacement(const char* databasePath, const char* resourcePath, int mode)
@@ -772,7 +912,7 @@ static void HandContainerCharges(const char* databasePath,const char* resourcePa
         Require(inner && IsValid(inner),"historical weapon archive retains a null inner clip after loading");Require(inner->GetIncQuantity()==0 && inner->GetMaxIncQuantity()==maximum,"legacy hand clip restoration granted free ammunition or lost authored capacity");
         NRPG::SWeaponInfo info;restored->GetInfo(&info);put(restored);observe("legacy-empty-weapon",0,maximum,true,true);
         // A real compatible spare is unloaded from the retained original weapon, never fabricated.
-        auto* originalWeapon=dynamic_cast<NRPG::CWeaponItem*>(weapon.GetPtr());Require(originalWeapon && originalWeapon->Unload(inventory) && restored->CanReload(inventory),"legacy hand clip has no actual unloaded compatible spare");
+        auto* originalWeapon=dynamic_cast<NRPG::CWeaponItem*>(weapon.GetPtr());vector<CObj<NRPG::IInventoryItem>> spill;Require(originalWeapon && originalWeapon->Unload(inventory,&spill) && spill.empty() && restored->CanReload(inventory),"legacy hand clip has no actual unloaded compatible spare");
         const int ap=actor->GetAP();Require(restored->Reload(inventory),"restored legacy weapon cannot reload through the native inventory API");const int loaded=restored->GetAmmoQuantity();
         Require(loaded>0 && loaded<=maximum && actor->GetAP()==ap,"native low-level reload changed AP or overfilled the restored clip");observe("legacy-reloaded",loaded,maximum,true,true);
         CStructureNetworkContext refs;auto fields=BorrowedObjectFields(restored,&refs);CObj<NRPG::CWeaponItem> again=dynamic_cast<NRPG::CWeaponItem*>(pSSClasses->CreateObject(pSSClasses->GetObjectTypeID(restored)));
@@ -1145,6 +1285,10 @@ S2_TEST(UpstreamQueuedReloadRemovedMagazine, Game()) { QueuedReloadMagazine(t.Da
 S2_TEST(UpstreamInventoryCursorCommands, Game()) { InventoryCursorCommands(t.Database(), t.Resources()); }
 S2_TEST(UpstreamInventoryCursorClipLoadActive, Game()) { CursorClipOntoWeapon(t.Database(), t.Resources(), false); }
 S2_TEST(UpstreamInventoryCursorClipLoadInactive, Game()) { CursorClipOntoWeapon(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamUnloadFullBackpackCursor, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamUnloadFullBackpackDrop, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamUnloadFullBackpackColorChange, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamReloadOtherHandCost, Game()) { ReloadOtherHandCost(t.Database(), t.Resources()); }
 S2_TEST(UpstreamInventoryItemHintArena, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 4); }
 S2_TEST(UpstreamInventoryItemHintAutomaticBackpack, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 3); }
 S2_TEST(UpstreamInventoryItemHintAutomaticSlot, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 2); }
