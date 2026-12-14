@@ -114,6 +114,9 @@ bool IsObstacleRay( NAI::CFastRenderer::SResult *pList, float fMaxDist, CObjectB
 EAttackResult PerformThrowingAttackPortion( NWorld::IWorld *pWorld, CAttackPortion *pA,
 	const CVec3 &vDir, IAttackable *pTarget, NDb::CRPGArmor *pArmor, int nUserID )
 {
+	// Original bug: settled item-less debris such as a fallen cap has no armor record.
+	if ( !pArmor )
+		pArmor = NDb::GetArmor( NDb::N_DEFAULT_ARMOR );
 	if ( pArmor == NDb::GetArmor( NDb::N_HUMAN_BODY_ARMOR ) )
 	{
 		pTarget->ProcessAttack( pWorld, nUserID, pA, vDir, pArmor );
