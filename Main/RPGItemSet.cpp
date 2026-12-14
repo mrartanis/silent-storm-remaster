@@ -391,28 +391,26 @@ bool CWeaponItem::Reload( IInventory *pInventory )
 	return true;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-bool CWeaponItem::Unload( IInventory *pInventory )
+bool CWeaponItem::Unload( IInventory *pInventory, vector<CObj<IInventoryItem> > *pOverflow )
 {
 	ASSERT( IsValid( pInventory ) );
-	if ( !IsValid( pInventory ) || pInnerClip->GetIncQuantity() <= 0 )
+	if ( !IsValid( pInventory ) || !IsValid( pInnerClip ) || pInnerClip->GetIncQuantity() <= 0 )
 		return false;
-	//
-	while ( pInnerClip->GetIncQuantity() > 0 )
-	{
-		CDynamicCast<CClipItem> pUnloadedClip(CreateClipItem(pInnerClip->GetDBClip(),
-			pInnerClip->GetDBAmmo(), 0));
-		if (pUnloadedClip)
-		{
-			int nUnload = min( pInnerClip->GetIncQuantity(), pInnerClip->GetDBClip()->nQuantity );
-			CPtr<IJoinSplit> pGet = pInnerClip->SplitItem( nUnload );
-			if ( IsValid( pGet ) )
-				pUnloadedClip->JoinItem( pGet );
-			pInventory->Place( CTPoint<int>( -1, -1 ), pUnloadedClip );
-		}
-		return true;
-	}
-	//
-	return false;
+	// One unload removes at most one portable clip. Keep an owner until the
+	// backpack or the world executor takes it: a full backpack used to lose it.
+	CObj<IInventoryItem> pItem = CreateClipItem( pInnerClip->GetDBClip(), pInnerClip->GetDBAmmo(), 0 );
+	CDynamicCast<CClipItem> pUnloadedClip( pItem );
+	if ( !pUnloadedClip )
+		return false;
+	int nUnload = min( pInnerClip->GetIncQuantity(), pInnerClip->GetDBClip()->nQuantity );
+	CPtr<IJoinSplit> pGet = pInnerClip->SplitItem( nUnload );
+	if ( IsValid( pGet ) )
+		pUnloadedClip->JoinItem( pGet );
+	if ( pUnloadedClip->GetIncQuantity() <= 0 )
+		return false;
+	if ( !pInventory->Place( CTPoint<int>( -1, -1 ), pItem ) )
+		pOverflow->push_back( pItem );
+	return true;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 NDb::EWeaponType CWeaponItem::GetWeaponType() const

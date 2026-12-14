@@ -49,6 +49,9 @@ bool CanMeleeAttack( CUnitServer *pUS, const NAI::SUnitPosition &from, const CVe
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Reload participates in the same active-item preparation queue as other actions.
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// Hand a clip that did not fit in the backpack to the player cursor, or drop it.
+void PlaceUnloadedClip( CUnitServer *pUS, NRPG::IInventoryItem *pItem );
+
 class CExecLoadWeapon: public CCommandExecute
 {
 	OBJECT_BASIC_METHODS(CExecLoadWeapon);
