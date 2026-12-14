@@ -1553,34 +1553,51 @@ void RangedHitRollRange(const char* databasePath, const char* resourcePath)
 }
 }
 
-bool RunProjectileTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "flying-boss-grenade-origin") && argc == 4) { FlyingBossGrenadeOrigin(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "melee-zero-cover") && argc == 4) { MeleeZeroCover(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "melee-swing-sound") && argc == 5) { MeleeSwingSound(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "accidental-shot-payload") && argc == 4) { AccidentalShotPayload(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "shooting-completion") && argc == 5) { ShootingCompletion(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "explosion-witnessed-kill") && argc == 5) { ExplosionWitnessedKill(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "boss-weapon-state") && argc == 4) { BossWeaponState(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "sniper-target-policy") && argc == 5) { SniperTargetPolicy(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "disarm-callback") && argc == 6) { DisarmCallback(argv[2], argv[3], std::atoi(argv[4]) != 0, std::atoi(argv[5]) != 0); return true; }
-    if (!std::strcmp(mode, "explosion-modifier-ownership") && argc == 5) { ExplosionModifierOwnership(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "grenade-release-orientation") && argc == 5) { GrenadeReleaseOrientation(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "rocket-launch-solve") && argc == 5) { RocketLaunchSolve(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "rocket-impact-point") && argc == 5) { RocketImpactPoint(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "cover-ray-row-order") && argc == 4) { CoverRayRowOrder(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "equal-miss-ray-order") && argc == 2) { EqualMissRayOrder(); return true; }
-    if (!std::strcmp(mode, "burst-ray-previous") && argc == 3) { BurstRayFollowsPrevious(std::atoi(argv[2]) != 0); return true; }
-    if (!std::strcmp(mode, "burst-ray-weight-order") && argc == 3) { BurstRayWeightOperationOrder(std::atoi(argv[2]) != 0); return true; }
-    if (!std::strcmp(mode, "unit-knife-illumination") && argc == 4) { UnitKnifeIllumination(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "frozen-item-armor-resistance") && argc == 4) { FrozenItemArmorResistance(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "flying-grenade-lifetime") && argc == 4) { FlyingGrenadeLifetime(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "bloody-death-sound-position") && argc == 4) { BloodyDeathSoundPosition(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "explosion-voxel-budget") && argc == 4) { ExplosionVoxelBudget(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "invalid-projectile-resources") && argc == 5) { InvalidProjectileResources(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "stuck-knife-floor") && argc == 4) { StuckKnifeFloor(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "shot-ray-without-cover-candidates") && argc == 4) { ShotRayWithoutCoverCandidates(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ranged-hit-roll-range") && argc == 4) { RangedHitRollRange(argv[2], argv[3]); return true; }
-    return false;
-}
+S2_TEST(UpstreamFlyingBossGrenadeOrigin, Game()) { FlyingBossGrenadeOrigin(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMeleeZeroCover, Game()) { MeleeZeroCover(t.Database(), t.Resources()); }
+S2_TEST(UpstreamMeleeSwingSoundEmpty, Game()) { MeleeSwingSound(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamMeleeSwingSoundHuman, Game()) { MeleeSwingSound(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamMeleeSwingSoundPK, Game()) { MeleeSwingSound(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAccidentalShotPayload, Game()) { AccidentalShotPayload(t.Database(), t.Resources()); }
+S2_TEST(UpstreamDelayedBurstInterval, Game()) { ShootingCompletion(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamShootingCompletionAimObject, Game()) { ShootingCompletion(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamShootingCompletionBurstSound, Game()) { ShootingCompletion(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamShootingCompletionEmpty, Game()) { ShootingCompletion(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamShootingCompletionLoaded, Game()) { ShootingCompletion(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamShotMinimumPreviewQuantity, Game()) { ShootingCompletion(t.Database(), t.Resources(), 6); }
+S2_TEST(UpstreamShotUsesUnitTurn, Game()) { ShootingCompletion(t.Database(), t.Resources(), 5); }
+S2_TEST(UpstreamExplosionHiddenKill, Game()) { ExplosionWitnessedKill(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamExplosionVisibleKill, Game()) { ExplosionWitnessedKill(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamBossWeaponState, Game()) { BossWeaponState(t.Database(), t.Resources()); }
+S2_TEST(UpstreamSniperTargetPolicyLauncher, Game()) { SniperTargetPolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamSniperTargetPolicyObject, Game()) { SniperTargetPolicy(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamSniperTargetPolicyStale, Game()) { SniperTargetPolicy(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamDisarmCallbackMineFailure, Game()) { DisarmCallback(t.Database(), t.Resources(), true, false); }
+S2_TEST(UpstreamDisarmCallbackMineSuccess, Game()) { DisarmCallback(t.Database(), t.Resources(), true, true); }
+S2_TEST(UpstreamDisarmCallbackTrapFailure, Game()) { DisarmCallback(t.Database(), t.Resources(), false, false); }
+S2_TEST(UpstreamDisarmCallbackTrapSuccess, Game()) { DisarmCallback(t.Database(), t.Resources(), false, true); }
+S2_TEST_CASES(UpstreamExplosionModifierOwnership, 0, 4, Game()) { ExplosionModifierOwnership(t.Database(), t.Resources(), t.Case()); }
+S2_TEST(UpstreamEngineerGrenadeReleaseOrientation, Game()) { GrenadeReleaseOrientation(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamGrenadeReleaseOrientation, Game()) { GrenadeReleaseOrientation(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamRocketLaunchHitTrail, Game()) { RocketLaunchSolve(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamRocketLaunchTick, Game()) { RocketLaunchSolve(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamRocketCollisionPoint, Game()) { RocketImpactPoint(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamRocketExpiryOrientation, Game()) { RocketImpactPoint(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamCoverRayRowOrder, Game()) { CoverRayRowOrder(t.Database(), t.Resources()); }
+S2_TEST(UpstreamEqualMissRayOrder) { EqualMissRayOrder(); }
+S2_TEST(UpstreamBurstRayPreviousHit) { BurstRayFollowsPrevious(false); }
+S2_TEST(UpstreamBurstRayPreviousMiss) { BurstRayFollowsPrevious(true); }
+S2_TEST(UpstreamBurstRayWeightOrderHit) { BurstRayWeightOperationOrder(false); }
+S2_TEST(UpstreamBurstRayWeightOrderMiss) { BurstRayWeightOperationOrder(true); }
+S2_TEST(UpstreamUnitKnifeIllumination, Game()) { UnitKnifeIllumination(t.Database(), t.Resources()); }
+S2_TEST(UpstreamFrozenItemArmorResistance, Game()) { FrozenItemArmorResistance(t.Database(), t.Resources()); }
+S2_TEST(UpstreamFlyingGrenadeLifetime, Game()) { FlyingGrenadeLifetime(t.Database(), t.Resources()); }
+S2_TEST(UpstreamBloodyDeathSoundPosition, Game()) { BloodyDeathSoundPosition(t.Database(), t.Resources()); }
+S2_TEST(UpstreamExplosionVoxelBudget, Game()) { ExplosionVoxelBudget(t.Database(), t.Resources()); }
+S2_TEST(UpstreamGrenadeWithoutGeometry, Game()) { InvalidProjectileResources(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamRocketWithoutAmmunition, Game()) { InvalidProjectileResources(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamRocketWithoutGeometry, Game()) { InvalidProjectileResources(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamStuckKnifeFloor, Game()) { StuckKnifeFloor(t.Database(), t.Resources()); }
+S2_TEST(UpstreamShotRayWithoutCoverCandidates, Game()) { ShotRayWithoutCoverCandidates(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRangedHitRollRange, Game()) { RangedHitRollRange(t.Database(), t.Resources()); }
 }

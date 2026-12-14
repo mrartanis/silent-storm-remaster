@@ -285,11 +285,11 @@ int main(int argc, char** argv) {
         for (const auto& name : observedCommands)
           prepared |= name.find("CExecQueue") != std::string::npos;
         if (!prepared) return 19;
-        // Steam's aim-only path consumes one round during SelectRay and emits
-        // the attack notification on completion, but does not spend AP or damage
-        // the target in this selected scripted scenario.
+        // The aim-only path emits the attack notification on completion but does
+        // not spend AP, ammunition or damage the target in this scripted scenario.
+        // (Steam's UnitShootPrepare also lost one round; c3ae5eb3 imported the fix.)
         if (finalExecutor || shooter->HasCommand() ||
-            info.nHP != heroHPBefore || shooterAmmoAfter != shooterAmmoBefore - 1 ||
+            info.nHP != heroHPBefore || shooterAmmoAfter != shooterAmmoBefore ||
             shooterAPAfter != shooterAPBefore || attackEvents->count != 1)
           return 23;
       }

@@ -1359,38 +1359,54 @@ void CrouchedClimbIdle(const char* databasePath, const char* resourcePath)
 
 }
 
-bool RunUnitTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "damage-consequences") && argc == 5) { DamageConsequences(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "record-action-costs") && argc == 4) { RecordActionCosts(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "combat-action-practice") && argc == 5) { CombatActionPractice(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "critical-lifetime") && argc == 2) { CriticalLifetime(); return true; }
-    if (!std::strcmp(mode, "critical-health-and-session") && argc == 5) { CriticalHealthAndSession(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "corpse-density") && argc == 5) { CorpseDensity(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "path-command-goal") && argc == 5) { PathCommandGoal(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "difficulty-skill-scaling") && argc == 2) { DifficultySkillScaling(); return true; }
-    if (!std::strcmp(mode, "persona-skill-initialization") && argc == 3) { PersonaSkillInitialization(argv[2]); return true; }
-    if (!std::strcmp(mode, "take-perk-during-treatment") && argc == 4) { TakePerkDuringTreatment(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "take-pk-adaptation") && argc == 5) { TakePKAdaptation(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "selected-critical-treatment-log") && argc == 3) { SelectedCriticalTreatmentLog(argv[2]); return true; }
-    if (!std::strcmp(mode, "panzerklein-regeneration-bleeding") && argc == 3) { PanzerkleinRegenerationBleeding(argv[2]); return true; }
-    if (!std::strcmp(mode, "look-action-point-cost") && argc == 4) { LookActionPointCost(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "forced-action-replacement") && argc == 5) { ForcedActionReplacement(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "fall-damage-minimum") && argc == 4) { FallDamageMinimum(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "realtime-turn-reset") && argc == 4) { RealTimeTurnReset(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "wish-pose-strafe") && argc == 4) { WishPoseStrafe(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "hide-empty-roster-slot") && argc == 4) { HideWithEmptyRosterSlot(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "normal-state-command-lifetime") && argc == 4) { NormalStateCommandLifetime(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ladder-descent-item-activation") && argc == 5) { LadderDescentItemActivation(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "forced-fall-pose") && argc == 4) { ForcedFallPose(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "executor-retirement-budget") && argc == 4) { ExecutorRetirementBudget(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "rebuilt-grid-support") && argc == 4) { RebuiltGridSupport(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "crouched-climb-idle") && argc == 4) { CrouchedClimbIdle(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "scripted-ack-speaker") && argc == 4) { ScriptedAckSpeaker(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "owner-wound-policy") && argc == 5) { OwnerWoundPolicy(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "ordinary-placement-anchor") && argc == 5) { OrdinaryPlacementAnchor(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "manual-first-turn-interrupt") && argc == 4) { ManualFirstTurnInterrupt(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "directional-unit-visibility") && argc == 5) { DirectionalUnitVisibility(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    return false;
-}
+S2_TEST(UpstreamDamageFootballNoPush, Game()) { DamageConsequences(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamDamageFootballWeaponPush, Game()) { DamageConsequences(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamDamageKillMedal, Game()) { DamageConsequences(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamDamageMountedCleanup, Game()) { DamageConsequences(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamDamagePartyCamera, Game()) { DamageConsequences(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamRecordActionCosts, Game()) { RecordActionCosts(t.Database(), t.Resources()); }
+S2_TEST(UpstreamBurstPracticeAccounting, Game()) { CombatActionPractice(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamDiagonalMovePracticeAccounting, Game()) { CombatActionPractice(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamCriticalLifetime) { CriticalLifetime(); }
+S2_TEST(UpstreamCriticalDeathBandages, Game()) { CriticalHealthAndSession(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamCriticalHitSession, Game()) { CriticalHealthAndSession(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamCriticalNonnegativeBandages, Game()) { CriticalHealthAndSession(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamCorpseDensityCrowded, Game()) { CorpseDensity(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamCorpseDensityProtected, Game()) { CorpseDensity(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamPathCommandApproximateGoal, Game()) { PathCommandGoal(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamPathCommandExactGoal, Game()) { PathCommandGoal(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamDifficultySkillScaling) { DifficultySkillScaling(); }
+S2_TEST(UpstreamPersonaSkillInitialization, Database()) { PersonaSkillInitialization(t.Database()); }
+S2_TEST(UpstreamTakePerkDuringTreatment, Game()) { TakePerkDuringTreatment(t.Database(), t.Resources()); }
+S2_TEST(UpstreamPKAdaptationPurchase, Game()) { TakePKAdaptation(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamPKAdaptationScript, Game()) { TakePKAdaptation(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamSelectedCriticalTreatmentLog, Database()) { SelectedCriticalTreatmentLog(t.Database()); }
+S2_TEST(UpstreamPanzerkleinRegenerationBleeding, Database()) { PanzerkleinRegenerationBleeding(t.Database()); }
+S2_TEST(UpstreamLookActionPointCost, Game()) { LookActionPointCost(t.Database(), t.Resources()); }
+S2_TEST(UpstreamForcedActionOrphanedLatch, Game()) { ForcedActionReplacement(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamForcedActionReplacement, Game()) { ForcedActionReplacement(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamFallDamageMinimum, Game()) { FallDamageMinimum(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRealTimeTurnReset, Game()) { RealTimeTurnReset(t.Database(), t.Resources()); }
+S2_TEST(UpstreamWishPoseStrafe, Game()) { WishPoseStrafe(t.Database(), t.Resources()); }
+S2_TEST(UpstreamHideEmptyRosterSlot, Game()) { HideWithEmptyRosterSlot(t.Database(), t.Resources()); }
+S2_TEST(UpstreamNormalStateCommandLifetime, Game()) { NormalStateCommandLifetime(t.Database(), t.Resources()); }
+S2_TEST(UpstreamLadderDescentItemActivation, Game()) { LadderDescentItemActivation(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamLadderEmptySlotDraw, Game()) { LadderDescentItemActivation(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamLadderInactiveUpperLanding, Game()) { LadderDescentItemActivation(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamLadderJumpItemActivation, Game()) { LadderDescentItemActivation(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamForcedFallPose, Game()) { ForcedFallPose(t.Database(), t.Resources()); }
+S2_TEST(UpstreamExecutorRetirementBudget, Game()) { ExecutorRetirementBudget(t.Database(), t.Resources()); }
+S2_TEST(UpstreamRebuiltGridSupport, Game()) { RebuiltGridSupport(t.Database(), t.Resources()); }
+S2_TEST(UpstreamCrouchedClimbIdle, Game()) { CrouchedClimbIdle(t.Database(), t.Resources()); }
+S2_TEST(UpstreamScriptedAckSpeaker, Game()) { ScriptedAckSpeaker(t.Database(), t.Resources()); }
+S2_TEST(UpstreamOwnerWoundPolicyAI, Game()) { OwnerWoundPolicy(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamOwnerWoundPolicyParty, Game()) { OwnerWoundPolicy(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamOwnerWoundPolicySpawn, Game()) { OwnerWoundPolicy(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamOrdinaryPlacementLockedAnchor, Game()) { OrdinaryPlacementAnchor(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamOrdinaryPlacementOpenAnchor, Game()) { OrdinaryPlacementAnchor(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamManualFirstTurnInterrupt, Game()) { ManualFirstTurnInterrupt(t.Database(), t.Resources()); }
+S2_TEST(UpstreamVisibilityAudibleSweep, Game()) { DirectionalUnitVisibility(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamVisibilityHiddenNeutral, Game()) { DirectionalUnitVisibility(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamVisibilityTargetAlly, Game()) { DirectionalUnitVisibility(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamVisibilityWatcherAlly, Game()) { DirectionalUnitVisibility(t.Database(), t.Resources(), 0); }
 }

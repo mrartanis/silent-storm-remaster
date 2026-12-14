@@ -1125,40 +1125,59 @@ void InactiveHeavyAttachment(const char* databasePath, const char* resourcePath)
     }), "inactive heavy model was shown with the no-heavy flag");
 }
 
-bool RunInventoryTests(const char* mode, int argc, char** argv)
+S2_TEST(UpstreamInactiveHeavyAttachment, Game()) { InactiveHeavyAttachment(t.Database(), t.Resources()); }
+S2_TEST(UpstreamDroppedCapMatchesModel, Game()) { DroppedCapModel(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamDroppedCapWithHair, Game()) { DroppedCapModel(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamDifficultyEquipmentChest, Game()) { DifficultyEquipment(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamDifficultyEquipmentScript, Game()) { DifficultyEquipment(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamInventoryTransferReservation, Game()) { InventoryTransferValidation(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamInventoryTransferSource, Game()) { InventoryTransferValidation(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamInventoryTransferStorage, Game()) { InventoryTransferValidation(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamInventoryTransferInactivePose, Game()) { InventoryTransferInactivePose(t.Database(), t.Resources()); }
+S2_TEST(UpstreamCarriedClueSlot, Game()) { CarriedClueTransfer(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCarriedClueAutoPlacement, Game()) { CarriedClueTransfer(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamHolsteredEquipmentDraw, Game()) { HolsteredEquipment(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamHolsteredEquipmentTransfer, Game()) { HolsteredEquipment(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamMatchingAmmoTopUp, Game()) { MatchingAmmoTransfer(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamSpentMagazineCleanup, Game()) { MatchingAmmoTransfer(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamQueuedReloadMagazine, Game()) { QueuedReloadMagazine(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamQueuedReloadRemovedMagazine, Game()) { QueuedReloadMagazine(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamInventoryCursorCommands, Game()) { InventoryCursorCommands(t.Database(), t.Resources()); }
+S2_TEST(UpstreamInventoryCursorClipLoadActive, Game()) { CursorClipOntoWeapon(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamInventoryCursorClipLoadInactive, Game()) { CursorClipOntoWeapon(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamInventoryItemHintArena, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 4); }
+S2_TEST(UpstreamInventoryItemHintAutomaticBackpack, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 3); }
+S2_TEST(UpstreamInventoryItemHintAutomaticSlot, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamInventoryItemHintBackpack, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamInventoryItemHintSlot, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamInventoryWithoutUniform) { InventoryWithoutUniform(); }
+S2_TEST(UpstreamBackpackArrangementCapacity) { BackpackArrangement(2); }
+S2_TEST(UpstreamBackpackArrangementTie) { BackpackArrangement(1); }
+S2_TEST(UpstreamBackpackArrangementWeight) { BackpackArrangement(0); }
+S2_TEST(UpstreamWeaponClipArchiveValid, Database()) { WeaponClipArchive(t.Database(),false); }
+S2_TEST(UpstreamWeaponClipArchiveLegacy, Database()) { WeaponClipArchive(t.Database(),true); }
+S2_TEST(NativeLegacyHandClipLeft, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
 {
-    if (!std::strcmp(mode, "inactive-heavy-attachment") && argc == 4) { InactiveHeavyAttachment(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "dropped-cap-model") && argc == 5) { DroppedCapModel(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "difficulty-equipment") && argc == 5) { DifficultyEquipment(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "inventory-transfer-validation") && argc == 5) { InventoryTransferValidation(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "inventory-transfer-inactive-pose") && argc == 4) { InventoryTransferInactivePose(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "carried-clue-slot") && argc == 4) { CarriedClueTransfer(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "carried-clue-auto-placement") && argc == 4) { CarriedClueTransfer(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "holstered-equipment-draw") && argc == 4) { HolsteredEquipment(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "holstered-equipment-transfer") && argc == 4) { HolsteredEquipment(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "matching-ammo-top-up") && argc == 4) { MatchingAmmoTransfer(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "spent-magazine-cleanup") && argc == 4) { MatchingAmmoTransfer(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "queued-reload-magazine") && argc == 4) { QueuedReloadMagazine(argv[2], argv[3], false); return true; }
-    if (!std::strcmp(mode, "queued-reload-removed-magazine") && argc == 4) { QueuedReloadMagazine(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "inventory-cursor-commands") && argc == 4) { InventoryCursorCommands(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "cursor-clip-onto-weapon") && argc == 5) { CursorClipOntoWeapon(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "item-hint-on-inventory-placement") && argc == 5) { ItemHintOnInventoryPlacement(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "inventory-without-uniform")) { InventoryWithoutUniform(); return true; }
-    if (!std::strcmp(mode, "backpack-arrangement") && argc == 3) { BackpackArrangement(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "weapon-clip-archive-valid") && argc==3) { WeaponClipArchive(argv[2],false); return true; }
-    if (!std::strcmp(mode, "weapon-clip-archive-legacy") && argc==3) { WeaponClipArchive(argv[2],true); return true; }
-    if (!std::strcmp(mode, "legacy-hand-clip-left") && argc==4) { HandContainerCharges(argv[2],argv[3],false,true); return true; }
-    if (!std::strcmp(mode, "legacy-hand-clip-right") && argc==4) { HandContainerCharges(argv[2],argv[3],true,true); return true; }
-    if (!std::strcmp(mode, "hand-charges-left") && argc==4) { HandContainerCharges(argv[2],argv[3],false); return true; }
-    if (!std::strcmp(mode, "hand-charges-right") && argc==4) { HandContainerCharges(argv[2],argv[3],true); return true; }
-    if (!std::strcmp(mode, "ai-reload-log-wire")) { AIReloadLogRecord(0); return true; }
-    if (!std::strcmp(mode, "ai-reload-log-rollback")) { AIReloadLogRecord(1); return true; }
-    if (!std::strcmp(mode, "ai-reload-log-ownership")) { AIReloadLogRecord(2); return true; }
-    if (!std::strcmp(mode, "inventory-clue-creation") && argc == 4) { InventoryClueCreation(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "inventory-clue-count") && argc == 4) { InventoryClueCreation(argv[2], argv[3], true); return true; }
-    if (!std::strcmp(mode, "inventory-clue-capacity") && argc == 4) { InventoryClueCreation(argv[2], argv[3], true, true); return true; }
-    if (!std::strcmp(mode, "exhausted-hint-pickups") && argc == 4) { ExhaustedHintPickups(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "authored-hint-placement") && argc == 4) { AuthoredHintPlacement(argv[2], argv[3]); return true; }
-    return false;
+    HandContainerCharges(t.Database(),t.Resources(),false,true);
 }
+S2_TEST(NativeLegacyHandClipRight, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HandContainerCharges(t.Database(),t.Resources(),true,true);
+}
+S2_TEST(NativeHandChargesLeft, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HandContainerCharges(t.Database(),t.Resources(),false);
+}
+S2_TEST(NativeHandChargesRight, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    HandContainerCharges(t.Database(),t.Resources(),true);
+}
+S2_TEST(UpstreamAIReloadLogWire) { AIReloadLogRecord(0); }
+S2_TEST(UpstreamAIReloadLogRollback) { AIReloadLogRecord(1); }
+S2_TEST(UpstreamAIReloadLogOwnership) { AIReloadLogRecord(2); }
+S2_TEST(UpstreamInventoryClueCreation, Game().InGameDirectory().Timeout(60)) { InventoryClueCreation(t.Database(), t.Resources()); }
+S2_TEST(UpstreamInventoryClueCount, Game().InGameDirectory().Timeout(60)) { InventoryClueCreation(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamInventoryClueCapacity, Game().InGameDirectory().Timeout(60)) { InventoryClueCreation(t.Database(), t.Resources(), true, true); }
+S2_TEST(UpstreamExhaustedHintPickups, Game()) { ExhaustedHintPickups(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAuthoredHintPlacement, Game()) { AuthoredHintPlacement(t.Database(), t.Resources()); }
 }

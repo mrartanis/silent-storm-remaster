@@ -75,6 +75,17 @@ int main() {
       if (active != &value || *active != 23) return 5;
     }
     if (active != nullptr || live != 0) return 6;
+    // A nested context (CWorld::ProcessTBSEvents inside UpdateWorld) keeps the outer one.
+    int inner = 29;
+    {
+      CFWContext outer(&active, &value);
+      {
+        CFWContext nested(&active, &inner);
+        if (active != &inner) return 8;
+      }
+      if (active != &value) return 9;
+    }
+    if (active != nullptr) return 10;
   }
   if (live != 0 || destroyed != 2) return 7;
   std::printf("native-object-core lifetimes %d\n", destroyed);

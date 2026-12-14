@@ -8,8 +8,8 @@
 - Размер: 1169285 байт.
 - SHA256: `8e047c570034857c09947c40478a54c443155a0d73c5439d50a2835ff82494e4`.
 - game.db SHA256: `314d7aa9e6339f0e6826bf2a0c71fdad992aec1d6074a2ed763a6f6fa62d62df`.
-- Генератор: WriteLegacyAnimationWalk, режим UpstreamBugTests
-  `animation-reseat-write-legacy <game.db> <res> <output>`.
+- Генератор: WriteLegacyAnimationWalk, команда
+  `UpstreamBugTests --tool animation-reseat-write-legacy <game.db> <res> <output>`.
 - Теги контейнера:1 игра,2 мир,3 персонаж,4 путь,5 исполнитель,6 исходный SHA.
 
 Миссия810, настоящий свободный прямой путь(1,1)->(4,1), направление0.

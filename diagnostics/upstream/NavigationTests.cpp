@@ -1214,38 +1214,34 @@ static void FlyingShootDirection()
 }
 }
 
-bool RunNavigationTests(const char* mode)
-{
-    if (!std::strcmp(mode, "reachable-destination-filter")) { ReachableDestinationFilter(); return true; }
-    if (!std::strcmp(mode, "approximate-blocked-goal")) { ApproximateBlockedGoal(); return true; }
-    if (!std::strcmp(mode, "climb-displacement-halo")) { ClimbDisplacementHalo(); return true; }
-    if (!std::strcmp(mode, "high-climb-probe-radius")) { HighClimbProbeRadius(); return true; }
-    if (!std::strcmp(mode, "native-geometric-point-aliases")) { NativeGeometricPointAliases(); return true; }
-    if (!std::strcmp(mode, "smooth-path-stance-boundary")) { SmoothPathStanceBoundary(); return true; }
-    if (!std::strcmp(mode, "explicit-grass-vision-overflow")) { ExplicitGrassVisionOverflow(); return true; }
-    if (!std::strcmp(mode, "geometric-alias-colouring")) { GeometricAliasColouring(); return true; }
-    if (!std::strcmp(mode, "known-mine-path-reservations")) { KnownMinePathReservations(); return true; }
-    if (!std::strcmp(mode, "nearest-invalid")) { InvalidNearestPosition(); return true; }
-    if (!std::strcmp(mode, "precalc-sweep-bounds")) { PrecalcSweepBounds(); return true; }
-    if (!std::strcmp(mode, "nearest-empty")) { EmptyNearestPosition(); return true; }
-    if (!std::strcmp(mode, "fresh-navigation-colouring")) { FreshNavigationColouring(); return true; }
-    if (!std::strcmp(mode, "invalid-region-colouring")) { InvalidRegionColouring(); return true; }
-    if (!std::strcmp(mode, "fresh-navigation-transitions")) { FreshNavigationTransitions(); return true; }
-    if (!std::strcmp(mode, "lazy-navigation-colourer")) { LazyNavigationColourer(); return true; }
-    if (!std::strcmp(mode, "unsupported-navigation-floor")) { UnsupportedNavigationFloor(); return true; }
-    if (!std::strcmp(mode, "connected-alias-moves")) { ConnectedAliasMoves(); return true; }
-    if (!std::strcmp(mode, "isolated-source-moves")) { ConnectedAliasMoves(true); return true; }
-    if (!std::strcmp(mode, "locked-alias-moves")) { ConnectedAliasMoves(false,true); return true; }
-    if (!std::strcmp(mode, "isolated-source-path")) { IsolatedSourcePath(); return true; }
-    if (!std::strcmp(mode, "tied-approximate-path")) { TiedApproximatePath(); return true; }
-    if (!std::strcmp(mode, "prone-pose-change-facing")) { PronePoseChangeFacing(); return true; }
-    if (!std::strcmp(mode, "simple-prone-pose-path")) { SimplePronePosePath(); return true; }
-    if (!std::strcmp(mode, "isolated-transition-link-match")) { IsolatedTransitionLinkMatch(); return true; }
-    if (!std::strcmp(mode, "isolated-transition-shortcut")) { IsolatedTransitionShortcut(); return true; }
-    if (!std::strcmp(mode, "isolated-transition-entry")) { IsolatedTransitionEntry(); return true; }
-    if (!std::strcmp(mode, "connected-direct-transitions")) { ConnectedDirectTransitions(); return true; }
-    if (!std::strcmp(mode, "nearby-connected-destination")) { NearbyConnectedDestination(); return true; }
-    if (!std::strcmp(mode, "flying-shoot-direction")) { FlyingShootDirection(); return true; }
-    return false;
-}
+S2_TEST(UpstreamReachableDestinationFilter) { ReachableDestinationFilter(); }
+S2_TEST(UpstreamApproximateBlockedGoal) { ApproximateBlockedGoal(); }
+S2_TEST(UpstreamClimbDisplacementHalo) { ClimbDisplacementHalo(); }
+S2_TEST(UpstreamHighClimbProbeRadius) { HighClimbProbeRadius(); }
+S2_TEST(UpstreamNativeGeometricPointAliases) { NativeGeometricPointAliases(); }
+S2_TEST(UpstreamSmoothPathStanceBoundary) { SmoothPathStanceBoundary(); }
+S2_TEST(UpstreamExplicitGrassVisionOverflow) { ExplicitGrassVisionOverflow(); }
+S2_TEST(UpstreamGeometricAliasColouring) { GeometricAliasColouring(); }
+S2_TEST(UpstreamKnownMinePathReservations) { KnownMinePathReservations(); }
+S2_TEST(UpstreamNearestInvalid) { InvalidNearestPosition(); }
+S2_TEST(UpstreamPrecalcSweepBounds) { PrecalcSweepBounds(); }
+S2_TEST(UpstreamNearestEmpty) { EmptyNearestPosition(); }
+S2_TEST(UpstreamFreshNavigationColouring) { FreshNavigationColouring(); }
+S2_TEST(UpstreamInvalidRegionColouring) { InvalidRegionColouring(); }
+S2_TEST(UpstreamFreshNavigationTransitions) { FreshNavigationTransitions(); }
+S2_TEST(UpstreamLazyNavigationColourer) { LazyNavigationColourer(); }
+S2_TEST(UpstreamUnsupportedNavigationFloor) { UnsupportedNavigationFloor(); }
+S2_TEST(UpstreamConnectedAliasMoves) { ConnectedAliasMoves(); }
+S2_TEST(UpstreamIsolatedSourceMoves) { ConnectedAliasMoves(true); }
+S2_TEST(UpstreamLockedAliasMoves) { ConnectedAliasMoves(false,true); }
+S2_TEST(UpstreamIsolatedSourcePath) { IsolatedSourcePath(); }
+S2_TEST(UpstreamTiedApproximatePath) { TiedApproximatePath(); }
+S2_TEST(UpstreamPronePoseChangeFacing) { PronePoseChangeFacing(); }
+S2_TEST(UpstreamSimplePronePosePath) { SimplePronePosePath(); }
+S2_TEST(UpstreamIsolatedTransitionLinkMatch) { IsolatedTransitionLinkMatch(); }
+S2_TEST(UpstreamIsolatedTransitionShortcut) { IsolatedTransitionShortcut(); }
+S2_TEST(UpstreamIsolatedTransitionEntry) { IsolatedTransitionEntry(); }
+S2_TEST(UpstreamConnectedDirectTransitions) { ConnectedDirectTransitions(); }
+S2_TEST(UpstreamNearbyConnectedDestination) { NearbyConnectedDestination(); }
+S2_TEST(UpstreamFlyingShootDirection) { FlyingShootDirection(); }
 }

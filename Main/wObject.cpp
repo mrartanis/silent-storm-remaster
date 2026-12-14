@@ -211,7 +211,7 @@ void CWindowDoor::OpenClose( bool bOpen, bool bAbruptly, CUnitServer *pWho )
 	}
 	pWorld->GetPathNetwork()->FlipperOpenClose( this, bOpen );
 	// Original Steam 0x782e25 requests the grid event after changing the flipper.
-	// Use the world's established synchronous TBS event adapter.
+	// The event is queued and drained by CWorld::ProcessTBSEvents in the same segment.
 	pWorld->GridInfoUpdated();
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////

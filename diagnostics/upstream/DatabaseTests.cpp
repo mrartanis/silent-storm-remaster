@@ -305,15 +305,11 @@ static void FirearmAttackCreationResult(const char* databasePath)
 }
 }
 
-bool RunDatabaseTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "picklock-item-import") && argc == 3) { PicklockItemImport(argv[2]); return true; }
-    if (!std::strcmp(mode, "critical-tables-follow-mods") && argc == 3) { CriticalTablesFollowMods(argv[2]); return true; }
-    if (!std::strcmp(mode, "retail-ammo-subtypes") && argc == 3) { RetailAmmoSubtypes(argv[2]); return true; }
-    if (!std::strcmp(mode, "ui-texture-fallback-dimensions")) { UITextureFallbackDimensions(); return true; }
-    if (!std::strcmp(mode, "retail-db-record-order") && argc == 2) { RetailDatabaseRecordOrder(); return true; }
-    if (!std::strcmp(mode, "boss-weapon-names") && argc == 2) { BossWeaponNames(); return true; }
-    if (!std::strcmp(mode, "firearm-attack-creation") && argc == 3) { FirearmAttackCreationResult(argv[2]); return true; }
-    return false;
-}
+S2_TEST(UpstreamPicklockItemImport, Database()) { PicklockItemImport(t.Database()); }
+S2_TEST(UpstreamCriticalTablesFollowMods, Database().UserProfile()) { CriticalTablesFollowMods(t.Database()); }
+S2_TEST(UpstreamRetailAmmoSubtypes, Database()) { RetailAmmoSubtypes(t.Database()); }
+S2_TEST(UpstreamUITextureFallbackDimensions) { UITextureFallbackDimensions(); }
+S2_TEST(UpstreamRetailDatabaseRecordOrder) { RetailDatabaseRecordOrder(); }
+S2_TEST(UpstreamBossWeaponNames) { BossWeaponNames(); }
+S2_TEST(UpstreamFirearmAttackCreation, Database()) { FirearmAttackCreationResult(t.Database()); }
 }

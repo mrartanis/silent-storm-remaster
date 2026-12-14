@@ -641,36 +641,20 @@ void AIThrowKnifeCandidateAP(const char* databasePath, const char* resourcePath)
 }
 }
 
-bool RunAccuracyTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "ai-throw-knife-candidate-ap") && argc == 4) { AIThrowKnifeCandidateAP(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-candidate-clearance") && argc == 4) { AICandidateClearance(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-rocket-candidate-safety") && (argc == 4 || argc == 5)) {
-        AIRocketCandidateSafety(argv[2], argv[3], argc == 5 ? std::atoi(argv[4]) : 0);
-        return true;
-    }
-    if (!std::strcmp(mode, "ai-exposed-head-accuracy") && argc == 4) { AIExposedHeadAccuracy(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-nearby-enemy-threat") && argc == 4) { AINearbyEnemyThreat(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "ai-firearm-budget") && argc == 5) {
-        AIFirearmBudget(argv[2], argv[3], std::atoi(argv[4]) != 0);
-        return true;
-    }
-    if (!std::strcmp(mode, "distant-melee-approach") && argc == 4) {
-        DistantMeleeApproach(argv[2], argv[3]);
-        return true;
-    }
-    if (!std::strcmp(mode, "fractional-unit-cover") && argc == 4) {
-        FractionalUnitCover(argv[2], argv[3]);
-        return true;
-    }
-    if (!std::strcmp(mode, "native-hit-arithmetic") && argc == 5) {
-        NativeHitArithmetic(argv[2], argv[3], std::atoi(argv[4]));
-        return true;
-    }
-    if (!std::strcmp(mode, "native-ai-shot-input") && argc == 5) {
-        NativeAIShotInput(argv[2], argv[3], std::atoi(argv[4]) != 0);
-        return true;
-    }
-    return false;
-}
+S2_TEST(UpstreamAIThrowKnifeCandidateAP, Game()) { AIThrowKnifeCandidateAP(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAICandidateClearance, Game()) { AICandidateClearance(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAIReuseScoredRocket, Game()) { AIRocketCandidateSafety(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamAIRocketCandidateSafety, Game()) { AIRocketCandidateSafety(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamAIRocketFallbackAlly, Game()) { AIRocketCandidateSafety(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIExposedHeadAccuracy, Game()) { AIExposedHeadAccuracy(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAINearbyEnemyThreat, Game()) { AINearbyEnemyThreat(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAICandidateFirearmAP, Game()) { AIFirearmBudget(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamAIPartialBurstAP, Game()) { AIFirearmBudget(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamDistantMeleeApproach, Game()) { DistantMeleeApproach(t.Database(), t.Resources()); }
+S2_TEST(UpstreamFractionalUnitCover, Game()) { FractionalUnitCover(t.Database(), t.Resources()); }
+S2_TEST(UpstreamAccuracyFloatOrder, Game()) { NativeHitArithmetic(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamTileAccuracyTruncation, Game()) { NativeHitArithmetic(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamUnitAccuracyTruncation, Game()) { NativeHitArithmetic(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamAIAccuracyLauncherFallback, Game()) { NativeAIShotInput(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamAIAccuracyMuzzle, Game()) { NativeAIShotInput(t.Database(), t.Resources(), false); }
 }

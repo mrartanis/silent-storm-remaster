@@ -520,8 +520,19 @@ static void ActionSkillAcknowledgment(const char* databasePath,bool interrupt = 
         {NRPG::AC_MELEE,NDb::ST_MELEE}, {NRPG::AC_THROW_GRENADE,NDb::ST_THROWING},
         {NRPG::AC_THROW_KNIFE,NDb::ST_THROWING}, {NRPG::AC_SHOOT,NDb::ST_SHOOTING},
         {NRPG::AC_PREPARE_AND_SHOOT,NDb::ST_SHOOTING}, {NRPG::AC_BURST,NDb::ST_BURST},
-        {NRPG::AC_MOVE_SIDE,NDb::ST_AP}, {NRPG::AC_MOVE_DIAGONAL,NDb::ST_AP}
+        {NRPG::AC_MOVE_SIDE,NDb::ST_AP}
     };
+    // Retail trains AP on side steps only (Russian Patch 1 0x6c1fc0): a diagonal step must not practise.
+    if (!interrupt) {
+        CObj<NRPG::CUnit> unit = new NRPG::CUnit(persona), reference = new NRPG::CUnit(persona);
+        CObj<NRPG::IUnitMission> mission = NRPG::CreateUnit(unit);
+        int ack = -1; NRPG::IUnitMissionInfo* attacker = nullptr;
+        for (int use=0;use<200;++use) mission->RegisterAction(NRPG::AC_MOVE_DIAGONAL);
+        for (int skill=0;skill<NDb::SKILL_TYPE_NUMBERS;++skill)
+            Require(unit->Skills(skill).GetProgress() == reference->Skills(skill).GetProgress() &&
+                int(unit->Skills(skill)) == int(reference->Skills(skill)),"a diagonal step practised a skill");
+        Require(!mission->GetAck(&ack,&attacker),"a diagonal step emitted a skill acknowledgment");
+    }
     if (interrupt) cases = {
         {NRPG::AC_NONE,NDb::ST_INTERRUPT,0}, {NRPG::AC_NONE,NDb::ST_INTERRUPT,1},
         {NRPG::AC_NONE,NDb::ST_INTERRUPT,2}, {NRPG::AC_NONE,NDb::ST_INTERRUPT,3},
@@ -581,7 +592,11 @@ static void ActionSkillAcknowledgment(const char* databasePath,bool interrupt = 
                 const int expected = roll <= probability ? int(reference->Skills(NDb::ST_INTERRUPT)) : -1;
                 Require(outcome == expected, "native interrupt did not rank a success by skill or return minus one on failure");
             }
-            else mission->RegisterAction(test.action);
+            else {
+                // Each use is a separate action; a burst trains once, not per bullet.
+                if (test.action == NRPG::AC_BURST) mission->RegisterAction(NRPG::AC_NONE);
+                mission->RegisterAction(test.action);
+            }
             unchangedTraining();
             const bool acknowledged = mission->GetAck(&ack,&attacker);
             if (!advanced) ++fractional;
@@ -593,6 +608,11 @@ static void ActionSkillAcknowledgment(const char* databasePath,bool interrupt = 
             Require(acknowledged == advanced && (!advanced || (ack == NWorld::N_ACK_SKILL && attacker == nullptr)),
                 "a native action improved its skill without the corresponding skill acknowledgment");
             Require(!mission->GetAck(&ack,&attacker),"one skill improvement emitted duplicate acknowledgments");
+            if (test.action == NRPG::AC_BURST) {
+                mission->RegisterAction(NRPG::AC_BURST); // next bullet of the same burst
+                unchangedTraining();
+                Require(!mission->GetAck(&ack,&attacker),"a consecutive burst bullet practised its skill again");
+            }
         }
         Require(gained == 2 && fractional > 0,"skill acknowledgment fixture never crossed two actual native skill boundaries");
     }

@@ -3621,9 +3621,16 @@ void CWorld::ProcessTBSEvents()
 			bRecalc = true;
 			break;
 		case TBS_GRID_INFO_UPDATED:
+			// Deliver to every unit, dead ones included: a dead wearer's corpse must re-seat
+			// when its support changes. The player fan-out skips dead units.
 			GetPlayersList( &players );
 			for ( int k = 0; k < players.size(); ++k )
-				players[k]->OnTBSEvent( TBS_GRID_INFO_UPDATED );
+			{
+				const vector< CMObj<CUnitServer> > &units = players[k]->GetPlayerUnits();
+				for ( unsigned int u = 0; u < units.size(); ++u )
+					if ( IsValid( units[u].GetPtr() ) )
+						units[u]->OnTBSEvent( TBS_GRID_INFO_UPDATED );
+			}
 			break;
 		}
 	}

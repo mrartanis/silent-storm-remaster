@@ -198,13 +198,24 @@ static void NativeRasterGuardPlane(int mode)
 }
 }
 
-bool RunRenderTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "terrain-spot-tie-order") && argc == 3) { TerrainSpotTieOrder(argv[2]); return true; }
-    if (!std::strcmp(mode, "packed-particle-color")) { PackedParticleColor(); return true; }
-    if (!std::strcmp(mode, "fixed-raster-edge-reciprocal")) { FixedRasterEdgeReciprocal(); return true; }
-    if (!std::strcmp(mode, "native-raster-guard-plane")) { Require(argc==3,"guard plane requires mode"); NativeRasterGuardPlane(std::atoi(argv[2])); return true; }
-    if (!std::strcmp(mode, "native-generic-raster")) { Require(argc==4,"generic raster requires mode and fog flag"); NativeGenericRaster(std::atoi(argv[2]),std::atoi(argv[3])!=0); return true; }
-    return false;
-}
+S2_TEST(UpstreamTerrainSpotTieOrder, Database()) { TerrainSpotTieOrder(t.Database()); }
+S2_TEST(UpstreamPackedParticleColor) { PackedParticleColor(); }
+S2_TEST(UpstreamFixedRasterEdgeReciprocal) { FixedRasterEdgeReciprocal(); }
+S2_TEST_CASES(NativeRasterGuardPlane, 0, 19, Spec().Timeout(60)) { NativeRasterGuardPlane(t.Case()); }
+S2_TEST(NativeGenericRasterFast0, Spec().Timeout(60)) { NativeGenericRaster(0,false); }
+S2_TEST(NativeGenericRasterFast1, Spec().Timeout(60)) { NativeGenericRaster(1,false); }
+S2_TEST(NativeGenericRasterFast2, Spec().Timeout(60)) { NativeGenericRaster(2,false); }
+S2_TEST(NativeGenericRasterFast3, Spec().Timeout(60)) { NativeGenericRaster(3,false); }
+S2_TEST(NativeGenericRasterFast4, Spec().Timeout(60)) { NativeGenericRaster(4,false); }
+S2_TEST(NativeGenericRasterFast5, Spec().Timeout(60)) { NativeGenericRaster(5,false); }
+S2_TEST(NativeGenericRasterFast6, Spec().Timeout(60)) { NativeGenericRaster(6,false); }
+S2_TEST(NativeGenericRasterFast7, Spec().Timeout(60)) { NativeGenericRaster(7,false); }
+S2_TEST(NativeGenericRasterFog0, Spec().Timeout(60)) { NativeGenericRaster(0,true); }
+S2_TEST(NativeGenericRasterFog1, Spec().Timeout(60)) { NativeGenericRaster(1,true); }
+S2_TEST(NativeGenericRasterFog2, Spec().Timeout(60)) { NativeGenericRaster(2,true); }
+S2_TEST(NativeGenericRasterFog3, Spec().Timeout(60)) { NativeGenericRaster(3,true); }
+S2_TEST(NativeGenericRasterFog4, Spec().Timeout(60)) { NativeGenericRaster(4,true); }
+S2_TEST(NativeGenericRasterFog5, Spec().Timeout(60)) { NativeGenericRaster(5,true); }
+S2_TEST(NativeGenericRasterFog6, Spec().Timeout(60)) { NativeGenericRaster(6,true); }
+S2_TEST(NativeGenericRasterFog7, Spec().Timeout(60)) { NativeGenericRaster(7,true); }
 }

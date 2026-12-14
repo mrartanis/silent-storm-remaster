@@ -404,16 +404,14 @@ void StabilityCosmeticDebris(const char* databasePath, const char* resourcePath)
 }
 }
 
-bool RunBuildingTests(const char* mode, int argc, char** argv)
-{
-    if (!std::strcmp(mode, "retail-solid-group-order") && argc == 4) { RetailSolidGroupOrder(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "object-destroy-stage-vitality")) { ObjectDestroyStageVitality(); return true; }
-    if (!std::strcmp(mode, "building-indestructible-hp")) { BuildingIndestructibleHP(); return true; }
-    if (!std::strcmp(mode, "building-damage-parts")) { BuildingDamageParts(); return true; }
-    if (!std::strcmp(mode, "zero-scale-map-objects") && argc == 4) { ZeroScaleMapObjects(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "transformed-cellar-junctions") && argc == 4) { TransformedCellarJunctions(argv[2], argv[3]); return true; }
-    if (!std::strcmp(mode, "stability-object-cells") && argc == 5) { StabilityObjectCells(argv[2], argv[3], std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "stability-cosmetic-debris") && argc == 4) { StabilityCosmeticDebris(argv[2], argv[3]); return true; }
-    return false;
-}
+S2_TEST(UpstreamRetailSolidGroupOrder, Game()) { RetailSolidGroupOrder(t.Database(), t.Resources()); }
+S2_TEST(UpstreamObjectDestroyStageVitality) { ObjectDestroyStageVitality(); }
+S2_TEST(UpstreamBuildingIndestructibleHP) { BuildingIndestructibleHP(); }
+S2_TEST(UpstreamBuildingDamageParts) { BuildingDamageParts(); }
+S2_TEST(UpstreamZeroScaleMapObjects, Game()) { ZeroScaleMapObjects(t.Database(), t.Resources()); }
+S2_TEST(UpstreamTransformedCellarJunctions, Game()) { TransformedCellarJunctions(t.Database(), t.Resources()); }
+S2_TEST(UpstreamStabilityLiveObjectCells, Game()) { StabilityObjectCells(t.Database(), t.Resources(), 1); }
+S2_TEST(UpstreamStabilityQueuedObjectCells, Game()) { StabilityObjectCells(t.Database(), t.Resources(), 0); }
+S2_TEST(UpstreamStabilitySameObjectCell, Game()) { StabilityObjectCells(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamStabilityCosmeticDebris, Game()) { StabilityCosmeticDebris(t.Database(), t.Resources()); }
 }

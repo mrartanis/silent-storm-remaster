@@ -7,13 +7,16 @@
 #include "../../Main/GInit.h"
 #include "../../Main/rpgPerk.h"
 #include "../../DBFormat/DataPerk.h"
+#include "../../Misc/RandomGen.h"
 #include <stdexcept>
 
 namespace UpstreamTests
 {
-void Require(bool value, const char* message)
+namespace
 {
-    if (!value) throw std::runtime_error(message);
+// Start every test from the same game random state: the normal initializer
+// seeds from the clock, so campaign generation and AI rolls differed per run.
+const bool seedHandlerInstalled = (SetSeedHandler([](unsigned seed) { GlobalGameRandom().SeedForHarness(seed); }), true);
 }
 
 CMemoryStream BorrowedObjectFields(CObjectBase* object, CStructureNetworkContext* references)

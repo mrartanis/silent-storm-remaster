@@ -537,28 +537,32 @@ static void OptionsPenCursor(const char* databasePath,const char* resourcePath)
 }
 }
 
-bool RunUITests(const char* mode, int argc, char** argv)
+S2_TEST(UpstreamActorAckFailedSelfTreatment, Game()) { ActorAcknowledgement(t.Database(), t.Resources(), 85); }
+S2_TEST(UpstreamActorAckHealFriend, Game()) { ActorAcknowledgement(t.Database(), t.Resources(), 92); }
+S2_TEST(UpstreamActorAckUnhide, Game()) { ActorAcknowledgement(t.Database(), t.Resources(), 116); }
+S2_TEST(UpstreamSpottingAckClass, Game()) { SpottingAcknowledgement(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamSpottingAckTurnBased, Game()) { SpottingAcknowledgement(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCursorTraceCleared, Game()) { CursorTraceLatch(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCursorTraceRankedPoint, Game()) { CursorTraceLatch(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamCharacterResponseVoiceDisabled, Game()) { CharacterResponseVoice(t.Database(), t.Resources(), false); }
+S2_TEST(UpstreamCharacterResponseVoiceEnabled, Game()) { CharacterResponseVoice(t.Database(), t.Resources(), true); }
+S2_TEST(UpstreamTemplateControlTieOrder) { TemplateControlTieOrder(); }
+S2_TEST(UpstreamInventoryDragDuringAction) { InventoryDragDuringAction(); }
+S2_TEST(UpstreamInventoryWaitEndsWhenReady) { InventoryWaitEndsWhenReady(); }
+S2_TEST_CASES(NativeSideMenuTooltip, 0, 6, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display").Timeout(120))
 {
-    if (!std::strcmp(mode, "actor-acknowledgement") && argc == 5) {
-        ActorAcknowledgement(argv[2], argv[3], std::atoi(argv[4]));
-        return true;
-    }
-    if (!std::strcmp(mode, "spotting-acknowledgement") && argc == 5) {
-        SpottingAcknowledgement(argv[2], argv[3], std::atoi(argv[4]) != 0);
-        return true;
-    }
-    if (!std::strcmp(mode, "cursor-trace-latch") && argc == 5) {
-        CursorTraceLatch(argv[2], argv[3], std::atoi(argv[4]) != 0);
-        return true;
-    }
-    if (!std::strcmp(mode, "character-response-voice") && argc == 5) { CharacterResponseVoice(argv[2], argv[3], std::atoi(argv[4]) != 0); return true; }
-    if (!std::strcmp(mode, "template-control-tie-order") && argc == 2) { TemplateControlTieOrder(); return true; }
-    if (!std::strcmp(mode, "inventory-drag-during-action")) { InventoryDragDuringAction(); return true; }
-    if (!std::strcmp(mode, "inventory-wait-ends-when-ready")) { InventoryWaitEndsWhenReady(); return true; }
-    if (!std::strcmp(mode, "side-menu-tooltips")) { Require(argc==5,"side-menu tooltips require db/resources/mode"); SideMenuTooltips(argv[2],argv[3],std::atoi(argv[4])); return true; }
-    if (!std::strcmp(mode, "side-menu-selected-style") && argc==4) { SideMenuSelectedStyle(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "side-menu-difficulty-mapping") && argc==4) { SideMenuDifficultyMapping(argv[2],argv[3]); return true; }
-    if (!std::strcmp(mode, "options-pen-cursor") && argc==4) { OptionsPenCursor(argv[2],argv[3]); return true; }
-    return false;
+    SideMenuTooltips(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeSideMenuSelectedStyle, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    SideMenuSelectedStyle(t.Database(),t.Resources());
+}
+S2_TEST(NativeSideMenuDifficultyMapping, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    SideMenuDifficultyMapping(t.Database(),t.Resources());
+}
+S2_TEST(NativeOptionsPenCursor, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
+{
+    OptionsPenCursor(t.Database(),t.Resources());
 }
 }

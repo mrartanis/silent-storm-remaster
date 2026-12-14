@@ -35,6 +35,15 @@
 - [Последний релиз движка](https://github.com/mrartanis/silent-storm-remaster/releases/latest) · Windows x64, Linux x64, macOS ARM64, Android ARM64.
 - [Все релизы](https://github.com/mrartanis/silent-storm-remaster/releases) · Лаунчер входит в релизы движка, HD-пак выходит отдельно.
 
+## Тесты
+
+```sh
+python3 tools/run-tests.py --quick                      # быстрые тесты собранного движка
+python3 tools/run-tests.py --game-dir <копия данных>    # все тесты, включая работу с оригинальными данными
+```
+
+Подробнее — в разделе [Тесты](docs/build.md#тесты) инструкции по сборке.
+
 ## Документация
 
 [Установка на компьютере и HD-пак](docs/install.md) · [Android](docs/android.md) · [Сетевая игра](docs/multiplayer.md) · [Сборка](docs/build.md) · [Публикация релизов](docs/releasing.md) · [Лицензия](LICENSE.md)
