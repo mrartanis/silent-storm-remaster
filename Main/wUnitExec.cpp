@@ -79,30 +79,6 @@ void CExecReload::FindReloadClip()
 	sClip.sPosition = CTPoint<int>( 0, 0 );
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-int CExecReload::GetStartAP() const
-{ return pUS->GetActionAP( NRPG::AC_RELOAD ); }
-////////////////////////////////////////////////////////////////////////////////////////////////////
-int CExecReload::GetActionAP( int nAlreadyReservedAP ) const
-{ return pUS->GetActionAP( NRPG::AC_RELOAD ); }
-////////////////////////////////////////////////////////////////////////////////////////////////////
-void CExecReload::Run()
-{
-	/*
-	// TEST{ for testing purposes only - do not remove
-	for ( int i = 0; i < 16; ++i )
-	{
-		pUS->GetWorld()->AddDebris( NDb::GetModel( nTestModelIDs[nTestModel] ), pUS->GetWorld()->GetAIMap(),
-			pUS->GetPosition().GetCP() + CVec3(0,0,1), QNULL, CVec3(1,0,20), pUS->GetWorld()->GetTime(), false, 0, 0, -2 );
-		nTestModel = (nTestModel + 1) % N_TEST_MODELS;
-	}
-	// TEST}
-	return;
-	*/
-	pUS->DoAction( NRPG::AC_RELOAD );
-	pUS->animator.Reload( pUS->GetPosition() );
-	StartAction( pUS->GetWorld(), SKIPPABLE );
-}
-////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CExecReload::TimeLabelReached()
 {
 	if ( CanDoIt() != UCR_OK )
@@ -539,15 +515,16 @@ CExecLoadWeapon::CExecLoadWeapon( CUnitServer *_pUS, NRPG::IWeaponItemInfo *_pWe
 {
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// The reload button can target the other hand: price the requested weapon.
 int CExecLoadWeapon::GetStartAP() const
-{ return pUS->GetActionAP( NRPG::AC_RELOAD ); }
+{ return pUS->GetActionAP( NRPG::AC_RELOAD, pWeapon ); }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 int CExecLoadWeapon::GetActionAP( int nAlreadyReservedAP ) const
-{ return pUS->GetActionAP( NRPG::AC_RELOAD ); }
+{ return GetStartAP(); }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CExecLoadWeapon::Run()
 {
-	pUS->DoAction( NRPG::AC_RELOAD );
+	pUS->DoAction( NRPG::AC_RELOAD, pWeapon );
 	pUS->animator.Reload( pUS->GetPosition() );
 	StartAction( pUS->GetWorld(), SKIPPABLE );
 }

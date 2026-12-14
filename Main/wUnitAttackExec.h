@@ -83,9 +83,6 @@ private:
 public:
 	ZEND int operator&( CStructureSaver &f ) { f.Add(1,(CExecLoadWeapon*)this); f.Add(2,&nSlot); f.Add(3,&bSameColor); return 0; }
 	CExecReload( CUnitServer *_pUS = 0, int _nSlot = -1 );
-	int GetStartAP() const override;
-	int GetActionAP( int nAlreadyReservedAP = 0 ) const override;
-	void Run() override;
 	bool TimeLabelReached() override;
 	EUnitCommandResult CanDoIt();
 	EUnitCommandResult CanDoIt( const NAI::SUnitPosition &from ) { return CanDoIt(); }

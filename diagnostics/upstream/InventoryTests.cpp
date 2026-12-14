@@ -591,6 +591,56 @@ void UnloadIntoFullBackpack(const char* databasePath, const char* resourcePath, 
     }), "the ejected clip was lost instead of dropping next to the unit");
 }
 
+// The slot reload button prices and spends the reload of the weapon in that slot,
+// not of the active weapon.
+void ReloadOtherHandCost(const char* databasePath, const char* resourcePath)
+{
+    using namespace NWorld;
+    ReloadFixture fixture(databasePath, resourcePath);
+    auto* actor = fixture.actor;
+    auto* inventory = fixture.inventory;
+    fixture.world->GivePlayerTurn(actor->GetTBSPlayer());
+    if (inventory->Get(NDb::SLOT_2))
+        inventory->TakeOff(NDb::SLOT_2);
+    CObj<NRPG::CWeaponItem> other;
+    CDBIterator<NDb::CRPGWeapon> weapons(*NDatabase::GetTable<NDb::CRPGWeapon>());
+    while (!other && weapons.MoveNext()) {
+        auto* record = weapons.Get();
+        if (!IsValid(record->pInnerClip) || !IsValid(record->pItem) || record->nReloadAP == fixture.weapon->GetReloadAP())
+            continue;
+        CObj<NRPG::CWeaponItem> candidate = new NRPG::CWeaponItem(record);
+        if (candidate->GetInnerClip() && inventory->CanEquip(NDb::SLOT_2, candidate) && inventory->Equip(NDb::SLOT_2, candidate))
+            other = candidate;
+    }
+    Require(other, "the fixture needs an off-hand firearm with a different reload cost");
+    Require(inventory->GetActive() == fixture.weapon, "equipping the off-hand firearm changed the active weapon");
+    auto* installed = dynamic_cast<NRPG::CClipItem*>(other->GetInnerClip());
+    Require(installed && installed->GetItem() && installed->GetMaxIncQuantity() > 1,
+        "the off-hand firearm has no magazine to top up");
+    installed->GetItem()->nQuantity = installed->GetMaxIncQuantity() - 1;
+    CObj<NRPG::IInventoryItem> spare = NRPG::CreateClipItem(installed->GetDBClip(), installed->GetDBAmmo(), 2);
+    CTPoint<int> cell;
+    Require(spare && inventory->FindPlace(spare, &cell) && inventory->Place(cell, spare),
+        "the fixture could not stock off-hand ammunition");
+
+    auto* rpg = actor->GetUnitRPG()->GetRPGUnit();
+    const int expected = rpg->GetWeaponReloadActionAP(other);
+    Require(expected != rpg->GetWeaponReloadActionAP(fixture.weapon), "both reload costs are equal");
+    CObj<CCmdReload> command = new CCmdReload(NDb::SLOT_2);
+    int shown = -1;
+    Require(actor->CanDo(command, nullptr, &shown) == UCR_OK && shown == expected,
+        "the slot reload button priced the active weapon instead of the off-hand one");
+    EUnitCommandResult result = UCR_UNAVAILABLE;
+    CObj<CCommandExecute> order = actor->CreateExecutor(command, &result);
+    Require(order && result == UCR_OK && order->GetStartAP() == expected, "the off-hand reload order has the wrong cost");
+    const int before = actor->GetAP();
+    order->Run();
+    Require(before - actor->GetAP() == expected, "the off-hand reload spent the active weapon's cost");
+    order->TimeLabelReached();
+    Require(other->GetAmmoQuantity() == installed->GetMaxIncQuantity() && fixture.weapon->GetAmmoQuantity() > 0,
+        "the off-hand reload filled the wrong weapon");
+}
+
 void ItemHintOnInventoryPlacement(const char* databasePath, const char* resourcePath, int mode)
 {
     using namespace NWorld;
@@ -1238,6 +1288,7 @@ S2_TEST(UpstreamInventoryCursorClipLoadInactive, Game()) { CursorClipOntoWeapon(
 S2_TEST(UpstreamUnloadFullBackpackCursor, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 0); }
 S2_TEST(UpstreamUnloadFullBackpackDrop, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 1); }
 S2_TEST(UpstreamUnloadFullBackpackColorChange, Game()) { UnloadIntoFullBackpack(t.Database(), t.Resources(), 2); }
+S2_TEST(UpstreamReloadOtherHandCost, Game()) { ReloadOtherHandCost(t.Database(), t.Resources()); }
 S2_TEST(UpstreamInventoryItemHintArena, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 4); }
 S2_TEST(UpstreamInventoryItemHintAutomaticBackpack, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 3); }
 S2_TEST(UpstreamInventoryItemHintAutomaticSlot, Game()) { ItemHintOnInventoryPlacement(t.Database(), t.Resources(), 2); }
