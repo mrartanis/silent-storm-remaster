@@ -6,6 +6,8 @@
 #include <vector>
 
 namespace NGfx {
+// Depth-stencil format for D3DFMT_D24S8: D24S8 where the GPU can render to it, otherwise D32FS8.
+bgfx::TextureFormat::Enum BgfxDepthStencilFormat(const bgfx::Caps& caps);
 class BgfxResource {
   std::atomic<unsigned> references{1};
 public:

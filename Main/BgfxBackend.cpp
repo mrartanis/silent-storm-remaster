@@ -26,6 +26,13 @@
 #include <functional>
 
 namespace NGfx {
+bgfx::TextureFormat::Enum BgfxDepthStencilFormat(const bgfx::Caps& caps) {
+  const auto renderable = [&](bgfx::TextureFormat::Enum format) {
+    return (caps.formats[format] & BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER) != 0;
+  };
+  return !renderable(bgfx::TextureFormat::D24S8) && renderable(bgfx::TextureFormat::D32FS8)
+      ? bgfx::TextureFormat::D32FS8 : bgfx::TextureFormat::D24S8;
+}
 namespace {
 unsigned activeEpoch = 0, nextEpoch = 0;
 unsigned blockingReadbacks = 0;
@@ -46,7 +53,7 @@ bgfx::TextureFormat::Enum TextureFormat(D3DFORMAT format) {
   case D3DFMT_DXT1: return bgfx::TextureFormat::BC1;
   case D3DFMT_DXT2: case D3DFMT_DXT3: return bgfx::TextureFormat::BC2;
   case D3DFMT_DXT4: case D3DFMT_DXT5: return bgfx::TextureFormat::BC3;
-  case D3DFMT_D24S8: return bgfx::TextureFormat::D24S8;
+  case D3DFMT_D24S8: return BgfxDepthStencilFormat(*bgfx::getCaps());
   default: throw std::runtime_error("Unsupported game texture format");
   }
 }
@@ -129,7 +136,12 @@ struct BgfxTextureStorage {
       uint64_t flags = target ? renderTargetFlags : 0;
       if (!cube && !target) flags |= BGFX_TEXTURE_BLIT_DST;
       const auto native = TextureFormat(format);
-      if (!bgfx::isTextureValid(0, cube, 1, native, flags)) throw std::runtime_error("Unsupported GPU texture format/usage");
+      if (!bgfx::isTextureValid(0, cube, 1, native, flags)) {
+        char message[160];
+        std::snprintf(message, sizeof(message), "Unsupported GPU texture format/usage (D3D format %u, bgfx format %d, flags 0x%llx%s)",
+                      unsigned(format), int(native), (unsigned long long)flags, cube ? ", cube" : "");
+        throw std::runtime_error(message);
+      }
       handle = cube ? bgfx::createTextureCube(w, levels > 1, 1, native, flags)
                     : bgfx::createTexture2D(w, h, levels > 1, 1, native, flags);
       if (!bgfx::isValid(handle)) throw std::runtime_error("bgfx texture allocation failed");
