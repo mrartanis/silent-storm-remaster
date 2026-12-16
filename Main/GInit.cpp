@@ -51,10 +51,16 @@ bool SetModeFromConfig( bool bRecreate )
 	const int scale = NGlobal::GetVar("android_render_scale", 100).GetInt();
 	S2Platform::SetRenderScale(scale == 75 || scale == 50 ? scale : 100);
 	SetHDTexturesEnabled( false );
-	SetSpeedMode( CV_VHIGH );
+	// android_graphics picks one of the original speed presets: 0 (very low) is the fastest preset
+	// without shadows, 3 matches the desktop. Shadow map size grows with it.
+	static const struct { EConfigValue speed, lighting; int depthTexture; } graphics[] = {
+		{ CV_VHIGH, CV_MED, 512 }, { CV_HIGH, CV_MED, 512 }, { CV_MED, CV_MED, 1024 }, { CV_LOW, CV_VHIGH, 2048 } };
+	const auto& level = graphics[Clamp( NGlobal::GetVar( "android_graphics", 0 ).GetInt(), 0, 3 )];
+	SetSpeedMode( level.speed );
 	SetTextureMode( CV_MED );
-	SetLightingQualityMode( CV_MED );
+	SetLightingQualityMode( level.lighting );
 	SetFSAAMode( CV_MED );
+	NGlobal::SetVar( "gfx_depth_tex_resolution", level.depthTexture );
 	NGlobal::SetVar( "gfx_antialiasing", 0 );
 	NGlobal::SetVar( "gfx_hsr", 0 );
 #else
@@ -190,6 +196,7 @@ START_REGISTER(GInit)
 #if defined(__ANDROID__)
 	REGISTER_VAR( "android_msaa", 0, 0, true )
 	REGISTER_VAR( "android_render_scale", 0, 100, true )
+	REGISTER_VAR( "android_graphics", 0, 0, true )
 #else
 	REGISTER_VAR( "gfx_hd_textures", HDTexturesHandler, 1, true )
 #endif
