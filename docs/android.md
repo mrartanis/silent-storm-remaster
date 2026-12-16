@@ -6,15 +6,16 @@
 
 1. Скачайте APK с окончанием `android-arm64.apk` из [последнего релиза](https://github.com/mrartanis/silent-storm-remaster/releases/latest) и установите его.
 2. На компьютере найдите свою установленную копию **Silent Storm 1.2**. В Gold Edition выберите основную Silent Storm.
-3. Установите [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools), включите отладку по USB, подключите устройство и подтвердите подключение.
-4. Откройте терминал в папке оригинальной игры и скопируйте ресурсы.
+3. Скопируйте данные игры в папку на устройстве, например `SilentStorm` в корне внутренней памяти: `game.db`, `start.cfg`, `tree.mma`, `cfg`, `res` и `scripts`. Подойдёт USB-кабель, SD-карта или `adb`:
 
    ```sh
-   adb shell mkdir -p /sdcard/Android/data/org.silentstorm.remaster/files
-   adb push game.db start.cfg tree.mma cfg res scripts /sdcard/Android/data/org.silentstorm.remaster/files/
+   adb shell mkdir -p /sdcard/SilentStorm
+   adb push game.db start.cfg tree.mma cfg res scripts /sdcard/SilentStorm/
    ```
 
-5. Откройте **Silent Storm** на устройстве. Для [сетевой игры](multiplayer.md) скопируйте в ту же папку `network-version.txt` из настольного архива той же версии.
+4. Откройте **Silent Storm** на устройстве. Нажмите **Разрешить доступ** и включите доступ ко всем файлам для Silent Storm. Если данные лежат в другой папке, нажмите **Выбрать папку** или введите путь. Когда данные игры найдены, нажмите **Играть**.
+
+Сохранения и настройки хранятся в подпапке `user` папки с данными, поэтому переустановка и обновление приложения их не удаляют. Для [сетевой игры](multiplayer.md) скопируйте в папку с данными `network-version.txt` из настольного архива той же версии.
 
 ## Управление
 
