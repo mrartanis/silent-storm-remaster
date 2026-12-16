@@ -387,10 +387,7 @@ static NDb::CUIContainer* MakeVideoOptionsTemplate()
 		const bool backdrop=control->type==NDb::UI_IMAGE && control->rect.Width()>=original->nWidth/2 &&
 			control->rect.Height()>=original->nHeight/2;
 		if(backdrop || id=="base" || id=="cancel" || id=="default" || id=="resolution" ||
-#if !defined(__ANDROID__)
-			id=="quality" ||
-#endif
-			id=="anisotropic_level" || id=="texture_quality" ||
+			id=="quality" || id=="anisotropic_level" || id=="texture_quality" ||
 			id=="smoothness" || id=="fsaa_level") modern->controls.push_back(control);
 #if !defined(__ANDROID__)
 		if(id=="fsaa_level")
@@ -435,6 +432,7 @@ private:
 	CObj<CComplexComboBox> pExtraVideo;
 #if defined(__ANDROID__)
 	CObj<CComplexComboBox> pRenderScale;
+	CObj<CComplexComboBox> pGraphics;
 #endif
 	ZEND int operator&(CStructureSaver& f) { f.Add(1,(CEmptyOptionsUI*)this); f.Add(2,&bIgnoreNotify); f.Add(3,&pDefault); f.Add(8,&pAntialiasing); f.Add(10,&pResolution); f.Add(12,&pAnisotropicLevel); f.Add(13,&pFullscreen); f.Add(14,&pVSync); f.Add(15,&pShowFPS); f.Add(16,&pExtraVideo); return 0; }
 
@@ -502,6 +500,7 @@ void CVideoOptionsUI::UpdateFromConfig()
 #else
 	const int scale=NGlobal::GetVar("android_render_scale",100).GetInt();
 	select(pRenderScale,scale==75 || scale==50 ? scale : 100);
+	select(pGraphics,Clamp(NGlobal::GetVar("android_graphics",0).GetInt(),0,3));
 #endif
 	select(pAnisotropicLevel,NGlobal::GetVar("gfx_anisotropic_filter",1).GetInt()>1?16:1);
 	select(pVSync,NGlobal::GetVar("gfx_vsync",1).GetInt()!=0);
@@ -521,6 +520,7 @@ void CVideoOptionsUI::ArrangeControls()
 		{pExtraVideo,VideoText(L"HD TEXTURES",L"HD \u0422\u0415\u041a\u0421\u0422\u0423\u0420\u042b")},
 #else
 		{pRenderScale,VideoText(L"RENDER SCALE",L"\u0420\u0415\u041d\u0414\u0415\u0420\u0418\u041d\u0413")},
+		{pGraphics,VideoText(L"GRAPHICS",L"\u0413\u0420\u0410\u0424\u0418\u041a\u0410")},
 #endif
 		{pAnisotropicLevel,VideoText(L"ANISOTROPY",L"\u0410\u041d\u0418\u0417\u041e\u0422\u0420\u041e\u041f\u0418\u042f")},
 		{pVSync,L"V-SYNC"},
@@ -569,6 +569,7 @@ bool CVideoOptionsUI::ProcessMessage(const SEvent& event)
 #if defined(__ANDROID__)
 			const int oldAA=NGlobal::GetVar(antialiasingVar,0).GetInt();
 			const int oldScale=NGlobal::GetVar("android_render_scale",100).GetInt();
+			const int oldGraphics=NGlobal::GetVar("android_graphics",0).GetInt();
 #endif
 			if(event.szID=="default")
 			{
@@ -580,6 +581,7 @@ bool CVideoOptionsUI::ProcessMessage(const SEvent& event)
 				NGlobal::ResetVar(extraVideoVar);
 #else
 				NGlobal::ResetVar("android_render_scale");
+				NGlobal::ResetVar("android_graphics");
 #endif
 			}
 #if !defined(__ANDROID__)
@@ -619,11 +621,16 @@ bool CVideoOptionsUI::ProcessMessage(const SEvent& event)
 #else
 			else if(IsValid(pRenderScale) && event.szID==pRenderScale->GetWindowID())
 				NGlobal::SetVar("android_render_scale",pRenderScale->GetSelectedItem());
+			else if(IsValid(pGraphics) && event.szID==pGraphics->GetWindowID())
+				NGlobal::SetVar("android_graphics",pGraphics->GetSelectedItem());
+			// Shadows change the render targets, so the graphics level needs a mode reset too.
 			if((oldAA!=NGlobal::GetVar(antialiasingVar,0).GetInt() ||
-				oldScale!=NGlobal::GetVar("android_render_scale",100).GetInt()) && !NGScene::SetModeFromConfig(false))
+				oldScale!=NGlobal::GetVar("android_render_scale",100).GetInt() ||
+				oldGraphics!=NGlobal::GetVar("android_graphics",0).GetInt()) && !NGScene::SetModeFromConfig(false))
 			{
 				NGlobal::SetVar(antialiasingVar,oldAA);
 				NGlobal::SetVar("android_render_scale",oldScale);
+				NGlobal::SetVar("android_graphics",oldGraphics);
 				NGScene::SetModeFromConfig(true);
 			}
 #endif
@@ -648,6 +655,11 @@ bool CVideoOptionsUI::ProcessMessage(const SEvent& event)
 			pRenderScale->AddItem(100,CComplexComboBox::SInfo(L"<right>100%"),171);
 			pRenderScale->AddItem(75,CComplexComboBox::SInfo(L"<right>75%"),172);
 			pRenderScale->AddItem(50,CComplexComboBox::SInfo(L"<right>50%"),173);
+			pGraphics=new CComplexComboBox(event.pLoader->GetControl("quality"));
+			pGraphics->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Very low",L"\u041e\u0447\u0435\u043d\u044c \u043d\u0438\u0437\u043a\u0430\u044f")),171);
+			pGraphics->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Low",L"\u041d\u0438\u0437\u043a\u0430\u044f")),172);
+			pGraphics->AddItem(2,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Medium",L"\u0421\u0440\u0435\u0434\u043d\u044f\u044f")),172);
+			pGraphics->AddItem(3,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"High",L"\u0412\u044b\u0441\u043e\u043a\u0430\u044f")),173);
 #endif
 			pAnisotropicLevel=new CComplexComboBox(event.pLoader->GetControl("anisotropic_level"));
 			pAnisotropicLevel->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Off",L"\u0412\u044b\u043a\u043b.")),171);
@@ -688,7 +700,7 @@ bool SelectGraphicsOptionForDiagnostics(const string& name, int value, int heigh
 	{
 		const char* fields[]={
 #if defined(__ANDROID__)
-			"resolution",nullptr,"anisotropic_level","texture_quality","smoothness","fsaa_level",nullptr
+			"resolution","quality","anisotropic_level","texture_quality","smoothness","fsaa_level",nullptr
 #else
 			"resolution","quality","anisotropic_level","texture_quality","smoothness","fsaa_level",extraVideoControl
 #endif
@@ -700,6 +712,7 @@ bool SelectGraphicsOptionForDiagnostics(const string& name, int value, int heigh
 	const char* control=0;
 #if defined(__ANDROID__)
 	if(name=="scale" && (value==100 || value==75 || value==50)) control="resolution";
+	else if(name=="graphics" && value>=0 && value<=3) control="quality";
 #else
 	if(name=="resolution") {control="resolution"; value=EncodeVideoModeID(value,height);}
 	else if(name=="fullscreen") control="quality";
