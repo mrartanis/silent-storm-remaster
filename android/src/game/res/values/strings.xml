@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_data_hint">Folder with your Silent Storm 1.2 installation. Saves and settings are kept in its user subfolder.</string>
+    <string name="launcher_choose_folder">Choose folder</string>
+    <string name="launcher_grant_access">Allow file access</string>
+    <string name="launcher_play">Play</string>
+    <string name="launcher_status_ready">Game data found.</string>
+    <string name="launcher_status_missing">No Silent Storm 1.2 data in this folder.</string>
+    <string name="launcher_status_no_folder">Folder not found.</string>
+    <string name="launcher_status_no_access">Allow access to all files so the game can read this folder.</string>
+    <string name="launcher_status_no_picker">No folder picker is available. Enter the path manually.</string>
+    <string name="launcher_status_unsupported_folder">Choose a folder on the device storage or an SD card.</string>
+    <string name="launcher_status_user_folder">Cannot write saves to %1$s</string>
+</resources>

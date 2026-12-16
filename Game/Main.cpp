@@ -9,7 +9,7 @@
 #include "Platform.h"
 #if defined(__ANDROID__)
 #include <SDL3/SDL_main.h>
-#include <SDL3/SDL_system.h>
+#include <cstdlib>
 #include <unistd.h>
 #endif
 #include "AgentPlay.h"
@@ -1679,13 +1679,12 @@ int main(int argc, char** argv)
 {
 #if !defined(_WIN32)
 #if defined(__ANDROID__)
- const char* gameData = SDL_GetAndroidExternalStoragePath();
- const char* userData = SDL_GetAndroidInternalStoragePath();
- const std::string importedData = userData ? std::string(userData) + "/game" : "";
- const bool hasImportedData = !importedData.empty() && access((importedData + "/game.db").c_str(), R_OK) == 0;
- const char* dataDirectory = hasImportedData ? importedData.c_str() : gameData;
- if (!dataDirectory || !userData || chdir(dataDirectory) != 0 || setenv("S2_USER_DATA_DIR", userData, 1) != 0) {
-  S2Platform::Error("Cannot open Silent Storm's Android storage directory");
+ // GameActivity passes the folder chosen in the launcher. Saves live beside the
+ // data, so reinstalling the app does not erase them.
+ const char* dataDirectory = getenv("S2_GAME_DATA_DIR");
+ const std::string userData = dataDirectory ? std::string(dataDirectory) + "/user" : "";
+ if (!dataDirectory || chdir(dataDirectory) != 0 || setenv("S2_USER_DATA_DIR", userData.c_str(), 1) != 0) {
+  S2Platform::Error("Cannot open the Silent Storm data folder chosen in the launcher");
   return 1;
  }
 #endif

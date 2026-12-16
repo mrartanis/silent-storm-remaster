@@ -17,7 +17,8 @@ def main():
         "minSdkVersion:'28'",
         "targetSdkVersion:'36'",
         "native-code: 'arm64-v8a'",
-        "launchable-activity: name='org.libsdl.app.SDLActivity'",
+        "launchable-activity: name='org.silentstorm.remaster.LauncherActivity'",
+        "uses-permission: name='android.permission.MANAGE_EXTERNAL_STORAGE'",
         'application-icon-',
     ):
         assert expected in badging, (expected, badging)

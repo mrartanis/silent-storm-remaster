@@ -6,15 +6,16 @@ Use an ARM64 phone or tablet with Android 9 or later and Vulkan support. The gam
 
 1. Download the file ending in `android-arm64.apk` from the [latest release](https://github.com/mrartanis/silent-storm-remaster/releases/latest) and install it.
 2. On your computer, find your installed copy of **Silent Storm 1.2**. In Gold Edition, use the base Silent Storm game.
-3. Install [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools), turn on USB debugging, connect the device, and authorize the computer.
-4. Open a terminal in the original game folder and copy the game data.
+3. Copy the game data to a folder on the device, for example `SilentStorm` in the internal storage root: `game.db`, `start.cfg`, `tree.mma`, `cfg`, `res`, and `scripts`. Use a USB cable, an SD card, or `adb`:
 
    ```sh
-   adb shell mkdir -p /sdcard/Android/data/org.silentstorm.remaster/files
-   adb push game.db start.cfg tree.mma cfg res scripts /sdcard/Android/data/org.silentstorm.remaster/files/
+   adb shell mkdir -p /sdcard/SilentStorm
+   adb push game.db start.cfg tree.mma cfg res scripts /sdcard/SilentStorm/
    ```
 
-5. Open **Silent Storm** on the device. For [multiplayer](multiplayer.en.md), copy `network-version.txt` from the desktop archive of the same release into the same folder.
+4. Open **Silent Storm** on the device. Tap **Allow file access** and enable access for Silent Storm. If the data is in another folder, tap **Choose folder** or enter the path. When the game data is found, tap **Play**.
+
+Saves and settings are stored in the `user` subfolder of the data folder, so reinstalling or updating the app keeps them. For [multiplayer](multiplayer.en.md), copy `network-version.txt` from the desktop archive of the same release into the data folder.
 
 ## Controls
 

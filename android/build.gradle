@@ -11,6 +11,7 @@ if (game && abi != 'arm64-v8a') {
 }
 def nativePrefix = new File(deps, 'android-arm64')
 def gameAssets = layout.buildDirectory.dir('generated/game-assets')
+def gameResources = layout.buildDirectory.dir('generated/game-res')
 
 android {
     namespace 'org.libsdl.app'
@@ -73,7 +74,13 @@ android {
     }
 
     sourceSets.main.java.srcDir new File(sdl, 'android-project/app/src/main/java')
-    if (game) sourceSets.main.assets.srcDir gameAssets
+    if (game) {
+        // The game starts from a data-folder launcher; the probe keeps SDLActivity.
+        sourceSets.main.manifest.srcFile 'src/game/AndroidManifest.xml'
+        sourceSets.main.java.srcDir 'src/game/java'
+        sourceSets.main.res.srcDirs 'src/game/res', gameResources
+        sourceSets.main.assets.srcDir gameAssets
+    }
 }
 
 if (game) {
@@ -85,5 +92,13 @@ if (game) {
         from(new File(deps, 'miniaudio.h')) { into 'licenses' }
         into gameAssets
     }
-    tasks.named('preBuild') { dependsOn stageGameAssets }
+    // The launcher reuses the desktop launcher's artwork.
+    def stageGameResources = tasks.register('stageGameResources', Sync) {
+        from('../launcher/embers.webp') {
+            into 'drawable-nodpi'
+            rename { 'launcher_art.webp' }
+        }
+        into gameResources
+    }
+    tasks.named('preBuild') { dependsOn stageGameAssets, stageGameResources }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_data_hint">Папка с установленной Silent Storm 1.2. Сохранения и настройки хранятся в её подпапке user.</string>
+    <string name="launcher_choose_folder">Выбрать папку</string>
+    <string name="launcher_grant_access">Разрешить доступ</string>
+    <string name="launcher_play">Играть</string>
+    <string name="launcher_status_ready">Данные игры найдены.</string>
+    <string name="launcher_status_missing">В этой папке нет данных Silent Storm 1.2.</string>
+    <string name="launcher_status_no_folder">Папка не найдена.</string>
+    <string name="launcher_status_no_access">Разрешите доступ ко всем файлам, чтобы игра могла читать эту папку.</string>
+    <string name="launcher_status_no_picker">Выбор папки недоступен. Введите путь вручную.</string>
+    <string name="launcher_status_unsupported_folder">Выберите папку в памяти устройства или на SD-карте.</string>
+    <string name="launcher_status_user_folder">Не удаётся записать сохранения в %1$s</string>
+</resources>
