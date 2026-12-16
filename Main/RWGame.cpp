@@ -808,8 +808,32 @@ class CFakeWorldUnit: public NWorld::IVisObj
 	STime sEndTime;											// tag 15
 	bool bNoAnimationUpdate;								// tag 16 (set by PlayAnimation() to suppress Update's auto-pose reset)
 	ZEND int operator&( CStructureSaver &f ) { f.Add(2,&nAnimFlags); f.Add(3,&bItems); f.Add(4,&bPlayIdle); f.Add(5,&fAngle); f.Add(7,&bindGlobal); f.Add(8,&pAnimator); f.Add(9,&pUnit); f.Add(10,&pTime); f.Add(11,&pHeadTransformInfo); f.Add(12,&bCanFight); f.Add(13,&bShowCap); f.Add(14,&bInPK); f.Add(15,&sEndTime); f.Add(16,&bNoAnimationUpdate); return 0; }
+	// Not saved. Stand poses have zero length, so sEndTime is always behind the clock and Update
+	// rebuilt the animator every frame; each rebuild re-fronts the sync source and the whole doll
+	// with its equipment is re-added to the scene. The pose is identical, so it never expires.
+	// The per-frame rebuild also picked up equipment changes that keep the pose key, so a static
+	// pose re-fronts the sync source whenever the shown model or bound items change.
+	bool bStaticPose = false;
+	// Bound item models are re-created on every query, so compare what they render.
+	struct SShownItem
+	{
+		const void *pGeometry = 0;
+		const void *pSkeleton = 0;
+		const void *pMaterials[NDb::N_MODEL_MATERIALS] = {};
+		string szBone;
+		const NDb::CEffect *pEffect = 0;
+		bool operator==( const SShownItem &o ) const
+		{
+			return pGeometry == o.pGeometry && pSkeleton == o.pSkeleton && szBone == o.szBone && pEffect == o.pEffect &&
+				equal( begin( pMaterials ), end( pMaterials ), begin( o.pMaterials ) );
+		}
+	};
+	vector<SShownItem> shownItems;
 	//
 	void CreateAnimation( int nNewAnimFlags, int nAnimFlagsClassSex, float _fAngle, bool _bCanFight, bool _bInPK );
+	NDb::CModel* GetShownModel( vector<NWorld::IRenderVisitor::SBoundMesh> *pBoundMeshes );
+	static void GetShownItems( vector<SShownItem> *pItems, const NDb::CModel *pModel,
+		const vector<NWorld::IRenderVisitor::SBoundMesh> &boundMeshes );
 public:
 	CFakeWorldUnit(): nAnimFlags( -1 ), bItems( true ), bPlayIdle( false ), fAngle( 0 ),
 		bCanFight( true ), bShowCap( true ), bInPK( false ), sEndTime( 0 ), bNoAnimationUpdate( false ) {}
@@ -886,9 +910,18 @@ void CFakeWorldUnit::Update( float _fAngle )
 
 	if ( !bNoAnimationUpdate	// a PlayAnimation() override is active -> keep it, don't reset to the auto pose
 		&& ( ( fAngle != _fAngle ) || ( nNewAnimFlags != nAnimFlags )
-			|| ( bCanFight != bFight ) || ( bInPK != bPK ) || ( sEndTime < tNow ) ) )
+			|| ( bCanFight != bFight ) || ( bInPK != bPK ) || ( sEndTime < tNow && !bStaticPose ) ) )
 	{
 		CreateAnimation( nNewAnimFlags, nAnimFlagsClassSex, _fAngle, bFight, bPK );
+	}
+	else if ( bStaticPose && !bNoAnimationUpdate )
+	{
+		vector<NWorld::IRenderVisitor::SBoundMesh> boundMeshes;
+		NDb::CModel *pModel = GetShownModel( &boundMeshes );
+		vector<SShownItem> items;
+		GetShownItems( &items, pModel, boundMeshes );
+		if ( !( items == shownItems ) )
+			bindGlobal.Update();
 	}
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -942,6 +975,7 @@ void CFakeWorldUnit::CreateAnimation( int nNewAnimFlags, int nAnimFlagsClassSex,
 		pAnimator->AddAnimator( tNow, pAnimation );
 		pAnimation->SetStand( tNow, CVec3( 0, 0, 0 ), fAngle );
 		sEndTime = pAnimation->GetTime() + tNow;	// retail @0x2cbe30: sEndTime = tLength + curTime
+		bStaticPose = pAnimation->GetTime() == 0;
 		bNoAnimationUpdate = false;
 		bindGlobal.Update();	// retail tail: re-front in the sync source ONLY on a rebuild
 	}
@@ -967,6 +1001,7 @@ void CFakeWorldUnit::PlayAnimation( NDb::CAnimation *pAnim, bool bLoop )
 	{
 		pAnimator->AddAnimator( tNow, pAnimation );
 		sEndTime = pAnimation->GetTime() + tNow;	// retail @0x2cb860 tail: tLength + curTime
+		bStaticPose = false;
 		bCanFight = true;
 		bNoAnimationUpdate = true;
 	}
@@ -994,6 +1029,37 @@ NLSHead::CHeadInfo* CFakeWorldUnit::CreateLSHeadInfo()
 	return 0;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+NDb::CModel* CFakeWorldUnit::GetShownModel( vector<NWorld::IRenderVisitor::SBoundMesh> *pBoundMeshes )
+{
+	NWorld::GetItemsBindPlaces( pBoundMeshes, pUnit->GetRPG(), 0, pUnit->GetWearingDBPK(), false,
+		!bShowCap, !bItems );
+	// retail: the body pose (dialog/portrait) renders the PERS model; only the item pose renders
+	// the world model (the PK shell when piloted)
+	return bItems ? pUnit->GetModel() : pUnit->GetRPG()->GetModel();
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////
+void CFakeWorldUnit::GetShownItems( vector<SShownItem> *pItems, const NDb::CModel *pModel,
+	const vector<NWorld::IRenderVisitor::SBoundMesh> &boundMeshes )
+{
+	pItems->clear();
+	auto add = [pItems]( const NDb::CModel *pShown, const char *pszBone, const NDb::CEffect *pEffect ) {
+		SShownItem item;
+		if ( pShown )
+		{
+			item.pGeometry = pShown->pGeometry.GetPtr();
+			item.pSkeleton = pShown->pSkeleton.GetPtr();
+			for ( int k = 0; k < NDb::N_MODEL_MATERIALS; ++k )
+				item.pMaterials[k] = pShown->pMaterials[k].GetPtr();
+		}
+		item.szBone = pszBone ? pszBone : "";
+		item.pEffect = pEffect;
+		pItems->push_back( item );
+	};
+	add( pModel, 0, 0 );
+	for ( const auto &mesh : boundMeshes )
+		add( mesh.pModel, mesh.pszBindBone, mesh.pEffect );
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////
 void CFakeWorldUnit::Visit( NWorld::IRenderVisitor *p )
 {
 	if ( !IsValid( pUnit ) )
@@ -1002,17 +1068,14 @@ void CFakeWorldUnit::Visit( NWorld::IRenderVisitor *p )
 		return;
 	}
 	vector<NWorld::IRenderVisitor::SBoundMesh> boundMeshes;
-	NWorld::GetItemsBindPlaces( &boundMeshes, pUnit->GetRPG(), 0, pUnit->GetWearingDBPK(), false,
-		!bShowCap, !bItems );
+	NDb::CModel *pMeshModel = GetShownModel( &boundMeshes );
+	GetShownItems( &shownItems, pMeshModel, boundMeshes );
 	// retail @0x2cc650: showing an ITEM pose while the unit wears a HEADLESS Panzerklein suppresses
 	// the live head (the head sits inside the shell) -- the head info is dropped before AddMesh.
 	NWorld::CUnit *pHeadUnit = pUnit;
 	NDb::CPanzerklein *pDBPK = pUnit->GetWearingDBPK();
 	if ( bItems && IsValid( pDBPK ) && pDBPK->bHasNoHead )
 		pHeadUnit = 0;
-	// retail: the body pose (dialog/portrait) renders the PERS model; only the item pose renders
-	// the world model (the PK shell when piloted)
-	NDb::CModel *pMeshModel = bItems ? pUnit->GetModel() : pUnit->GetRPG()->GetModel();
 	p->AddMesh( pMeshModel, pAnimator, 0, boundMeshes, 0, 0, pHeadUnit );
 	// release @0x2cc650 tail: unconditionally arm the ambient facial idle (blink) token for the shown
 	// head, AFTER AddMesh's internal AddHead created the animator record. This is what makes the

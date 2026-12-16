@@ -1420,8 +1420,9 @@ class HeadStateView: public NGScene::GameViewFixture
     template<class T> void Keep(T* object) { if (object) inputs.push_back(object); }
 public:
     std::map<const NLSHead::CHeadInfo*,NLSHead::CHeadAnimator*> heads;
+    int skins = 0;
     NGScene::CLightGroup* CreateLightGroup() override { return nullptr; }
-    CObjectBase* CreateSkin(NDb::CModel*,CFuncBase<NAnimation::SSkeletonPose>* pose,const NGScene::SFullRoomInfo&) override { Keep(pose); return nullptr; }
+    CObjectBase* CreateSkin(NDb::CModel*,CFuncBase<NAnimation::SSkeletonPose>* pose,const NGScene::SFullRoomInfo&) override { ++skins; Keep(pose); return nullptr; }
     CObjectBase* CreateMesh(NDb::CModel*,CFuncBase<SFBTransform>* pose,const NGScene::SFullRoomInfo&) override { Keep(pose); return nullptr; }
     CObjectBase* CreateMesh(NDb::CModel*,const SFBTransform&,const NGScene::SFullRoomInfo&) override { return nullptr; }
     CObjectBase* CreateOccluder(NDb::CAIGeometry*,const SFBTransform&,const NGScene::SRoomInfo&) override { return nullptr; }
@@ -1545,6 +1546,69 @@ static void DownedHeadIdle(const char* databasePath,const char* resourcePath,boo
         "refreshing downed head presentation changed health, AP, position or combat eligibility");
 }
 
+// The inventory doll stands in a zero-length pose. Treating that pose as expired every frame
+// rebuilt the animator and re-added the whole unit with its equipment to the scene each frame.
+static void InventoryDollRebuilds(const char* databasePath,const char* resourcePath)
+{
+    CObj<NRPG::CGlobalGame> game;
+    auto world = FixtureWorld(databasePath,resourcePath,false,&game);
+    vector<CPtr<NWorld::CUnit>> units;
+    world->GetAllUnits(&units);
+    auto shown = [](NWorld::CUnitServer* unit) {
+        vector<NWorld::IRenderVisitor::SBoundMesh> meshes;
+        NWorld::GetItemsBindPlaces(&meshes,unit->GetUnitRPG(),false,nullptr,false,false,false);
+        vector<std::pair<const void*,std::string>> result;
+        for (const auto& mesh: meshes)
+            result.emplace_back(mesh.pModel ? mesh.pModel->pGeometry.GetPtr() : nullptr,mesh.pszBindBone ? mesh.pszBindBone : "");
+        return result;
+    };
+    // An armed actor whose backpack holds an item worn visibly on the uniform.
+    NWorld::CUnitServer* actor = nullptr;
+    NRPG::SBackPackItem worn;
+    for (auto& entry: units) {
+        auto* unit = dynamic_cast<NWorld::CUnitServer*>(entry.GetPtr());
+        if (!unit || !unit->CanFight() || unit->IsWearingPK() || unit->IsEmptyPK() || !unit->GetUnitRPG()->GetInventory()->GetActive())
+            continue;
+        auto* inventory = unit->GetUnitRPG()->GetInventory();
+        const auto before = shown(unit);
+        const vector<NRPG::SBackPackItem> items = inventory->GetItems();
+        for (const auto& item: items) {
+            inventory->Take(item.pItem);
+            const bool visible = shown(unit) != before;
+            Require(inventory->Place(item.sPos,item.pItem),"inventory doll fixture could not return a backpack item");
+            if (visible) { actor = unit; worn = item; break; }
+        }
+        if (actor) break;
+    }
+    Require(actor != nullptr,"inventory doll fixture has no armed actor wearing a backpack item");
+    auto* inventory = actor->GetUnitRPG()->GetInventory();
+    CObj<HeadStateView> view = new HeadStateView;
+    CObj<NRender::IShowUnit> doll = NRender::CreateShowUnit(view,static_cast<NWorld::CUnit*>(actor),world->GetTime(),nullptr,true,false,true);
+    STime now = world->GetTime()->GetValue();
+    auto frame = [&]() { world->GetTime()->Set(now += 40); MarkNewDGFrame(); doll->Update(0); };
+    // The unit's own model settles one material after its first frame, which refreshes the doll once.
+    frame(); frame();
+    const int built = view->skins;
+    Require(built > 0,"inventory doll did not add its unit to the scene");
+    for (int k = 0; k < 10; ++k) frame();
+    std::printf("inventory doll skins: settled=%d after 10 frames=%d\n",built,view->skins);
+    Require(view->skins == built,"inventory doll re-added its unchanged stand pose every frame");
+
+    inventory->Take(worn.pItem);
+    frame();
+    Require(view->skins == built + 1,"inventory doll kept showing a worn item taken out of the backpack");
+    Require(inventory->Place(worn.sPos,worn.pItem),"inventory doll fixture could not return the worn item");
+    frame();
+    Require(view->skins == built + 2,"inventory doll did not show a worn item returned to the backpack");
+
+    const auto active = NDb::ESlot(inventory->GetActiveSlot());
+    CObj<NRPG::IInventoryItem> held = inventory->TakeOff(active);
+    frame();
+    Require(view->skins == built + 3,"inventory doll did not show the emptied hands");
+    frame();
+    Require(view->skins == built + 3,"inventory doll re-added the empty-handed pose every frame");
+    Require(inventory->Equip(active,held),"inventory doll fixture could not restore the active item");
+}
 
 static NAI::SSourceInfo NativeHullSource(CObjectBase* hull)
 {

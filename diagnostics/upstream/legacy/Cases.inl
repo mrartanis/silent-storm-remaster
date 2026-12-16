@@ -73,6 +73,7 @@ S2_TEST_CASES(NativeRecruitmentIdle, 0, 3, Game().UserProfile().HeadlessAudio().
 }
 S2_TEST(UpstreamDeadHeadIdle, Game()) { DownedHeadIdle(t.Database(),t.Resources(),true); }
 S2_TEST(UpstreamUnconsciousHeadIdle, Game()) { DownedHeadIdle(t.Database(),t.Resources(),false); }
+S2_TEST(InventoryDollRebuildsOnlyOnChange, Game()) { InventoryDollRebuilds(t.Database(),t.Resources()); }
 S2_TEST(UpstreamActiveDoorHullLookup, Game()) { ActiveDoorHullLookup(t.Database(),t.Resources()); }
 S2_TEST(UpstreamProjectiveRayUnprojection) { ProjectiveRayUnprojection(); }
 S2_TEST(UpstreamShootingTorsoTurnLimit, Game()) { ShootingTorsoTurnLimit(t.Database(),t.Resources()); }
