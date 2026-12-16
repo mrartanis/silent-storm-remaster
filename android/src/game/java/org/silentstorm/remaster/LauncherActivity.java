@@ -58,6 +58,14 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // A launcher intent can land on top of a running game when the task was started by
+        // another route; return to that game instead of offering a second one.
+        Intent intent = getIntent();
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish();
+            return;
+        }
         setContentView(layout());
         path.setText(getPreferences().getString(PREFERENCE_DATA, defaultDirectory().getPath()));
     }
