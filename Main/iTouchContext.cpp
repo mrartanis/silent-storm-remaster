@@ -11,6 +11,7 @@
 #include "UIWrap.h"
 #include "DisplayLayout.h"
 #include "RPGGame.h"
+#include "../DBFormat/RemasterStrings.h"
 
 namespace NGame
 {
@@ -57,7 +58,6 @@ class CTouchContextPanel : public NUI::CWindow
 		bool enabled = true;
 	};
 
-	bool russian = false;
 	bool aiming = false;
 	CPtr<NWorld::CUnit> shooter;
 	CPtr<CObjectBase> target;
@@ -65,10 +65,9 @@ class CTouchContextPanel : public NUI::CWindow
 	vector<SButton> buttons;
 	CObj<NUI::CTextDraw> title, details;
 
-	const wchar_t* Text(const wchar_t* en, const wchar_t* ru) const { return russian ? ru : en; }
 	void Center() { SetPosition(SPoint((S2UI::Width() - GetSize().x) / 2, (S2UI::Height() - GetSize().y) / 2)); }
 
-	void AddButton(const SRect& rect, TouchAction action, const wchar_t* caption,
+	void AddButton(const SRect& rect, TouchAction action, const wstring& caption,
 		NAI::EHitLocation part = NAI::HL_ANY)
 	{
 		buttons.push_back({rect, action, part, caption, new NUI::CTextDraw()});
@@ -110,8 +109,8 @@ class CTouchContextPanel : public NUI::CWindow
 	wstring Cost(const SActionInfo& info) const
 	{
 		return info.nMinAP >= 0
-			? std::to_wstring(info.nMinAP) + Text(L" AP", L" ОД")
-			: Text(L"— AP", L"— ОД");
+			? std::to_wstring(info.nMinAP) + NDb::RemasterString("touch.ap_suffix")
+			: NDb::RemasterString("touch.no_ap");
 	}
 
 	void Refresh(IMission& mission)
@@ -131,13 +130,13 @@ class CTouchContextPanel : public NUI::CWindow
 					const int chance = info.bOk ? mission.GetWorld()->GetGame()->GetCompositeToHit(
 						shooter, target, location, false) : -1;
 					const wstring hit = chance >= 0 ? std::to_wstring(chance) + L"%" : L"—";
-					SetCaption(details, Text(L"Hit chance  ", L"Попадание  ") + hit + L"   |   " + Cost(info),
+					SetCaption(details, NDb::RemasterString("touch.hit_chance") + hit + L"   |   " + Cost(info),
 						info.bOk ? L"white" : L"#bcb6a5");
 				}
 				else if (info.nMinAP >= 0)
 					caption += L"  ·  " + Cost(info);
 				else if (info.eResult == NWorld::UCR_DOOR_LOCKED)
-					caption += Text(L"  ·  Locked", L"  ·  Заперто");
+					caption += NDb::RemasterString("touch.locked");
 			}
 			SetCaption(button.text, caption, button.enabled ? L"white" : L"#bcb6a5");
 		}
@@ -164,48 +163,46 @@ public:
 		  aiming(aim), shooter(unit), target(object),
 		  title(new NUI::CTextDraw()), details(new NUI::CTextDraw())
 	{
-		for (wchar_t c : NUI::GetDBString(4382))
-			russian = russian || (c >= 0x400 && c <= 0x4ff);
-		SetCaption(title, Text(L"Aim point", L"Точка прицеливания"), L"white");
+		SetCaption(title, NDb::RemasterString("touch.aim_point"), L"white");
 		if (aiming)
 		{
-			AddButton(SRect(136, 22, 246, 91), TouchAction::BodyPart, Text(L"Head", L"Голова"), NAI::HL_HEAD);
-			AddButton(SRect(120, 97, 262, 188), TouchAction::BodyPart, Text(L"Torso", L"Корпус"), NAI::HL_BODY);
+			AddButton(SRect(136, 22, 246, 91), TouchAction::BodyPart, NDb::RemasterString("touch.head"), NAI::HL_HEAD);
+			AddButton(SRect(120, 97, 262, 188), TouchAction::BodyPart, NDb::RemasterString("touch.torso"), NAI::HL_BODY);
 			// The target faces the viewer, so its left is on the screen's right.
-			AddButton(SRect(16, 97, 114, 188), TouchAction::BodyPart, Text(L"R. arm", L"П. рука"), NAI::HL_RHAND);
-			AddButton(SRect(268, 97, 366, 188), TouchAction::BodyPart, Text(L"L. arm", L"Л. рука"), NAI::HL_LHAND);
-			AddButton(SRect(86, 194, 188, 348), TouchAction::BodyPart, Text(L"R. leg", L"П. нога"), NAI::HL_RLEG);
-			AddButton(SRect(194, 194, 296, 348), TouchAction::BodyPart, Text(L"L. leg", L"Л. нога"), NAI::HL_LLEG);
-			AddButton(SRect(392, 178, 678, 251), TouchAction::Fire, Text(L"Fire", L"Огонь"));
-			AddButton(SRect(392, 270, 678, 340), TouchAction::Cancel, Text(L"Cancel", L"Отмена"));
+			AddButton(SRect(16, 97, 114, 188), TouchAction::BodyPart, NDb::RemasterString("touch.r_arm"), NAI::HL_RHAND);
+			AddButton(SRect(268, 97, 366, 188), TouchAction::BodyPart, NDb::RemasterString("touch.l_arm"), NAI::HL_LHAND);
+			AddButton(SRect(86, 194, 188, 348), TouchAction::BodyPart, NDb::RemasterString("touch.r_leg"), NAI::HL_RLEG);
+			AddButton(SRect(194, 194, 296, 348), TouchAction::BodyPart, NDb::RemasterString("touch.l_leg"), NAI::HL_LLEG);
+			AddButton(SRect(392, 178, 678, 251), TouchAction::Fire, NDb::RemasterString("touch.fire"));
+			AddButton(SRect(392, 270, 678, 340), TouchAction::Cancel, NDb::RemasterString("touch.cancel"));
 		}
 		else
 		{
-			SetCaption(title, Text(L"Actions", L"Действия"), L"white");
+			SetCaption(title, NDb::RemasterString("touch.actions"), L"white");
 			int top = 76;
-			auto addAction = [&](TouchAction action, const wchar_t* caption) {
+			auto addAction = [&](TouchAction action, const wstring& caption) {
 				AddButton(SRect(16, top, 432, top + 64), action, caption);
 				top += 76;
 			};
 			if (HasKnownTrap(mission, target))
-				addAction(TouchAction::Disarm, Text(L"Disarm trap", L"Обезвредить"));
+				addAction(TouchAction::Disarm, NDb::RemasterString("touch.disarm_trap"));
 			CObj<NWorld::CCmd> pickup = CStatePickItem::MakeTargetCommand(&mission, target);
 			CObj<NWorld::CCmd> use = CStateUse::MakeTargetCommand(target);
 			if (IsValid(pickup))
-				addAction(TouchAction::PickUp, Text(L"Pick up", L"Подобрать"));
+				addAction(TouchAction::PickUp, NDb::RemasterString("touch.pick_up"));
 			if (IsValid(use))
 			{
 				const auto* door = dynamic_cast<const NWorld::IWindowDoor*>(object);
 				if (door && door->IsOpen())
-					addAction(TouchAction::Close, Text(L"Close", L"Закрыть"));
+					addAction(TouchAction::Close, NDb::RemasterString("touch.close"));
 				else if (door)
-					addAction(TouchAction::Open, Text(L"Open", L"Открыть"));
+					addAction(TouchAction::Open, NDb::RemasterString("touch.open"));
 				else
-					addAction(TouchAction::Use, Text(L"Use", L"Использовать"));
+					addAction(TouchAction::Use, NDb::RemasterString("touch.use"));
 			}
 			if (buttons.empty())
 				return;
-			addAction(TouchAction::Cancel, Text(L"Cancel", L"Отмена"));
+			addAction(TouchAction::Cancel, NDb::RemasterString("touch.cancel"));
 			SetSize(SPoint(448, top + 4));
 		}
 		Center();

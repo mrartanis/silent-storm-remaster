@@ -26,6 +26,7 @@
 #include <future>
 #include <atomic>
 #include <stdexcept>
+#include "../DBFormat/RemasterStrings.h"
 
 namespace NGame {
 namespace {
@@ -42,48 +43,51 @@ unsigned ValidPort(const wstring& value) {
   unsigned port=0;for(wchar_t c:value){if(c<L'0'||c>L'9')return 0;port=port*10+c-L'0';}
   return port && port<=65535 ? port : 0;
 }
+}
 wstring NetworkStatusText(const string& message) {
-  if(message=="Invalid preparation settings")return L"\u0411\u043e\u0439\u0446\u043e\u0432: 1\u20136, \u0443\u0440\u043e\u0432\u0435\u043d\u044c \u0431\u043e\u0439\u0446\u043e\u0432: 1\u201320, \u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u0435: 1\u201314";
-  if(message=="Match already has two players")return L"\u041a \u043c\u0430\u0442\u0447\u0443 \u0443\u0436\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044b \u0434\u0432\u0430 \u0438\u0433\u0440\u043e\u043a\u0430.";
-  if(message=="Checking game data...")return L"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0438\u0433\u0440\u043e\u0432\u044b\u0445 \u0434\u0430\u043d\u043d\u044b\u0445...";
-  if(message=="Waiting for the second player")return L"\u041e\u0436\u0438\u0434\u0430\u043d\u0438\u0435 \u0432\u0442\u043e\u0440\u043e\u0433\u043e \u0438\u0433\u0440\u043e\u043a\u0430. \u00ab\u041d\u0430\u0437\u0430\u0434\u00bb \u2014 \u043e\u0442\u043c\u0435\u043d\u0430.";
-  if(message=="Connecting")return L"\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435...";
-  if(message=="Loading the match")return L"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043c\u0430\u0442\u0447\u0430...";
-  if(message=="Receiving the match")return L"\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u043c\u0430\u0442\u0447\u0430...";
-  if(message=="Connected")return L"\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043e";
-  if(message=="Player left")return L"\u0423\u0447\u0430\u0441\u0442\u043d\u0438\u043a \u0432\u044b\u0448\u0435\u043b \u0438\u0437 \u043c\u0430\u0442\u0447\u0430.";
-  if(message=="Other player disconnected")return L"\u0421\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u0441 \u0434\u0440\u0443\u0433\u0438\u043c \u0438\u0433\u0440\u043e\u043a\u043e\u043c \u043f\u043e\u0442\u0435\u0440\u044f\u043d\u043e.";
-  if(message=="Cancelled")return L"\u041e\u043f\u0435\u0440\u0430\u0446\u0438\u044f \u043e\u0442\u043c\u0435\u043d\u0435\u043d\u0430.";
-  if(message=="Draw")return L"\u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d: \u043d\u0438\u0447\u044c\u044f.";
-  if(message=="Host won")return L"\u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d: \u043f\u043e\u0431\u0435\u0434\u0438\u043b \u0445\u043e\u0441\u0442.";
-  if(message=="Client won")return L"\u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d: \u043f\u043e\u0431\u0435\u0434\u0438\u043b \u043a\u043b\u0438\u0435\u043d\u0442.";
-  if(message=="Different game builds")return L"\u0412\u0435\u0440\u0441\u0438\u0438 \u0438\u0433\u0440\u044b \u0440\u0430\u0437\u043b\u0438\u0447\u0430\u044e\u0442\u0441\u044f.";
-  if(message=="Different effective game data")return L"\u0418\u0433\u0440\u043e\u0432\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0440\u0430\u0437\u043b\u0438\u0447\u0430\u044e\u0442\u0441\u044f.";
-  if(message=="Incompatible network protocol")return L"\u041d\u0435\u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0441\u0435\u0442\u0435\u0432\u043e\u0433\u043e \u043f\u0440\u043e\u0442\u043e\u043a\u043e\u043b\u0430.";
-  if(message=="Host compatibility mismatch")return L"\u0412\u0435\u0440\u0441\u0438\u044f \u0438\u043b\u0438 \u0438\u0433\u0440\u043e\u0432\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0445\u043e\u0441\u0442\u0430 \u043d\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0430\u044e\u0442.";
-  if(message=="Connection refused")return L"\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c\u0441\u044f \u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 IP \u0438 \u043f\u043e\u0440\u0442.";
-  if(message=="Connection timed out")return L"\u0418\u0441\u0442\u0435\u043a\u043b\u043e \u0432\u0440\u0435\u043c\u044f \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 IP \u0438 \u043f\u043e\u0440\u0442.";
-  if(message=="Timed out waiting for the other player")return L"\u0414\u0440\u0443\u0433\u043e\u0439 \u0438\u0433\u0440\u043e\u043a \u043d\u0435 \u043e\u0442\u0432\u0435\u0442\u0438\u043b \u0432\u043e\u0432\u0440\u0435\u043c\u044f.";
-  if(message=="Cannot listen: port is unavailable")return L"\u041f\u043e\u0440\u0442 \u0437\u0430\u043d\u044f\u0442 \u0438\u043b\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d. \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043e\u0439 \u043f\u043e\u0440\u0442.";
-  if(message=="Enter a numeric IPv4 address and port 1..65535")return L"\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e\u0432\u043e\u0439 IPv4 \u0438 \u043f\u043e\u0440\u0442 \u043e\u0442 1 \u0434\u043e 65535.";
-  if(message=="Port must be between 1 and 65535")return L"\u041f\u043e\u0440\u0442 \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c \u043e\u0442 1 \u0434\u043e 65535.";
-  if(message=="Invalid port")return L"\u041d\u0435\u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0439 \u043f\u043e\u0440\u0442.";
-  if(message=="No random encounter maps available")return L"\u0412 \u0438\u0433\u0440\u043e\u0432\u044b\u0445 \u0434\u0430\u043d\u043d\u044b\u0445 \u043d\u0435\u0442 \u043a\u0430\u0440\u0442 \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u044b\u0445 \u0441\u0442\u043e\u043b\u043a\u043d\u043e\u0432\u0435\u043d\u0438\u0439.";
-  if(message=="Selected map is not a random encounter")return L"\u0412\u044b\u0431\u0440\u0430\u043d\u043d\u0430\u044f \u043a\u0430\u0440\u0442\u0430 \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u044b\u043c \u0441\u0442\u043e\u043b\u043a\u043d\u043e\u0432\u0435\u043d\u0438\u0435\u043c.";
+  if(message=="Invalid preparation settings")return NDb::RemasterString("network.soldiers_1_6_soldier_level");
+  if(message=="Match already has two players")return NDb::RemasterString("network.two_players_are_already_connected");
+  if(message=="Checking game data...")return NDb::RemasterString("network.checking_game_data");
+  if(message=="Waiting for the second player")return NDb::RemasterString("network.waiting_for_the_second_player");
+  if(message=="Connecting")return NDb::RemasterString("network.connecting");
+  if(message=="Loading the match")return NDb::RemasterString("network.loading_the_match");
+  if(message=="Receiving the match")return NDb::RemasterString("network.receiving_the_match_state");
+  if(message=="Connected")return NDb::RemasterString("network.connected");
+  if(message=="Player left")return NDb::RemasterString("network.a_player_left_the_match");
+  if(message=="Other player disconnected")return NDb::RemasterString("network.lost_connection_to_the_other");
+  if(message=="Cancelled")return NDb::RemasterString("network.cancelled");
+  if(message=="Draw")return NDb::RemasterString("network.match_over_draw");
+  if(message=="Host won")return NDb::RemasterString("network.match_over_the_host_won");
+  if(message=="Client won")return NDb::RemasterString("network.match_over_the_client_won");
+  if(message=="Different game builds")return NDb::RemasterString("network.the_game_versions_differ");
+  if(message=="Different effective game data")return NDb::RemasterString("network.the_game_data_differs");
+  if(message=="Incompatible network protocol")return NDb::RemasterString("network.incompatible_network_protocol_version");
+  if(message=="Host compatibility mismatch")return NDb::RemasterString("network.the_host_s_game_version");
+  if(message=="Connection refused")return NDb::RemasterString("network.could_not_connect_check_the");
+  if(message=="Connection timed out")return NDb::RemasterString("network.connection_timed_out_check_the");
+  if(message=="Timed out waiting for the other player")return NDb::RemasterString("network.the_other_player_did_not");
+  if(message=="Cannot listen: port is unavailable")return NDb::RemasterString("network.the_port_is_busy_or");
+  if(message=="Enter a numeric IPv4 address and port 1..65535")return NDb::RemasterString("network.enter_a_numeric_ipv4_address");
+  if(message=="Port must be between 1 and 65535")return NDb::RemasterString("network.the_port_must_be_between");
+  if(message=="Invalid port")return NDb::RemasterString("network.invalid_port");
+  if(message=="No random encounter maps available")return NDb::RemasterString("network.the_game_data_has_no");
+  if(message=="Selected map is not a random encounter")return NDb::RemasterString("network.the_selected_map_is_not");
   auto systemCode=message.rfind(" (OS ");
   if(systemCode!=std::string::npos && message.back()==')') {
     auto base=message.substr(0,systemCode), suffix=message.substr(systemCode);
     auto translated=NetworkStatusText(base);
     return translated+wstring(suffix.begin(),suffix.end());
   }
-  if(message=="Send failed")return L"\u041e\u0448\u0438\u0431\u043a\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438 \u0434\u0430\u043d\u043d\u044b\u0445. \u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d.";
-  if(message=="Receive failed")return L"\u041e\u0448\u0438\u0431\u043a\u0430 \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u044f \u0434\u0430\u043d\u043d\u044b\u0445. \u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d.";
-  if(message=="Connection closed")return L"\u0421\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e.";
-  if(message=="Network send queue overflow")return L"\u0414\u0440\u0443\u0433\u043e\u0439 \u0438\u0433\u0440\u043e\u043a \u043d\u0435 \u0443\u0441\u043f\u0435\u0432\u0430\u0435\u0442 \u043f\u043e\u043b\u0443\u0447\u0430\u0442\u044c \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435. \u041c\u0430\u0442\u0447 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043d.";
+  if(message=="Send failed")return NDb::RemasterString("network.failed_to_send_data_the");
+  if(message=="Receive failed")return NDb::RemasterString("network.failed_to_receive_data_the");
+  if(message=="Connection closed")return NDb::RemasterString("network.connection_closed");
+  if(message=="Network send queue overflow")return NDb::RemasterString("network.the_other_player_cannot_keep");
   return wstring(message.begin(),message.end());
 }
+wstring NetworkMainMenuCaption() {return NDb::RemasterString("network.main_menu_button");}
+namespace {
 const wchar_t* Font=L"<font face=System size=20pt color=white>";
-const wchar_t* Caption=L"\u0421\u0435\u0442\u0435\u0432\u0430\u044f \u0438\u0433\u0440\u0430";
+wstring Caption() {return NDb::RemasterString("network.title");}
 void SetNetworkButtonCaption(NUI::CHoverButton* button,const wstring& caption) {
   const wchar_t* fonts[]={Font,L"<font face=System size=20pt color=yellow>",L"<font face=System size=20pt color=gray>"};
   for(int state=0;state<3;++state)
@@ -143,8 +147,8 @@ class NetworkControls:public NUI::CWindow {
       text->SetStyle(STYLE_TRANSPARENT,true);
       text->SetText(wstring(Font)+value);return text;
     };
-    label("title",260,70,500,Caption);
-    label("ip_label",260,145,180,L"IP (IPv4)");label("port_label",260,200,180,L"\u041f\u043e\u0440\u0442");
+    label("title",260,70,500,Caption());
+    label("ip_label",260,145,180,L"IP (IPv4)");label("port_label",260,200,180,NDb::RemasterString("network.port"));
     address=new CEdit(SWindowInfo(this,SPoint(465,145),SPoint(300,50),"net_address"));
     address->SetTextFormat(Font);address->SetEditSize(15);address->SetText(NGlobal::GetVar("net_address",wstring(L"127.0.0.1")).GetString());
     port=new CEdit(SWindowInfo(this,SPoint(465,200),SPoint(160,50),"net_port"));
@@ -155,36 +159,36 @@ class NetworkControls:public NUI::CWindow {
       b->AddTextState(CHoverButton::STATE_HOVER,L"<font face=System size=20pt color=yellow>"+caption);
       b->AddTextState(CHoverButton::STATE_DISABLED,L"<font face=System size=20pt color=gray>"+caption);return b;
     };
-    label("map_label",260,255,520,L"\u041a\u0430\u0440\u0442\u0430 \u043f\u0440\u0438 \u0441\u043e\u0437\u0434\u0430\u043d\u0438\u0438 \u043c\u0430\u0442\u0447\u0430");
+    label("map_label",260,255,520,NDb::RemasterString("network.map_for_a_new_match"));
     previousMap=button("net_map_previous",145,295,60,L"<");
     nextMap=button("net_map_next",825,295,60,L">");
     mapName=label("net_map",230,310,565,L"");
     mapPicker=button("net_map_list",230,295,565,L"");
     maps=S2Net::GetNetworkEncounterMaps();UpdateMapName();
-    preparation=button("net_preparation",145,360,300,L"\u041d\u0430 \u0431\u0430\u0437\u0435");
-    auto number=[&](const char* id,int x,int y,const wchar_t* caption,int initial) {
+    preparation=button("net_preparation",145,360,300,NDb::RemasterString("network.at_base"));
+    auto number=[&](const char* id,int x,int y,const wstring& caption,int initial) {
       label((string(id)+"_label").c_str(),x,y,420,caption);
       auto* edit=new CEdit(SWindowInfo(this,SPoint(700,y),SPoint(90,45),id));edit->SetTextFormat(Font);edit->SetMode(CEdit::NUMERIC);edit->SetEditSize(2);edit->SetText(std::to_wstring(initial));return edit;
     };
-    squadSize=number("net_squad_size",465,365,L"\u0411\u043e\u0439\u0446\u043e\u0432 (1\u20136)",6);
-    startingLevel=number("net_starting_level",145,425,L"\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u0431\u043e\u0439\u0446\u043e\u0432 (1\u201320)",1);
-    supplyLevel=number("net_supply_level",145,480,L"\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u044f (1\u201314)",1);
+    squadSize=number("net_squad_size",465,365,NDb::RemasterString("network.soldiers_1_6"),6);
+    startingLevel=number("net_starting_level",145,425,NDb::RemasterString("network.soldier_level_1_20"),1);
+    supplyLevel=number("net_supply_level",145,480,NDb::RemasterString("network.supply_level_1_14"),1);
     for(int row=0;row<3;++row) {
       const char* id=row==0?"net_squad_size":row==1?"net_starting_level":"net_supply_level";
       const int y=row==0?365:row==1?425:480;
       for(int sign=0;sign<2;++sign)button((string(id)+(sign?"_more":"_less")).c_str(),800+42*sign,y,38,sign?L"+":L"-")->SetSize(SPoint(38,45));
     }
 
-    create=button("net_create",145,550,230,L"\u0421\u043e\u0437\u0434\u0430\u0442\u044c");
-    connect=button("net_connect",395,550,230,L"\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c\u0441\u044f");
-    back=button("net_back",645,550,230,L"\u041d\u0430\u0437\u0430\u0434");
+    create=button("net_create",145,550,230,NDb::RemasterString("network.create"));
+    connect=button("net_connect",395,550,230,NDb::RemasterString("network.connect"));
+    back=button("net_back",645,550,230,NDb::RemasterString("network.back"));
     status=label("net_status",145,640,740,L"");
     for(int row=0;row<MapsPerPage;++row) {
       mapRows[row]=button(("net_map_pick_"+std::to_string(row)).c_str(),145,210+26*row,740,L"");
       mapRows[row]->SetSize(SPoint(740,26));
     }
     previousPage=button("net_map_page_previous",145,660,230,L"<");
-    closeList=button("net_map_close",395,660,230,L"\u0417\u0430\u043a\u0440\u044b\u0442\u044c");
+    closeList=button("net_map_close",395,660,230,NDb::RemasterString("network.close"));
     nextPage=button("net_map_page_next",645,660,230,L">");
     ShowMapList(false);
   }
@@ -198,7 +202,7 @@ class NetworkControls:public NUI::CWindow {
     for(auto* control:{previousPage.GetPtr(),nextPage.GetPtr(),closeList.GetPtr()})control->ShowWindow(open?NUI::SWTYPE_SHOW:NUI::SWTYPE_HIDE);
   }
   void UpdateMapName() {mapName->SetText(wstring(Font)+MapCaption());}
-  wstring MapCaption() const {return maps.empty()?L"\u041d\u0435\u0442 \u043a\u0430\u0440\u0442 \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u044b\u0445 \u0441\u0442\u043e\u043b\u043a\u043d\u043e\u0432\u0435\u043d\u0438\u0439":maps[selectedMap].name+L" ("+std::to_wstring(selectedMap+1)+L"/"+std::to_wstring(maps.size())+L")";}
+  wstring MapCaption() const {return maps.empty()?NDb::RemasterString("network.no_random_encounter_maps"):maps[selectedMap].name+L" ("+std::to_wstring(selectedMap+1)+L"/"+std::to_wstring(maps.size())+L")";}
   int SelectedVariant() const {return maps.empty()?0:maps[selectedMap].variantID;}
   bool SelectVariant(int id) {
     for(size_t i=0;i<maps.size();++i)if(maps[i].variantID==id){selectedMap=i;UpdateMapName();return true;}
@@ -306,14 +310,14 @@ class NetworkControls:public NUI::CWindow {
       };
       if(mapList) {
         frame(previousPage);frame(nextPage);frame(closeList);
-        text(GetChildByID("title"),L"\u0412\u044b\u0431\u043e\u0440 \u043a\u0430\u0440\u0442\u044b ("+std::to_wstring(mapPage+1)+L"/"+std::to_wstring((maps.size()+MapsPerPage-1)/MapsPerPage)+L")",0,white);
+        text(GetChildByID("title"),NDb::RemasterString("network.choose_a_map")+std::to_wstring(mapPage+1)+L"/"+std::to_wstring((maps.size()+MapsPerPage-1)/MapsPerPage)+L")",0,white);
         for(int row=0;row<MapsPerPage;++row) {
           const size_t index=mapPage*MapsPerPage+row;if(index>=maps.size())break;
           text(mapRows[row],maps[index].name,0,index==selectedMap || mapRows[row]->IsMouseCover()?yellow:white);
         }
         text(previousPage,L"<",18,previousPage->IsMouseCover()?yellow:white);
         text(nextPage,L">",18,nextPage->IsMouseCover()?yellow:white);
-        text(closeList,L"\u0417\u0430\u043a\u0440\u044b\u0442\u044c",18,closeList->IsMouseCover()?yellow:white);
+        text(closeList,NDb::RemasterString("network.close"),18,closeList->IsMouseCover()?yellow:white);
       } else {
       for(auto* control:{create.GetPtr(),connect.GetPtr(),back.GetPtr(),previousMap.GetPtr(),nextMap.GetPtr(),mapPicker.GetPtr()})frame(control);
       frame(preparation,useBase);
@@ -321,23 +325,23 @@ class NetworkControls:public NUI::CWindow {
       for(const char* id:{"net_squad_size","net_starting_level","net_supply_level"})for(const char* suffix:{"_less","_more"}) {
         auto* control=GetChildByID(string(id)+suffix);frame(control);text(control,suffix==string("_more")?L"+":L"-",8,NetworkHover(control)?yellow:white);
       }
-      text(GetChildByID("title"),Caption,0,white);text(GetChildByID("ip_label"),L"IP (IPv4)",0,white);
-      text(GetChildByID("port_label"),L"\u041f\u043e\u0440\u0442",0,white);
+      text(GetChildByID("title"),Caption(),0,white);text(GetChildByID("ip_label"),L"IP (IPv4)",0,white);
+      text(GetChildByID("port_label"),NDb::RemasterString("network.port"),0,white);
       text(address,address->GetText(),0,white,address->IsActive()?address->GetCursorPosition():-1);
       text(port,port->GetText(),0,white,port->IsActive()?port->GetCursorPosition():-1);
-      text(GetChildByID("map_label"),L"\u041a\u0430\u0440\u0442\u0430 \u043f\u0440\u0438 \u0441\u043e\u0437\u0434\u0430\u043d\u0438\u0438 \u043c\u0430\u0442\u0447\u0430",0,white);
+      text(GetChildByID("map_label"),NDb::RemasterString("network.map_for_a_new_match"),0,white);
       text(mapName,MapCaption(),0,mapPicker->IsMouseCover()?yellow:white);
-      auto button=[&](NUI::CHoverButton* control,const wchar_t* caption) {text(control,caption,18,
+      auto button=[&](NUI::CHoverButton* control,const wstring& caption) {text(control,caption,18,
           !control->GetStyle(NUI::STYLE_ENABLED)?gray:control->IsMouseCover()?yellow:white);};
-      button(create,L"\u0421\u043e\u0437\u0434\u0430\u0442\u044c");
-      button(connect,L"\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c\u0441\u044f");
-      button(back,L"\u041d\u0430\u0437\u0430\u0434");text(status,NetworkStatusText(displayedStatus),0,white);
+      button(create,NDb::RemasterString("network.create"));
+      button(connect,NDb::RemasterString("network.connect"));
+      button(back,NDb::RemasterString("network.back"));text(status,NetworkStatusText(displayedStatus),0,white);
       button(previousMap,L"<");button(nextMap,L">");
-      button(preparation,useBase?L"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430: \u043d\u0430 \u0431\u0430\u0437\u0435":L"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430: \u0431\u044b\u0441\u0442\u0440\u044b\u0439 \u0431\u043e\u0439");
+      button(preparation,useBase?NDb::RemasterString("network.preparation_at_base"):NDb::RemasterString("network.preparation_quick_battle"));
       for(auto* edit:{squadSize.GetPtr(),startingLevel.GetPtr(),supplyLevel.GetPtr()})text(edit,edit->GetText(),0,useBase?white:gray,edit->IsActive()?edit->GetCursorPosition():-1);
-      text(GetChildByID("net_squad_size_label"),L"\u0411\u043e\u0439\u0446\u043e\u0432 (1\u20136)",0,white);
-      text(GetChildByID("net_starting_level_label"),L"\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u0431\u043e\u0439\u0446\u043e\u0432 (1\u201320)",0,white);
-      text(GetChildByID("net_supply_level_label"),L"\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u044f (1\u201314)",0,white);
+      text(GetChildByID("net_squad_size_label"),NDb::RemasterString("network.soldiers_1_6"),0,white);
+      text(GetChildByID("net_starting_level_label"),NDb::RemasterString("network.soldier_level_1_20"),0,white);
+      text(GetChildByID("net_supply_level_label"),NDb::RemasterString("network.supply_level_1_14"),0,white);
       }
       canvasKey=key;
     }
@@ -491,10 +495,10 @@ class PreparationControls:public NUI::CWindow {
   PreparationControls(CMission* m,std::shared_ptr<S2Net::NetworkWorld> w,std::shared_ptr<S2Net::NetworkSession> s):
     CWindow(NUI::SWindowInfo(m->GetInterface(),NUI::SPoint(0,60),NUI::SPoint(1024,380),"net_base_controls")),mission(m),world(w),session(s) {
     using namespace NUI;
-    auto button=[&](const string& id,int x,int y,int width,const wchar_t* value){auto* b=new CHoverButton(SWindowInfo(this,SPoint(x,y),SPoint(width,38),id));for(int state=0;state<3;++state)b->AddTextState(state,wstring(Font)+value);return b;};
+    auto button=[&](const string& id,int x,int y,int width,const wstring& value){auto* b=new CHoverButton(SWindowInfo(this,SPoint(x,y),SPoint(width,38),id));for(int state=0;state<3;++state)b->AddTextState(state,wstring(Font)+value);return b;};
     info=new CText(SWindowInfo(this,SPoint(20,0),SPoint(984,35),"net_base_status"));
     info->SetStyle(STYLE_TRANSPARENT,true);
-    roster=button("net_base_roster",20,36,200,L"\u0411\u043e\u0439\u0446\u044b");store=button("net_base_store",235,36,260,L"\u0421\u043a\u043b\u0430\u0434 \u0438 \u0438\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u044c");ready=button("net_base_ready",780,36,224,L"\u0413\u043e\u0442\u043e\u0432 / \u043d\u0435 \u0433\u043e\u0442\u043e\u0432");
+    roster=button("net_base_roster",20,36,200,NDb::RemasterString("network.soldiers"));store=button("net_base_store",235,36,260,NDb::RemasterString("network.store_and_inventory"));ready=button("net_base_ready",780,36,224,NDb::RemasterString("network.ready_not_ready"));
     for(int i=0;i<world->Preset().squadSize;++i) {
       previous[i]=button("net_recruit_previous_"+std::to_string(i),20,82+42*i,40,L"");
       next[i]=button("net_recruit_next_"+std::to_string(i),430,82+42*i,40,L"");
@@ -541,10 +545,10 @@ class PreparationControls:public NUI::CWindow {
     const unsigned slot=session->LocalSlot();
     const int readyState=world->IsReady(slot)?1:0;
     if(displayedReady!=readyState) {
-      SetNetworkButtonCaption(ready,readyState?L"\u0413\u043e\u0442\u043e\u0432! \u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c":L"\u0413\u043e\u0442\u043e\u0432");displayedReady=readyState;
+      SetNetworkButtonCaption(ready,readyState?NDb::RemasterString("network.ready_cancel"):NDb::RemasterString("network.ready"));displayedReady=readyState;
     }
-    info->SetText(wstring(Font)+L"\u0411\u0430\u0437\u0430 \u00b7 \u0421\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u0435 "+std::to_wstring(world->Preset().supplyLevel)+L" \u00b7 \u0411\u043e\u0439\u0446\u044b \u0443\u0440. "+std::to_wstring(world->Preset().startingLevel)+
-      (world->IsReady(slot)?L" \u00b7 \u0412\u044b \u0433\u043e\u0442\u043e\u0432\u044b":L" \u00b7 \u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430")+(world->IsReady(1-slot)?L" \u00b7 \u0421\u043e\u043f\u0435\u0440\u043d\u0438\u043a \u0433\u043e\u0442\u043e\u0432":L" \u00b7 \u0421\u043e\u043f\u0435\u0440\u043d\u0438\u043a \u0433\u043e\u0442\u043e\u0432\u0438\u0442\u0441\u044f"));
+    info->SetText(wstring(Font)+NDb::RemasterString("network.base_supply")+std::to_wstring(world->Preset().supplyLevel)+NDb::RemasterString("network.soldier_level")+std::to_wstring(world->Preset().startingLevel)+
+      (world->IsReady(slot)?NDb::RemasterString("network.you_are_ready"):NDb::RemasterString("network.preparing"))+(world->IsReady(1-slot)?NDb::RemasterString("network.opponent_ready"):NDb::RemasterString("network.opponent_preparing")));
     const auto& units=world->Match().game->players[slot]->mercs;
     for(size_t i=0;i<units.size();++i) {
       wstring caption=units[i]->GetPers()->pClass->pToolTip?units[i]->GetPers()->pClass->pToolTip->szStr:L"";
@@ -552,7 +556,7 @@ class PreparationControls:public NUI::CWindow {
       wstring plain;bool tag=false;for(wchar_t c:caption){if(c==L'<')tag=true;else if(c==L'>')tag=false;else if(!tag && c!=L'\n' && c!=L'\r')plain+=c;}
       crew[i]->SetText(wstring(L"<font face=System size=16pt color=white>")+std::to_wstring(i+1)+L". "+units[i]->GetName()+L" \u00b7 "+plain);
     }
-    if(starting)info->SetText(wstring(Font)+L"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u043c\u0430\u0442\u0447\u0430. \u041e\u0436\u0438\u0434\u0430\u0439\u0442\u0435...");
+    if(starting)info->SetText(wstring(Font)+NDb::RemasterString("network.preparing_the_match_please_wait"));
     DrawNetworkFrame(roster,view,rosterOpen);DrawNetworkFrame(store,view);DrawNetworkFrame(ready,view,readyState!=0);
     if(rosterOpen)for(size_t i=0;i<units.size();++i) {DrawNetworkFrame(crew[i],view);DrawNetworkFrame(previous[i],view,false,-1);DrawNetworkFrame(next[i],view,false,1);}
     CWindow::Draw(time,view);
@@ -569,24 +573,24 @@ class NetworkMatchMenu:public NUI::CWindow {
   NetworkMatchMenu(CMission* mission,std::shared_ptr<S2Net::NetworkSession> s):
     CWindow(NUI::SWindowInfo(mission->GetInterface(),NUI::SPoint(0,0),NUI::SPoint(1024,768),"net_match_menu",NUI::STYLE_ENABLED|NUI::STYLE_TOPMOST)),session(s) {
     using namespace NUI;
-    auto button=[&](const char* id,int y,const wchar_t* caption) {
+    auto button=[&](const char* id,int y,const wstring& caption) {
       auto* result=new CHoverButton(SWindowInfo(this,SPoint(342,y),SPoint(340,60),id));
       for(int state=0;state<3;++state)result->AddTextState(state,wstring(Font)+caption);
       return result;
     };
-    resume=button("net_match_resume",290,L"\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c");
-    leave=button("net_match_leave",370,L"\u0412\u044b\u0439\u0442\u0438 \u0438\u0437 \u043c\u0430\u0442\u0447\u0430");
+    resume=button("net_match_resume",290,NDb::RemasterString("network.resume"));
+    leave=button("net_match_leave",370,NDb::RemasterString("network.leave_match"));
   }
   bool ProcessMessage(const NUI::SEvent& event) override {
     if(event.nEvent==NUI::EVENT_NOTIFY) {
       if(event.szID=="net_match_toggle") {
-        confirming=false;SetNetworkButtonCaption(leave,L"\u0412\u044b\u0439\u0442\u0438 \u0438\u0437 \u043c\u0430\u0442\u0447\u0430");
+        confirming=false;SetNetworkButtonCaption(leave,NDb::RemasterString("network.leave_match"));
         ShowWindow(GetStyle(NUI::STYLE_VISIBLE)?NUI::SWTYPE_HIDE:NUI::SWTYPE_SHOW);return true;
       }
       if(event.szID=="net_match_resume") {ShowWindow(NUI::SWTYPE_HIDE);return true;}
       if(event.szID=="net_match_leave") {
         if(confirming)session->Finish("Player left");
-        else {confirming=true;SetNetworkButtonCaption(leave,L"\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c \u0432\u044b\u0445\u043e\u0434");}
+        else {confirming=true;SetNetworkButtonCaption(leave,NDb::RemasterString("network.confirm_leaving"));}
         return true;
       }
     }

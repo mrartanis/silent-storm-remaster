@@ -39,6 +39,7 @@
 #include "UICommCtrls.h"		// NUI::CTextFrame -- the retail unit-hover tooltip window ("enemyToolTip")
 #include "UIInterface.h"		// NUI::CInterface / CWindow ScreenToClient
 #include "RPGUnitInfo.h"		// NRPG::SUnitInfo (feeds SEnemyInfo)
+#include "../DBFormat/RemasterStrings.h"
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // CSelectionWindow
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -217,7 +218,7 @@ static void MakeCursorString( IMission *pMission, const SActionInfo &sInfo, wstr
 	if ( !pMission->IsRealTime() )
 	{
 		if(sInfo.eResult==NWorld::UCR_PENDING) {
-			*pRes+=L"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430...";
+			*pRes+=NDb::RemasterString("cursor.checking");
 			return;
 		}
 		*pRes += NUI::GetDBString( 19808 );					// "AP: "

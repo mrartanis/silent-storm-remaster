@@ -1,0 +1,218 @@
+id	key	en	ru
+1900000001	options.off	Off	Выкл.
+1900000002	options.on	On	Вкл.
+1900000003	options.resolution	RESOLUTION	РАЗРЕШЕНИЕ
+1900000004	options.window_mode	WINDOW MODE	РЕЖИМ ОКНА
+1900000005	options.hd_textures	HD TEXTURES	HD ТЕКСТУРЫ
+1900000006	options.render_scale	RENDER SCALE	РЕНДЕРИНГ
+1900000007	options.graphics	GRAPHICS	ГРАФИКА
+1900000008	options.anisotropy	ANISOTROPY	АНИЗОТРОПИЯ
+1900000009	options.antialiasing	ANTIALIASING	СГЛАЖИВАНИЕ
+1900000010	options.show_fps	SHOW FPS	ПОКАЗАТЬ FPS
+1900000011	options.window	Window	Окно
+1900000012	options.fullscreen	Fullscreen	Полный экран
+1900000013	options.borderless	Borderless	Без рамки
+1900000014	options.very_low	Very low	Очень низкая
+1900000015	options.low	Low	Низкая
+1900000016	options.medium	Medium	Средняя
+1900000017	options.high	High	Высокая
+1900000018	options.maximum	Maximum	Максимум
+1900000019	options.convenience	CONVENIENCE	УДОБСТВА
+1900000020	compare.compared_with	Compared with 	Сравнение с 
+1900000021	compare.damage	Damage	Урон
+1900000022	compare.range	Range	Дальность
+1900000023	compare.base_shot_ap	Base shot AP	Базовые ОД
+1900000024	compare.penetration	Penetration	Пробитие
+1900000025	compare.recoil	Recoil	Отдача
+1900000026	compare.familiarity	Familiarity	Привычка
+1900000027	compare.compatible_rounds_carried	Compatible rounds carried: %d	Подходящих патронов с собой: %d
+1900000028	compare.estimated_damage_ap_exposed_target	Estimated damage/AP, exposed target:	Оценка урона/ОД по открытой цели:
+1900000029	compare.snap_aimed_no_cover_or	Snap / aimed; no cover or armor.	Навскидку / прицельно; без укрытий и брони.
+1900000030	compare.hold_shift_for_details	Hold Shift for details	Удерживайте Shift для подробностей
+1900000031	panels.keep_this_display_mode_reverting	Keep this display mode?<br>Reverting in %d seconds.	Сохранить выбранный режим?<br>Возврат через %d сек.
+1900000032	panels.keep_enter	KEEP (ENTER)	СОХРАНИТЬ (ENTER)
+1900000033	panels.revert_escape	REVERT (ESCAPE)	ВЕРНУТЬ (ESCAPE)
+1900000034	panels.soldier	Soldier 	Боец 
+1900000035	panels.mouse_wheel	Mouse wheel	Колесо мыши
+1900000036	panels.mouse_horizontal	Mouse horizontal	Мышь по горизонтали
+1900000037	panels.mouse_vertical	Mouse vertical	Мышь по вертикали
+1900000038	panels.left_mouse	Left mouse	ЛКМ
+1900000039	panels.right_mouse	Right mouse	ПКМ
+1900000040	panels.middle_mouse	Middle mouse	Средняя кнопка мыши
+1900000041	panels.convenience	Convenience	Удобства
+1900000042	panels.on	: on	: вкл.
+1900000043	panels.off	: off	: выкл.
+1900000044	panels.other_turns	Other turns: %ls	Чужие ходы: %ls
+1900000045	panels.normal_speed	normal speed	обычная скорость
+1900000046	panels.single_player_turn_based_play	Single-player turn-based play only.	Только одиночная пошаговая игра.
+1900000047	panels.keyboard_reference_button	Keyboard reference…	Клавиши управления…
+1900000048	panels.close	Close	Закрыть
+1900000049	panels.keyboard_reference_title	Keyboard reference — %d/%d	Клавиши управления — %d/%d
+1900000050	panels.shows_the_current_key_bindings	Shows the current key bindings.	Показаны текущие назначения клавиш.
+1900000051	panels.previous_page	Previous page	Предыдущая страница
+1900000052	panels.next_page	Next page	Следующая страница
+1900000053	panels.close_esc_f1	Close (Esc / F1)	Закрыть (Esc / F1)
+1900000054	keys.attack	Attack	Атаковать
+1900000055	keys.move	Move	Перемещение
+1900000056	keys.firstaid	First aid	Первая помощь
+1900000057	keys.usetool	Use tool	Использовать инструмент
+1900000058	keys.setmine	Set mine	Установить мину
+1900000059	keys.dropcorpse	Drop carried body	Положить переносимое тело
+1900000060	keys.showitems	Highlight items	Подсветить предметы
+1900000061	keys.show_info	Show information	Показать информацию
+1900000062	keys.hide	Hide	Скрытность
+1900000063	keys.focus_unit	Focus soldier	Камера на бойца
+1900000064	keys.center	Center camera	Центрировать камеру
+1900000065	keys.character	Character sheet	Характеристики бойца
+1900000066	keys.clues	Clues	Улики
+1900000067	keys.objectives	Objectives	Цели задания
+1900000068	keys.nextenemy	Next enemy	Следующий противник
+1900000069	keys.slot_next	Switch held item	Сменить предмет в руках
+1900000070	keys.gamemenu	Game menu	Игровое меню
+1900000071	keys.loadmenu	Load game	Загрузить игру
+1900000072	keys.pose_crawl	Prone	Лечь
+1900000073	keys.pose_crouch	Crouch	Присесть
+1900000074	keys.pose_normal	Stand	Встать
+1900000075	keys.pose_run	Run	Бежать
+1900000076	keys.pose_strafe	Strafe	Двигаться боком
+1900000077	keys.select_all	Select all	Выбрать всех
+1900000078	keys.select_all_units	Select all soldiers	Выбрать всех бойцов
+1900000079	keys.deselect	Clear selection	Снять выделение
+1900000080	keys.continue	Continue	Продолжить
+1900000081	keys.skip	Skip	Пропустить
+1900000082	keys.skipScript	Skip scene	Пропустить сцену
+1900000083	keys.skipScriptPart	Skip scene part	Пропустить часть сцены
+1900000084	keys.floor_slider	Change visible floor	Изменить видимый этаж
+1900000085	keys.unit_rotate	Turn soldier	Повернуть бойца
+1900000086	keys.cursor_x	Pointer horizontal	Указатель по горизонтали
+1900000087	keys.cursor_y	Pointer vertical	Указатель по вертикали
+1900000088	keys.scroll	Scroll	Прокрутка
+1900000089	keys.leftbutton_down	Select / act	Выбрать / выполнить
+1900000090	keys.rightbutton_down	Alternate action	Дополнительное действие
+1900000091	keys.hero_next	Next soldier	Следующий боец
+1900000092	keys.hero_prev	Previous soldier	Предыдущий боец
+1900000093	keys.endofturn	End turn	Завершить ход
+1900000094	keys.startofturn	Start turn	Начать ход
+1900000095	keys.inventory	Inventory	Инвентарь
+1900000096	keys.pause	Pause	Пауза
+1900000097	keys.next_floor	Floor up	Этаж выше
+1900000098	keys.prev_floor	Floor down	Этаж ниже
+1900000099	keys.hitlocation_head	Aim at head	Целиться в голову
+1900000100	keys.hitlocation_body	Aim at torso	Целиться в корпус
+1900000101	keys.hitlocation_larm	Aim at left arm	Целиться в левую руку
+1900000102	keys.hitlocation_rarm	Aim at right arm	Целиться в правую руку
+1900000103	keys.hitlocation_lleg	Aim at left leg	Целиться в левую ногу
+1900000104	keys.hitlocation_rleg	Aim at right leg	Целиться в правую ногу
+1900000105	keys.weapon_reload	Reload	Перезарядить
+1900000106	keys.weapon_snapshot	Snap shot	Выстрел навскидку
+1900000107	keys.weapon_aimedshot	Aimed shot	Прицельный выстрел
+1900000108	keys.weapon_carefulshot	Careful shot	Точный выстрел
+1900000109	keys.weapon_shortburst	Short burst	Короткая очередь
+1900000110	keys.weapon_longburst	Long burst	Длинная очередь
+1900000111	keys.weapon_snipeshot	Sniping	Снайперский выстрел
+1900000112	keys.weapon_prevmode	Previous fire mode	Предыдущий режим огня
+1900000113	keys.weapon_nextmode	Next fire mode	Следующий режим огня
+1900000114	keys.save	Quick save	Быстрое сохранение
+1900000115	keys.load	Quick load	Быстрая загрузка
+1900000116	keys.savemenu	Save game	Сохранить игру
+1900000117	keys.camera_zoom	Camera zoom	Приближение камеры
+1900000118	keys.camera_forward	Camera forward/back	Камера вперёд/назад
+1900000119	keys.camera_strafe	Camera left/right	Камера влево/вправо
+1900000120	keys.camera_rotate	Rotate camera	Вращение камеры
+1900000121	keys.camera_pitch	Camera tilt	Наклон камеры
+1900000122	keys.confirm	Confirm	Подтвердить
+1900000123	keys.camera_fps_pitch	First-person camera tilt	Наклон камеры от первого лица
+1900000124	keys.camera_fps_rotate	First-person camera rotation	Поворот камеры от первого лица
+1900000125	keys.cancel	Cancel / close	Отмена / закрыть
+1900000126	keys.exitgame	Quit	Выход
+1900000127	keys.console	Console	Консоль
+1900000128	keys.screenshot	Screenshot	Снимок экрана
+1900000129	keys.showfps	Show FPS	Показать FPS
+1900000130	panels.compare_weapons	Compare weapons	Сравнение оружия
+1900000131	panels.f1_keyboard_reference	F1 keyboard reference	Справка по клавишам F1
+1900000132	panels.command_digits_as_numpad	Command + digits as numpad	Command + цифры вместо numpad
+1900000133	touch.ap_suffix	 AP	 ОД
+1900000134	touch.no_ap	— AP	— ОД
+1900000135	touch.hit_chance	Hit chance  	Попадание  
+1900000136	touch.locked	  ·  Locked	  ·  Заперто
+1900000137	touch.aim_point	Aim point	Точка прицеливания
+1900000138	touch.head	Head	Голова
+1900000139	touch.torso	Torso	Корпус
+1900000140	touch.r_arm	R. arm	П. рука
+1900000141	touch.l_arm	L. arm	Л. рука
+1900000142	touch.r_leg	R. leg	П. нога
+1900000143	touch.l_leg	L. leg	Л. нога
+1900000144	touch.fire	Fire	Огонь
+1900000145	touch.cancel	Cancel	Отмена
+1900000146	touch.actions	Actions	Действия
+1900000147	touch.disarm_trap	Disarm trap	Обезвредить
+1900000148	touch.pick_up	Pick up	Подобрать
+1900000149	touch.close	Close	Закрыть
+1900000150	touch.open	Open	Открыть
+1900000151	touch.use	Use	Использовать
+1900000152	network.soldiers_1_6_soldier_level	Soldiers: 1–6, soldier level: 1–20, supply: 1–14	Бойцов: 1–6, уровень бойцов: 1–20, снабжение: 1–14
+1900000153	network.two_players_are_already_connected	Two players are already connected to this match.	К матчу уже подключены два игрока.
+1900000154	network.checking_game_data	Checking game data...	Проверка игровых данных...
+1900000155	network.waiting_for_the_second_player	Waiting for the second player. Select Back to cancel.	Ожидание второго игрока. «Назад» — отмена.
+1900000156	network.connecting	Connecting...	Подключение...
+1900000157	network.loading_the_match	Loading the match...	Загрузка матча...
+1900000158	network.receiving_the_match_state	Receiving the match state...	Получение состояния матча...
+1900000159	network.connected	Connected	Подключено
+1900000160	network.a_player_left_the_match	A player left the match.	Участник вышел из матча.
+1900000161	network.lost_connection_to_the_other	Lost connection to the other player.	Соединение с другим игроком потеряно.
+1900000162	network.cancelled	Cancelled.	Операция отменена.
+1900000163	network.match_over_draw	Match over: draw.	Матч завершён: ничья.
+1900000164	network.match_over_the_host_won	Match over: the host won.	Матч завершён: победил хост.
+1900000165	network.match_over_the_client_won	Match over: the client won.	Матч завершён: победил клиент.
+1900000166	network.the_game_versions_differ	The game versions differ.	Версии игры различаются.
+1900000167	network.the_game_data_differs	The game data differs.	Игровые данные различаются.
+1900000168	network.incompatible_network_protocol_version	Incompatible network protocol version.	Несовместимая версия сетевого протокола.
+1900000169	network.the_host_s_game_version	The host's game version or data does not match.	Версия или игровые данные хоста не совпадают.
+1900000170	network.could_not_connect_check_the	Could not connect. Check the IP address and port.	Подключиться не удалось. Проверьте IP и порт.
+1900000171	network.connection_timed_out_check_the	Connection timed out. Check the IP address and port.	Истекло время подключения. Проверьте IP и порт.
+1900000172	network.the_other_player_did_not	The other player did not respond in time.	Другой игрок не ответил вовремя.
+1900000173	network.the_port_is_busy_or	The port is busy or unavailable. Choose another port.	Порт занят или недоступен. Выберите другой порт.
+1900000174	network.enter_a_numeric_ipv4_address	Enter a numeric IPv4 address and a port from 1 to 65535.	Введите числовой IPv4 и порт от 1 до 65535.
+1900000175	network.the_port_must_be_between	The port must be between 1 and 65535.	Порт должен быть от 1 до 65535.
+1900000176	network.invalid_port	Invalid port.	Некорректный порт.
+1900000177	network.the_game_data_has_no	The game data has no random encounter maps.	В игровых данных нет карт случайных столкновений.
+1900000178	network.the_selected_map_is_not	The selected map is not a random encounter.	Выбранная карта не является случайным столкновением.
+1900000179	network.failed_to_send_data_the	Failed to send data. The match has ended.	Ошибка отправки данных. Матч завершён.
+1900000180	network.failed_to_receive_data_the	Failed to receive data. The match has ended.	Ошибка получения данных. Матч завершён.
+1900000181	network.connection_closed	Connection closed.	Соединение закрыто.
+1900000182	network.the_other_player_cannot_keep	The other player cannot keep up with the match state. The match has ended.	Другой игрок не успевает получать состояние. Матч завершён.
+1900000183	network.main_menu_button	NETWORK GAME	Сетевая игра
+1900000184	network.title	Network Game	Сетевая игра
+1900000185	network.port	Port	Порт
+1900000186	network.map_for_a_new_match	Map for a new match	Карта при создании матча
+1900000187	network.at_base	At base	На базе
+1900000188	network.soldiers_1_6	Soldiers (1–6)	Бойцов (1–6)
+1900000189	network.soldier_level_1_20	Soldier level (1–20)	Уровень бойцов (1–20)
+1900000190	network.supply_level_1_14	Supply level (1–14)	Уровень снабжения (1–14)
+1900000191	network.create	Create	Создать
+1900000192	network.connect	Connect	Подключиться
+1900000193	network.back	Back	Назад
+1900000194	network.close	Close	Закрыть
+1900000195	network.no_random_encounter_maps	No random encounter maps	Нет карт случайных столкновений
+1900000196	network.choose_a_map	Choose a map (	Выбор карты (
+1900000197	network.preparation_at_base	Preparation: at base	Подготовка: на базе
+1900000198	network.preparation_quick_battle	Preparation: quick battle	Подготовка: быстрый бой
+1900000199	network.soldiers	Soldiers	Бойцы
+1900000200	network.store_and_inventory	Store and inventory	Склад и инвентарь
+1900000201	network.ready_not_ready	Ready / not ready	Готов / не готов
+1900000202	network.ready_cancel	Ready! Cancel	Готов! Отменить
+1900000203	network.ready	Ready	Готов
+1900000204	network.base_supply	Base · Supply 	База · Снабжение 
+1900000205	network.soldier_level	 · Soldier level 	 · Бойцы ур. 
+1900000206	network.you_are_ready	 · You are ready	 · Вы готовы
+1900000207	network.preparing	 · Preparing	 · Подготовка
+1900000208	network.opponent_ready	 · Opponent ready	 · Соперник готов
+1900000209	network.opponent_preparing	 · Opponent preparing	 · Соперник готовится
+1900000210	network.preparing_the_match_please_wait	Preparing the match. Please wait...	Подготовка матча. Ожидайте...
+1900000211	network.resume	Resume	Продолжить
+1900000212	network.leave_match	Leave match	Выйти из матча
+1900000213	network.confirm_leaving	Confirm leaving	Подтвердить выход
+1900000214	network.random_encounter	Random encounter 	Случайное столкновение 
+1900000215	cursor.checking	Checking...	Проверка...
+1900000216	save.background_autosave	Background autosave	Автосохранение при сворачивании
+1900000217	menu.exit_game	EXIT GAME	ВЫЙТИ ИЗ ИГРЫ

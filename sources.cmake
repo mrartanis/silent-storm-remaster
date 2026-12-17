@@ -98,6 +98,7 @@ set(DBFormat_SRC
   "DataRpgConstants.cpp"
   "DataRPGTmp.cpp"
   "DataScenario.cpp"
+  "RemasterStrings.cpp"
   "DataScript.cpp"
   "StdAfx.cpp"
 )
