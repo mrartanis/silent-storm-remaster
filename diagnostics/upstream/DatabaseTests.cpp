@@ -11,6 +11,7 @@
 #include "../../DBFormat/DataMisc.h"
 #include "../../DBFormat/DataRPG.h"
 #include "../../DBFormat/DataInterface.h"
+#include "../../DBFormat/RemasterStrings.h"
 #include "../../FileIO/PortableGameDatabase.h"
 #include "NativeDatabaseFixtures.h"
 #include <cstdlib>
@@ -22,6 +23,29 @@ namespace UpstreamTests
 {
 namespace
 {
+// Engine-added interface text comes from data/remaster-strings.tsv built into the binary.
+static void RemasterStringTable(const char* databasePath)
+{
+    CFileStream database;
+    database.OpenRead(databasePath);
+    NDatabase::Serialize(database, CStructureSaver::READ);
+    const auto& strings = NDb::RemasterStrings();
+    Require(strings.size() > 100, "the remaster string table is not built into the engine");
+    for (const auto& entry : strings)
+        Require(NDb::GetString(entry.id) == nullptr, ("the original database already uses remaster string id of " + entry.key).c_str());
+    Require(!NDb::RussianGameData(), "the remaster string fixture needs English game data");
+    Require(NDb::RemasterString("network.create") == L"Create", "English game data did not select the English remaster text");
+    Require(NDb::RemasterString("no.such.key") == L"no.such.key", "an unknown remaster string key was not kept visible");
+    auto* sample = NDb::GetString(4382);
+    Require(sample != nullptr, "the database lacks the string that identifies its language");
+    const wstring original = sample->szStr;
+    sample->szStr = L"\u0422\u0435\u0441\u0442";
+    const bool russian = NDb::RussianGameData() &&
+        NDb::RemasterString("network.create") == L"\u0421\u043e\u0437\u0434\u0430\u0442\u044c";
+    sample->szStr = original;
+    Require(russian, "Russian game data did not select the Russian remaster text");
+}
+
 static void PicklockItemImport(const char* databasePath)
 {
     CFileStream database;
@@ -305,6 +329,7 @@ static void FirearmAttackCreationResult(const char* databasePath)
 }
 }
 
+S2_TEST(RemasterStringTable, Database()) { RemasterStringTable(t.Database()); }
 S2_TEST(UpstreamPicklockItemImport, Database()) { PicklockItemImport(t.Database()); }
 S2_TEST(UpstreamCriticalTablesFollowMods, Database().UserProfile()) { CriticalTablesFollowMods(t.Database()); }
 S2_TEST(UpstreamRetailAmmoSubtypes, Database()) { RetailAmmoSubtypes(t.Database()); }

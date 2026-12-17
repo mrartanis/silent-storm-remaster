@@ -5,6 +5,9 @@ namespace NUI {class CWindow;}
 namespace S2Net {class NetworkWorld;class NetworkSession;}
 namespace NGame {
 class CMission;
+// Localized texts of the network game screens.
+wstring NetworkStatusText(const string& message);
+wstring NetworkMainMenuCaption();
 void OpenNetworkMission(std::shared_ptr<S2Net::NetworkWorld>,std::shared_ptr<S2Net::NetworkSession>);
 CObj<NUI::CWindow> CreateNetworkPreparationControls(CMission*,std::shared_ptr<S2Net::NetworkWorld>,std::shared_ptr<S2Net::NetworkSession>);
 CObj<NUI::CWindow> CreateNetworkMatchMenu(CMission*,std::shared_ptr<S2Net::NetworkSession>);

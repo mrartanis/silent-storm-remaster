@@ -140,7 +140,8 @@ add_library(s2_game_dbformat_records STATIC
   "${root}/DBFormat/DataRPGTmp.cpp"
   "${root}/DBFormat/DataRpgConstants.cpp"
   "${root}/DBFormat/DataScenario.cpp"
-  "${root}/DBFormat/DataScript.cpp")
+  "${root}/DBFormat/DataScript.cpp"
+  "${root}/DBFormat/RemasterStrings.cpp")
 target_include_directories(s2_game_dbformat_records PRIVATE
   "${root}/DBFormat" "${root}/ADOImport" "${root}/FileIO" "${root}/Misc" "${root}/Main")
 s2_target_link_libraries(s2_game_dbformat_records PUBLIC

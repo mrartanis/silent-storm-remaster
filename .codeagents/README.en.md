@@ -15,5 +15,6 @@
 | Review and import upstream changes | [Import fixes](upstream.en.md) |
 | Check a build, CI, a release, or the HD pack | [Builds and releases](releases.en.md) |
 | Start a match with an agent or change the player tooling | [LLM play](agent-play.en.md) |
+| Add or translate interface text | [Interface strings](strings.en.md) |
 
 For example, keep the locations of the game data copy, build, and test output in `local/environment.md`. Keep passwords, keys, and tokens in your credential store.

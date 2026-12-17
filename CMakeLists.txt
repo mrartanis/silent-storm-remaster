@@ -114,6 +114,8 @@ enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME VerifiedDownloadTests COMMAND "${Python3_EXECUTABLE}"
   "${root}/diagnostics/VerifiedDownloadTests.py")
+add_test(NAME RemasterStringsTests COMMAND "${Python3_EXECUTABLE}"
+  "${root}/diagnostics/RemasterStringsTests.py")
 add_test(NAME UpstreamRegistrationTests COMMAND "${Python3_EXECUTABLE}"
   "${root}/diagnostics/UpstreamRegistrationTests.py"
   --build-dir "${CMAKE_BINARY_DIR}" --ctest "${CMAKE_CTEST_COMMAND}"
@@ -270,6 +272,16 @@ add_executable(PortableVoxelObjectHashTests
   "${root}/diagnostics/PortableVoxelObjectHashTests.cpp")
 target_compile_features(PortableVoxelObjectHashTests PRIVATE cxx_std_17)
 add_test(NAME PortableVoxelObjectHashTests COMMAND PortableVoxelObjectHashTests)
+# Engine-added interface text: data/remaster-strings.tsv is embedded as bytes, so the
+# compiler's source encoding does not matter and packages need no extra file.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${root}/data/remaster-strings.tsv")
+file(READ "${root}/data/remaster-strings.tsv" s2_remaster_strings HEX)
+string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," s2_remaster_strings "${s2_remaster_strings}")
+string(REGEX REPLACE "((0x..,){32})" "\\1\n" s2_remaster_strings "${s2_remaster_strings}")
+file(WRITE "${CMAKE_BINARY_DIR}/generated/RemasterStringsData.inc.tmp" "${s2_remaster_strings}\n")
+configure_file("${CMAKE_BINARY_DIR}/generated/RemasterStringsData.inc.tmp"
+  "${CMAKE_BINARY_DIR}/generated/RemasterStringsData.inc" COPYONLY)
+include_directories("${CMAKE_BINARY_DIR}/generated")
 if(NOT MSVC)
   include("${root}/cmake/PortableCore.cmake")
   option(S2_BUILD_GAME "Build the SDL3/bgfx game on Linux/macOS/Android" OFF)

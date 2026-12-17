@@ -27,6 +27,7 @@
 #include <map>
 #include <set>
 #include <stdexcept>
+#include "../DBFormat/RemasterStrings.h"
 
 namespace NWorld {
 void CWorld::PrepareNetworkDeployment(int count) {
@@ -237,7 +238,7 @@ vector<NetworkMapChoice> GetNetworkEncounterMaps() {
         auto* variant=variants[index];if(!seen.insert(variant->GetRecordID()).second)continue;
         NetworkMapChoice choice;choice.templateID=sector.nTemplate;choice.variantID=variant->GetRecordID();
         choice.name=regions.count(id)?regions[id]+L" \u2014 "+std::to_wstring(ordinal):
-          L"\u0421\u043b\u0443\u0447\u0430\u0439\u043d\u043e\u0435 \u0441\u0442\u043e\u043b\u043a\u043d\u043e\u0432\u0435\u043d\u0438\u0435 "+std::to_wstring(choices.size()+1);
+          wstring(NDb::RemasterString("network.random_encounter"))+std::to_wstring(choices.size()+1);
         if(regions.count(id) && variants.size()>1)choice.name+=L"."+std::to_wstring(index+1);
         choice.name+=L" \u2014 "+std::to_wstring(map->nWidth)+L" \u00d7 "+std::to_wstring(map->nHeight);
         choices.push_back(choice);

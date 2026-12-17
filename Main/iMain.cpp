@@ -40,6 +40,7 @@
 #include "UIWindow.h"
 #include "iDesktopWindow.h"
 #include "GfxUtils.h"
+#include "../DBFormat/RemasterStrings.h"
 #endif
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void DumpMemoryStats() {}
@@ -407,11 +408,8 @@ bool SaveOnSuspend()
 		if (!mission->CanSaveOnSuspend()) return false;
 		try
 		{
-			const wstring caption = NUI::GetDBString(11150);
-			const bool russian = std::any_of(caption.begin(), caption.end(),
-				[](wchar_t c) { return c >= 0x400 && c <= 0x4ff; });
 			const string name = S2FileIO::EncodeLinuxProfileConfig(
-				russian ? L"Автосохранение при сворачивании" : L"Background autosave");
+				NDb::RemasterString("save.background_autosave"));
 			// The Android surface may already be gone. Keep the save independent
 			// of the renderer and leave its thumbnail black.
 			CMemoryStream snapshot;

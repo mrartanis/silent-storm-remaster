@@ -15,6 +15,7 @@
 #include "iSaveLoad.h"
 #include "iInGameMenu.h"
 #include "iOptionsMenu.h"
+#include "../DBFormat/RemasterStrings.h"
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 namespace NUI
 {
@@ -82,11 +83,7 @@ bool CInGameMenuUI::ProcessMessage( const SEvent &sEvent )
 			pExitToWindows = new CHoverButton( sEvent.pLoader->GetControl( "exitgame" ) );
 			pExitToWindows->SetPosition( SPoint( pReturnToGame->GetAuthoredPosition().x, pExitToWindows->GetAuthoredPosition().y ) );
 			pExitToWindows->SetSize( SPoint( pReturnToGame->GetAuthoredSize().x, pExitToWindows->GetAuthoredSize().y ) );
-			const wstring oldExitLabel = GetDBString( 11150 );
-			const bool russian = std::any_of( oldExitLabel.begin(), oldExitLabel.end(),
-				[]( wchar_t c ) { return c >= 0x400 && c <= 0x4ff; } );
-			const wchar_t* exitLabel = russian
-				? L"<center>\u0412\u042b\u0419\u0422\u0418 \u0418\u0417 \u0418\u0413\u0420\u042b" : L"<center>EXIT GAME";
+			const wstring exitLabel = L"<center>" + NDb::RemasterString( "menu.exit_game" );
 			pExitToWindows->AddTextState( CHoverButton::STATE_HOVER, GetDBString( 11144 ) + exitLabel );
 			pExitToWindows->AddTextState( CHoverButton::STATE_NORMAL, GetDBString( 11143 ) + exitLabel );
 			pExitToWindows->AddTextState( CHoverButton::STATE_DISABLED, GetDBString( 11145 ) + exitLabel );

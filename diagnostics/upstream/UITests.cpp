@@ -31,6 +31,9 @@
 #include "../../Input/Bind.h"
 #include "../../MiscDll/Commands.h"
 #include "../../Main/iMissionInternal.h"
+#include "../../Main/iNetworkMenu.h"
+#include "../../Main/NetworkMatch.h"
+#include "../../DBFormat/RemasterStrings.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -419,6 +422,51 @@ static void SideMenuSelectedStyle(const char* databasePath,const char* resourceP
     NMainLoop::DoneInterface();
 }
 
+static bool HasCyrillic(const wstring& text)
+{
+    for(wchar_t c:text) if(c>=0x400 && c<=0x4ff) return true;
+    return false;
+}
+
+// English game data must not show Russian captions on the network game screens.
+static void NetworkMenuEnglish(const char* databasePath,const char* resourcePath)
+{
+    Require(std::getenv("S2_USER_DATA_DIR"),"network menu language fixture requires isolated user data");
+    NativeDisplayContext cleanup;cleanup.Initialize(databasePath,resourcePath,"Silent Storm network menu language regression");
+    Require(!NDb::RussianGameData(),"network menu language fixture needs English game data");
+    Require(!HasCyrillic(NGame::NetworkMainMenuCaption()),"main menu shows a Russian network game caption with English data");
+    for(const char* message:{"Invalid preparation settings","Match already has two players","Checking game data...","Waiting for the second player",
+        "Connecting","Loading the match","Receiving the match","Connected","Player left","Other player disconnected","Cancelled","Draw","Host won",
+        "Client won","Different game builds","Different effective game data","Incompatible network protocol","Host compatibility mismatch",
+        "Connection refused","Connection timed out","Timed out waiting for the other player","Cannot listen: port is unavailable",
+        "Enter a numeric IPv4 address and port 1..65535","Port must be between 1 and 65535","Invalid port","No random encounter maps available",
+        "Selected map is not a random encounter","Send failed","Receive failed","Connection closed","Network send queue overflow","Connection refused (OS 111)"}) {
+        const wstring text=NGame::NetworkStatusText(message);
+        Require(!text.empty() && !HasCyrillic(text),(string("network status is Russian with English data: ")+message).c_str());
+    }
+    for(const auto& map:S2Net::GetNetworkEncounterMaps())
+        Require(!HasCyrillic(map.name),"network map list shows a Russian map name with English data");
+    CObj<NGame::CICNetworkMenu> open=new NGame::CICNetworkMenu;open->Exec();
+    auto* screen=dynamic_cast<NGame::IMission*>(NMainLoop::GetCurrentInterfaceForHarness());
+    Require(screen && NMainLoop::StepApp(true,false,false),"network menu language fixture did not open the actual network menu");
+    auto* menu=screen->GetInterface()?screen->GetInterface()->GetChildByID("network_menu"):nullptr;
+    Require(menu,"network menu language fixture lost the network menu window");
+    for(const char* id:{"title","ip_label","port_label","map_label","net_map","net_squad_size_label","net_starting_level_label","net_supply_level_label"}) {
+        auto* label=dynamic_cast<NUI::CText*>(menu->GetChildByID(id));
+        Require(label,(string("network menu lost its label ")+id).c_str());
+        Require(!HasCyrillic(label->GetText()),(string("network menu label is Russian with English data: ")+id).c_str());
+    }
+    for(const char* id:{"net_preparation","net_create","net_connect","net_back","net_map_close"}) {
+        auto* button=dynamic_cast<NUI::CHoverButton*>(menu->GetChildByID(id));
+        Require(button,(string("network menu lost its button ")+id).c_str());
+        for(int state=0;state<3;++state) {
+            auto* window=button->GetState(state);auto* text=window?dynamic_cast<NUI::CText*>(window->GetChildByID("")):nullptr;
+            Require(text && !HasCyrillic(text->GetText()),(string("network menu button is Russian with English data: ")+id).c_str());
+        }
+    }
+    NMainLoop::DoneInterface();
+}
+
 static void SideMenuTooltips(const char* databasePath,const char* resourcePath,int mode)
 {
     struct Button {int tag;const char* id;int caption,tooltip;};
@@ -552,6 +600,10 @@ S2_TEST(UpstreamInventoryWaitEndsWhenReady) { InventoryWaitEndsWhenReady(); }
 S2_TEST_CASES(NativeSideMenuTooltip, 0, 6, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display").Timeout(120))
 {
     SideMenuTooltips(t.Database(),t.Resources(),t.Case());
+}
+S2_TEST(NativeNetworkMenuEnglish, Game().InGameDirectory().UserProfile().Label("native-display"))
+{
+    NetworkMenuEnglish(t.Database(),t.Resources());
 }
 S2_TEST(NativeSideMenuSelectedStyle, Game().InGameDirectory().UserProfile().Label("extended").Label("native-display"))
 {

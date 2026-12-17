@@ -141,7 +141,7 @@ bool CMainMenuUI::ProcessMessage( const SEvent &sEvent )
 			pOptions    = pButtonsLine2->AddHoverButton( "options",    0x4beb, GetDBString( 0x2b79 ) + GetDBString( 0x2a98 ), GetDBString( 0x2b7a ) + GetDBString( 0x2a98 ), GetDBString( 0x43bb ) + GetDBString( 0x2a98 ) );
 			pCredits    = pButtonsLine2->AddHoverButton( "credits",    0x4bee, GetDBString( 0x2b79 ) + GetDBString( 0x2a99 ), GetDBString( 0x2b7a ) + GetDBString( 0x2a99 ), GetDBString( 0x43bb ) + GetDBString( 0x2a99 ) );
 			pQuit       = pButtonsLine2->AddHoverButton( "quit",       0x4bec, GetDBString( 0x2b79 ) + GetDBString( 0x2a9a ), GetDBString( 0x2b7a ) + GetDBString( 0x2a9a ), GetDBString( 0x43bb ) + GetDBString( 0x2a9a ) );
-			const wstring networkCaption = L"\u0421\u0435\u0442\u0435\u0432\u0430\u044f \u0438\u0433\u0440\u0430";
+			const wstring networkCaption = NGame::NetworkMainMenuCaption();
 			pButtonsLine2->AddHoverButton("network",0,GetDBString(0x2b79)+networkCaption,GetDBString(0x2b7a)+networkCaption,GetDBString(0x43bb)+networkCaption);
 			break;
 		}

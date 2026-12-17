@@ -2,7 +2,6 @@
 namespace NWorld { class CUnit; }
 namespace NRPG { class IWeaponItemInfo; }
 namespace NUI {
-bool ConvenienceRussian();
 wstring WeaponComparisonText(NWorld::CUnit* unit, NRPG::IWeaponItemInfo* candidate, bool details);
 }
 namespace NGame {

@@ -18,6 +18,7 @@
 #include "iMission.h"
 #include "DisplayOptions.h"
 #include "../Game/Platform.h"
+#include "../DBFormat/RemasterStrings.h"
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 namespace NUI
 {
@@ -362,12 +363,6 @@ static void SetCurrentResolution( int nMode )
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Reuse the shipped combo artwork,
 // but replace the obsolete quality controls and labels without editing game.db.
-static const wchar_t* VideoText(const wchar_t* english, const wchar_t* russian)
-{
-	const wstring& caption=GetDBString(4382);
-	for(wchar_t c:caption) if(c>=0x400 && c<=0x4ff) return russian;
-	return english;
-}
 #if defined(__ANDROID__)
 static constexpr const char* antialiasingVar="android_msaa";
 #else
@@ -413,8 +408,8 @@ static NDb::CUIContainer* MakeVideoOptionsTemplate()
 }
 static void AddToggleItems(CComplexComboBox* combo)
 {
-	combo->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Off",L"\u0412\u044b\u043a\u043b.")),171);
-	combo->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"On",L"\u0412\u043a\u043b.")),173);
+	combo->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.off")),171);
+	combo->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.on")),173);
 }
 class CVideoOptionsUI: public CEmptyOptionsUI
 {
@@ -513,19 +508,19 @@ void CVideoOptionsUI::ArrangeControls()
 {
 	// Obsolete fields were excluded from the template. Do not disable sibling
 	// windows here: combo drop-down lists also belong directly to this panel.
-	const struct { CComplexComboBox* combo; const wchar_t* label; } rows[]={
+	const struct { CComplexComboBox* combo; wstring label; } rows[]={
 #if !defined(__ANDROID__)
-		{pResolution,VideoText(L"RESOLUTION",L"\u0420\u0410\u0417\u0420\u0415\u0428\u0415\u041d\u0418\u0415")},
-		{pFullscreen,VideoText(L"WINDOW MODE",L"\u0420\u0415\u0416\u0418\u041c \u041e\u041a\u041d\u0410")},
-		{pExtraVideo,VideoText(L"HD TEXTURES",L"HD \u0422\u0415\u041a\u0421\u0422\u0423\u0420\u042b")},
+		{pResolution,NDb::RemasterString("options.resolution")},
+		{pFullscreen,NDb::RemasterString("options.window_mode")},
+		{pExtraVideo,NDb::RemasterString("options.hd_textures")},
 #else
-		{pRenderScale,VideoText(L"RENDER SCALE",L"\u0420\u0415\u041d\u0414\u0415\u0420\u0418\u041d\u0413")},
-		{pGraphics,VideoText(L"GRAPHICS",L"\u0413\u0420\u0410\u0424\u0418\u041a\u0410")},
+		{pRenderScale,NDb::RemasterString("options.render_scale")},
+		{pGraphics,NDb::RemasterString("options.graphics")},
 #endif
-		{pAnisotropicLevel,VideoText(L"ANISOTROPY",L"\u0410\u041d\u0418\u0417\u041e\u0422\u0420\u041e\u041f\u0418\u042f")},
+		{pAnisotropicLevel,NDb::RemasterString("options.anisotropy")},
 		{pVSync,L"V-SYNC"},
-		{pAntialiasing,VideoText(L"ANTIALIASING",L"\u0421\u0413\u041b\u0410\u0416\u0418\u0412\u0410\u041d\u0418\u0415")},
-		{pShowFPS,VideoText(L"SHOW FPS",L"\u041f\u041e\u041a\u0410\u0417\u0410\u0422\u042c FPS")}
+		{pAntialiasing,NDb::RemasterString("options.antialiasing")},
+		{pShowFPS,NDb::RemasterString("options.show_fps")}
 	};
 	const int labelX=pDefault->GetAuthoredPosition().x;
 	const int fieldWidth=153;
@@ -647,27 +642,27 @@ bool CVideoOptionsUI::ProcessMessage(const SEvent& event)
 			pResolution=new CComplexComboBox(event.pLoader->GetControl("resolution"));
 			RefreshModes();
 			pFullscreen=new CComplexComboBox(event.pLoader->GetControl("quality"));
-			pFullscreen->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Window",L"\u041e\u043a\u043d\u043e")),171);
-			pFullscreen->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Fullscreen",L"\u041f\u043e\u043b\u043d\u044b\u0439 \u044d\u043a\u0440\u0430\u043d")),172);
-			pFullscreen->AddItem(2,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Borderless",L"\u0411\u0435\u0437 \u0440\u0430\u043c\u043a\u0438")),173);
+			pFullscreen->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.window")),171);
+			pFullscreen->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.fullscreen")),172);
+			pFullscreen->AddItem(2,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.borderless")),173);
 #else
 			pRenderScale=new CComplexComboBox(event.pLoader->GetControl("resolution"));
 			pRenderScale->AddItem(100,CComplexComboBox::SInfo(L"<right>100%"),171);
 			pRenderScale->AddItem(75,CComplexComboBox::SInfo(L"<right>75%"),172);
 			pRenderScale->AddItem(50,CComplexComboBox::SInfo(L"<right>50%"),173);
 			pGraphics=new CComplexComboBox(event.pLoader->GetControl("quality"));
-			pGraphics->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Very low",L"\u041e\u0447\u0435\u043d\u044c \u043d\u0438\u0437\u043a\u0430\u044f")),171);
-			pGraphics->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Low",L"\u041d\u0438\u0437\u043a\u0430\u044f")),172);
-			pGraphics->AddItem(2,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Medium",L"\u0421\u0440\u0435\u0434\u043d\u044f\u044f")),172);
-			pGraphics->AddItem(3,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"High",L"\u0412\u044b\u0441\u043e\u043a\u0430\u044f")),173);
+			pGraphics->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.very_low")),171);
+			pGraphics->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.low")),172);
+			pGraphics->AddItem(2,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.medium")),172);
+			pGraphics->AddItem(3,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.high")),173);
 #endif
 			pAnisotropicLevel=new CComplexComboBox(event.pLoader->GetControl("anisotropic_level"));
-			pAnisotropicLevel->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Off",L"\u0412\u044b\u043a\u043b.")),171);
-			pAnisotropicLevel->AddItem(16,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Maximum",L"\u041c\u0430\u043a\u0441\u0438\u043c\u0443\u043c")),173);
+			pAnisotropicLevel->AddItem(1,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.off")),171);
+			pAnisotropicLevel->AddItem(16,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.maximum")),173);
 			pVSync=new CComplexComboBox(event.pLoader->GetControl("texture_quality"));
 			AddToggleItems(pVSync);
 			pAntialiasing=new CComplexComboBox(event.pLoader->GetControl("smoothness"));
-			pAntialiasing->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+VideoText(L"Off",L"\u0412\u044b\u043a\u043b.")),171);
+			pAntialiasing->AddItem(0,CComplexComboBox::SInfo(wstring(L"<right>")+NDb::RemasterString("options.off")),171);
 #if defined(__ANDROID__)
 			pAntialiasing->AddItem(1,CComplexComboBox::SInfo(L"<right>MSAA 4x"),173);
 #else
@@ -908,8 +903,8 @@ bool CGamePlayOptionsUI::ProcessMessage( const SEvent &sEvent )
 			// it as a CComplexScroll so its nested plus/minus/slider template binds.
 			pTooltipDelay = new CComplexScroll( sEvent.pLoader->GetControl( "tooltip_delay" ) );
 			auto* extra=new CHoverButton(sEvent.pLoader->GetControl("convenience_options"));
-			extra->AddTextState(CHoverButton::STATE_NORMAL,GetDBString(4404)+L"<font size=18pt>"+VideoText(L"CONVENIENCE",L"\u0423\u0414\u041e\u0411\u0421\u0422\u0412\u0410"));
-			extra->AddTextState(CHoverButton::STATE_HOVER,GetDBString(4405)+L"<font size=18pt>"+VideoText(L"CONVENIENCE",L"\u0423\u0414\u041e\u0411\u0421\u0422\u0412\u0410"));
+			extra->AddTextState(CHoverButton::STATE_NORMAL,GetDBString(4404)+L"<font size=18pt>"+NDb::RemasterString("options.convenience"));
+			extra->AddTextState(CHoverButton::STATE_HOVER,GetDBString(4405)+L"<font size=18pt>"+NDb::RemasterString("options.convenience"));
 			break;
 		}
 	case EVENT_TEMPLATELOADCOMPLETE:
