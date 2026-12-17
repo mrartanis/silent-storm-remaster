@@ -13,6 +13,7 @@
 #include "../../DBFormat/DataRPG.h"
 #include "../../DBFormat/DataTerrain.h"
 #include "../../Misc/RandomGen.h"
+#include "../../Main/BgfxBackend.h"
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -23,6 +24,20 @@ namespace UpstreamTests
 {
 namespace
 {
+// RADV and other AMD Vulkan drivers expose no D24_UNORM_S8_UINT attachment;
+// bgfx then reports D24S8 without framebuffer support and only D32FS8 is usable.
+void DepthStencilFallback()
+{
+    bgfx::Caps caps{};
+    caps.formats[bgfx::TextureFormat::D24S8] = BGFX_CAPS_FORMAT_TEXTURE_2D | BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER;
+    caps.formats[bgfx::TextureFormat::D32FS8] = BGFX_CAPS_FORMAT_TEXTURE_2D | BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER;
+    Require(NGfx::BgfxDepthStencilFormat(caps) == bgfx::TextureFormat::D24S8,
+        "depth buffer left D24S8 although the GPU renders to it");
+    caps.formats[bgfx::TextureFormat::D24S8] = BGFX_CAPS_FORMAT_TEXTURE_NONE;
+    Require(NGfx::BgfxDepthStencilFormat(caps) == bgfx::TextureFormat::D32FS8,
+        "depth buffer kept D24S8 on a GPU without D24S8 attachments");
+}
+
 void TerrainSpotTieOrder(const char* databasePath)
 {
     CFileStream database;
@@ -199,6 +214,7 @@ static void NativeRasterGuardPlane(int mode)
 }
 
 S2_TEST(UpstreamTerrainSpotTieOrder, Database()) { TerrainSpotTieOrder(t.Database()); }
+S2_TEST(BgfxDepthStencilFallback) { DepthStencilFallback(); }
 S2_TEST(UpstreamPackedParticleColor) { PackedParticleColor(); }
 S2_TEST(UpstreamFixedRasterEdgeReciprocal) { FixedRasterEdgeReciprocal(); }
 S2_TEST_CASES(NativeRasterGuardPlane, 0, 19, Spec().Timeout(60)) { NativeRasterGuardPlane(t.Case()); }
