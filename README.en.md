@@ -35,6 +35,15 @@ These conveniences are based on ideas from [Gunnarguy's Silent-Storm-Mac](https:
 - [Latest engine release](https://github.com/mrartanis/silent-storm-remaster/releases/latest) · Windows x64, Linux x64, macOS ARM64, Android ARM64.
 - [All releases](https://github.com/mrartanis/silent-storm-remaster/releases) · The engine releases include the launcher. The HD pack is released separately.
 
+## Tested hardware
+
+| Platform | Device |
+| --- | --- |
+| Windows | PC with NVIDIA GeForce RTX 3070 Ti |
+| macOS | Apple M1 Pro, M3 Pro, M4 Pro |
+| Android | Xiaomi Redmi Note 12 4G NFC, Google Pixel 10 Pro |
+| Linux | CachyOS, AMD Radeon RX 6700 XT, RADV driver |
+
 ## Tests
 
 ```sh

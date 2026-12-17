@@ -35,6 +35,15 @@
 - [Последний релиз движка](https://github.com/mrartanis/silent-storm-remaster/releases/latest) · Windows x64, Linux x64, macOS ARM64, Android ARM64.
 - [Все релизы](https://github.com/mrartanis/silent-storm-remaster/releases) · Лаунчер входит в релизы движка, HD-пак выходит отдельно.
 
+## Проверено на устройствах
+
+| Платформа | Устройство |
+| --- | --- |
+| Windows | ПК с NVIDIA GeForce RTX 3070 Ti |
+| macOS | Apple M1 Pro, M3 Pro, M4 Pro |
+| Android | Xiaomi Redmi Note 12 4G NFC, Google Pixel 10 Pro |
+| Linux | CachyOS, AMD Radeon RX 6700 XT, драйвер RADV |
+
 ## Тесты
 
 ```sh
