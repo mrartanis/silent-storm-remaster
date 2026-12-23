@@ -33,7 +33,15 @@ public:
   explicit BgfxTexture(std::shared_ptr<BgfxTextureStorage> s);
   HRESULT GetSurfaceLevel(unsigned, BgfxSurface**);
   HRESULT GetCubeMapSurface(D3DCUBEMAP_FACES, unsigned, BgfxSurface**);
+  // For textures written once by their loader: the GPU keeps the contents, the CPU copy is freed.
+  void ReleaseCopy();
 };
+struct BgfxTextureCopyStats { uint64_t heldBytes, releasedBytes; unsigned lockedAfterRelease; };
+BgfxTextureCopyStats TextureCopyStats();
+// Transient geometry ring use as reported by bgfx, in bytes, and the number of
+// game draws that went through the ring instead of cached GPU buffers.
+struct BgfxTransientStats { uint32_t vbUsed, ibUsed, vbPeak, ibPeak, vbLimit, ibLimit; uint64_t draws; };
+BgfxTransientStats TransientStats();
 class BgfxDeclaration;
 class BgfxBuffer : public BgfxResource {
   struct GPUStorage;

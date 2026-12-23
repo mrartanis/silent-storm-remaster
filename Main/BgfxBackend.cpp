@@ -24,6 +24,9 @@
 #include <tuple>
 #include <set>
 #include <functional>
+#if defined(__ANDROID__)
+#include <android/log.h>
+#endif
 
 namespace NGfx {
 bgfx::TextureFormat::Enum BgfxDepthStencilFormat(const bgfx::Caps& caps) {
@@ -36,6 +39,17 @@ bgfx::TextureFormat::Enum BgfxDepthStencilFormat(const bgfx::Caps& caps) {
 namespace {
 unsigned activeEpoch = 0, nextEpoch = 0;
 unsigned blockingReadbacks = 0;
+// Bytes held in CPU-side texture copies and copies released after a one-time upload.
+std::atomic<uint64_t> textureCopyBytes{0}, releasedCopyBytes{0};
+std::atomic<unsigned> releasedCopyLocks{0};
+void ReportReleasedCopyLock() {
+  if (releasedCopyLocks++) return;
+  static const char message[] = "bgfx game renderer: texture written after its CPU copy was released; write ignored";
+#if defined(__ANDROID__)
+  __android_log_write(ANDROID_LOG_WARN, "SilentStorm", message);
+#endif
+  std::fprintf(stderr, "%s\n", message);
+}
 uint64_t geometryFrame = 1;
 std::function<void()> drawBarrier;
 uint32_t DisplayResetFlags() {
@@ -124,12 +138,15 @@ uint32_t StencilOp(DWORD value, int shift) {
 struct BgfxTextureStorage {
   unsigned width, height, levels, epoch;
   D3DFORMAT format;
-  bool cube, system;
+  bool cube, system, target;
   bgfx::TextureHandle handle = BGFX_INVALID_HANDLE;
   std::vector<std::vector<unsigned char>> pixels;
+  // Set once the GPU holds the only copy; later locks write to a scratch buffer that is discarded.
+  bool copyReleased = false;
+  std::vector<unsigned char> scratch;
   BgfxTextureStorage(unsigned w, unsigned h, unsigned l, D3DFORMAT f, bool c, bool s, bool target,
                      uint64_t renderTargetFlags = BGFX_TEXTURE_RT)
-      : width(w), height(h), levels(l ? l : 1), epoch(activeEpoch), format(f), cube(c), system(s) {
+      : width(w), height(h), levels(l ? l : 1), epoch(activeEpoch), format(f), cube(c), system(s), target(target) {
     if (!l) { unsigned size = std::max(w,h); while (size > 1) { ++levels; size >>= 1; } }
     pixels.resize(levels * (cube ? 6 : 1));
     if (!system) {
@@ -147,13 +164,29 @@ struct BgfxTextureStorage {
       if (!bgfx::isValid(handle)) throw std::runtime_error("bgfx texture allocation failed");
     }
   }
-  ~BgfxTextureStorage() { if (epoch == activeEpoch && bgfx::isValid(handle)) bgfx::destroy(handle); }
+  ~BgfxTextureStorage() {
+    textureCopyBytes -= HeldBytes();
+    if (epoch == activeEpoch && bgfx::isValid(handle)) bgfx::destroy(handle);
+  }
+  uint64_t HeldBytes() const { uint64_t bytes = 0; for (const auto& level : pixels) bytes += level.size(); return bytes; }
+  // Drops the CPU copy of a texture whose contents are final; the GPU texture is unaffected.
+  void ReleaseCopy() {
+    // Render targets and shared atlases keep their copies: other code writes them later.
+    if (system || target || copyReleased || !bgfx::isValid(handle)) return;
+    const uint64_t bytes = HeldBytes();
+    textureCopyBytes -= bytes; releasedCopyBytes += bytes;
+    for (auto& level : pixels) std::vector<unsigned char>().swap(level);
+    copyReleased = true;
+  }
   unsigned Width(unsigned level) const { return std::max(1u, width >> level); }
   unsigned Height(unsigned level) const { return std::max(1u, height >> level); }
   unsigned Pitch(unsigned level) const { unsigned block = BlockSize(format); return (Width(level)+block-1)/block * BytesPerBlock(format); }
   std::vector<unsigned char>& Pixels(unsigned level, unsigned face) {
     auto& data = pixels.at(face * levels + level);
-    if (data.empty()) data.resize(Pitch(level) * ((Height(level)+BlockSize(format)-1)/BlockSize(format)));
+    if (data.empty()) {
+      data.resize(Pitch(level) * ((Height(level)+BlockSize(format)-1)/BlockSize(format)));
+      textureCopyBytes += data.size();
+    }
     return data;
   }
   void Upload(unsigned level, unsigned face, const RECT& rect) {
@@ -178,10 +211,27 @@ HRESULT BgfxSurface::LockRect(D3DLOCKED_RECT* output,const RECT* rect,DWORD flag
   readOnly = (flags & D3DLOCK_READONLY) != 0;
   unsigned block=BlockSize(storage->format);
   output->Pitch = storage->Pitch(level);
+  if (storage->copyReleased) {
+    // Contract violation: only a texture's loader writes it, before its copy is released.
+    // Keep the GPU contents and report the lock instead of uploading a blank copy.
+    ReportReleasedCopyLock();
+    storage->scratch.assign(output->Pitch * ((storage->Height(level)+block-1)/block), 0);
+    output->pBits = storage->scratch.data()+lockedRect.top/block*output->Pitch+lockedRect.left/block*BytesPerBlock(storage->format);
+    return S_OK;
+  }
   output->pBits = storage->Pixels(level,face).data()+lockedRect.top/block*output->Pitch+lockedRect.left/block*BytesPerBlock(storage->format);
   return S_OK;
 }
-HRESULT BgfxSurface::UnlockRect() { if (!readOnly) storage->Upload(level,face,lockedRect); return S_OK; }
+HRESULT BgfxSurface::UnlockRect() {
+  if (storage->copyReleased) { std::vector<unsigned char>().swap(storage->scratch); return S_OK; }
+  if (!readOnly) storage->Upload(level,face,lockedRect);
+  return S_OK;
+}
+void BgfxTexture::ReleaseCopy() { storage->ReleaseCopy(); }
+std::atomic<uint32_t> transientVbUsed{0},transientIbUsed{0},transientVbPeak{0},transientIbPeak{0},transientVbLimit{0},transientIbLimit{0};
+std::atomic<uint64_t> transientDraws{0};
+BgfxTransientStats TransientStats() { return {transientVbUsed.load(),transientIbUsed.load(),transientVbPeak.load(),transientIbPeak.load(),transientVbLimit.load(),transientIbLimit.load(),transientDraws.load()}; }
+BgfxTextureCopyStats TextureCopyStats() { return {textureCopyBytes.load(), releasedCopyBytes.load(), releasedCopyLocks.load()}; }
 HRESULT BgfxSurface::GetDesc(D3DSURFACE_DESC* out) {
   if (!out) return E_INVALIDARG;
   *out = {}; out->Width=storage->Width(level);out->Height=storage->Height(level);out->Format=storage->format;return S_OK;
@@ -757,8 +807,12 @@ bool BgfxDevice::Init(HWND window,unsigned w,unsigned h) {
 #endif
   init.swapChain.nwh=window;
   init.reset=DisplayResetFlags();
-  init.limits.maxTransientVbSize=64*1024*1024;init.limits.maxTransientIbSize=16*1024*1024;
-  // Explicit diagnostic override for wide-view stress captures. Default stays 64/16 MiB.
+  // Game draws use persistent GPU buffers; the ring only carries the present
+  // triangle and rare negative-base-vertex indices. The transient A/B mode
+  // streams every draw through it and keeps the old 64/16 MiB budget.
+  if(impl->persistentGeometry) { init.limits.maxTransientVbSize=1024*1024;init.limits.maxTransientIbSize=4*1024*1024; }
+  else { init.limits.maxTransientVbSize=64*1024*1024;init.limits.maxTransientIbSize=16*1024*1024; }
+  // Explicit diagnostic override for wide-view stress captures.
   if(const char* budget=std::getenv("S2_PERF_TRANSIENT_MB")) {
     char* end=nullptr; const long mb=std::strtol(budget,&end,10);
     if(end && !*end && mb>=64 && mb<=512) {
@@ -768,6 +822,7 @@ bool BgfxDevice::Init(HWND window,unsigned w,unsigned h) {
     }
   }
   if(!bgfx::init(init)) { impl->Fail("Cannot initialize bgfx renderer");return false; }
+  transientVbLimit=init.limits.maxTransientVbSize;transientIbLimit=init.limits.maxTransientIbSize;
 #if defined(__ANDROID__)
   if(bgfx::getRendererType()!=bgfx::RendererType::Vulkan) {
     bgfx::shutdown(); impl->Fail("Cannot initialize Vulkan on this Android surface"); return false;
@@ -925,6 +980,12 @@ void BgfxDevice::Present(float gamma) {
     impl->DrawPresentation(2047,BGFX_INVALID_HANDLE,impl->screenColor->storage->handle,gamma,false);
     if(S2Perf::Get().file) S2Perf::Get().views=impl->nextView;
     FlushGeometry();bgfx::frame();impl->EndFrame();
+    if(const auto* s=bgfx::getStats()) {
+      const uint32_t vb=uint32_t(std::max(0,s->transientVbUsed)),ib=uint32_t(std::max(0,s->transientIbUsed));
+      transientVbUsed=vb;transientIbUsed=ib;
+      if(vb>transientVbPeak)transientVbPeak=vb;
+      if(ib>transientIbPeak)transientIbPeak=ib;
+    }
     if(S2TextureDiag::Enabled()) { ++S2TextureDiag::Get().presentedFrame; const auto* s=bgfx::getStats(); if(s) { S2TextureDiag::Get().gpuBytes=s->textureMemoryUsed; S2TextureDiag::Get().gpuTextures=s->numTextures; } }
     if(S2Perf::Get().file) {
       auto& p=S2Perf::Get(); const auto* s=bgfx::getStats(); ++p.presents;
@@ -1080,7 +1141,7 @@ HRESULT BgfxDevice::DrawIndexedPrimitive(D3DPRIMITIVETYPE primitive,int base,uns
         // index representation for this uncommon case, reusing GPU vertices.
         const bool wide=vertices>65536;
         if(bgfx::getAvailTransientIndexBuffer(num,wide)<num)throw std::runtime_error("Transient index budget exhausted");
-        bgfx::TransientIndexBuffer ib;bgfx::allocTransientIndexBuffer(&ib,num,wide);
+        ++transientDraws;bgfx::TransientIndexBuffer ib;bgfx::allocTransientIndexBuffer(&ib,num,wide);
         for(unsigned i=0;i<num;++i) { uint32_t value=source[i]-low;memcpy(ib.data+i*(wide?4:2),&value,wide?4:2); }
         bgfx::setVertexBuffer(0,vb,low,vertices);bgfx::setIndexBuffer(&ib);
       }
@@ -1090,7 +1151,7 @@ HRESULT BgfxDevice::DrawIndexedPrimitive(D3DPRIMITIVETYPE primitive,int base,uns
     bool wide=vertices>65536;
     impl->FlushDraw();
     if(bgfx::getAvailTransientVertexBuffer(vertices,layout)<vertices || bgfx::getAvailTransientIndexBuffer(num,wide)<num)throw std::runtime_error("Transient game geometry budget exhausted");
-    bgfx::TransientVertexBuffer vb;bgfx::TransientIndexBuffer ib;bgfx::allocTransientVertexBuffer(&vb,vertices,layout);bgfx::allocTransientIndexBuffer(&ib,num,wide);
+    ++transientDraws;bgfx::TransientVertexBuffer vb;bgfx::TransientIndexBuffer ib;bgfx::allocTransientVertexBuffer(&vb,vertices,layout);bgfx::allocTransientIndexBuffer(&ib,num,wide);
     impl->declaration->CopyVertices(vb.data,impl->vertices->bytes.data()+impl->vertexOffset+uint64_t(low)*impl->stride,vertices);
     for(unsigned i=0;i<num;++i){uint32_t value=source[i]-low;memcpy(ib.data+i*(wide?4:2),&value,wide?4:2);}
     bgfx::setVertexBuffer(0,&vb);bgfx::setIndexBuffer(&ib);impl->Apply(primitive);
@@ -1111,12 +1172,13 @@ HRESULT BgfxDevice::DrawPrimitive(D3DPRIMITIVETYPE primitive,unsigned start,unsi
     }
     impl->FlushDraw();
     if(bgfx::getAvailTransientVertexBuffer(num,layout)<num)throw std::runtime_error("Transient geometry budget exhausted");
-    bgfx::TransientVertexBuffer vb;bgfx::allocTransientVertexBuffer(&vb,num,layout);impl->declaration->CopyVertices(vb.data,impl->vertices->bytes.data()+impl->vertexOffset+uint64_t(start)*impl->stride,num);
+    ++transientDraws;bgfx::TransientVertexBuffer vb;bgfx::allocTransientVertexBuffer(&vb,num,layout);impl->declaration->CopyVertices(vb.data,impl->vertices->bytes.data()+impl->vertexOffset+uint64_t(start)*impl->stride,num);
     bgfx::setVertexBuffer(0,&vb);impl->Apply(primitive);auto program=impl->Program();auto view=impl->View();bgfx::submit(view,program);impl->viewUsed=true;return S_OK;
   }catch(const std::exception& e){return impl->Fail(e.what());}
 }
 HRESULT BgfxDevice::UpdateSurface(BgfxSurface* source,const RECT* rect,BgfxSurface* destination,const POINT* point) {
   if(!source || !destination || source->storage->format!=destination->storage->format)return E_INVALIDARG;
+  if(source->storage->copyReleased || destination->storage->copyReleased) { ReportReleasedCopyLock(); return S_OK; }
   RECT area=rect?*rect:RECT{0,0,LONG(source->storage->Width(source->level)),LONG(source->storage->Height(source->level))};
   POINT at=point?*point:POINT{};RECT target={at.x,at.y,at.x+area.right-area.left,at.y+area.bottom-area.top};
   if(area.left<0 || area.top<0 || area.right>LONG(source->storage->Width(source->level)) || area.bottom>LONG(source->storage->Height(source->level)) || target.left<0 || target.top<0 || target.right>LONG(destination->storage->Width(destination->level)) || target.bottom>LONG(destination->storage->Height(destination->level)))return E_INVALIDARG;

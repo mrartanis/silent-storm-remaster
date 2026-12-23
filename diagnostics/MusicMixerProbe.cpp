@@ -1,8 +1,74 @@
+#include "../Media/FFmpegDecoder.h"
 #include "../Media/NativeMusicPlayer.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <vector>
+
+namespace {
+
+float LargestDifference(const float* a, const float* b, std::size_t count)
+{
+  float largest = 0.0f;
+  for (std::size_t i = 0; i < count; ++i)
+    largest = std::max(largest, std::fabs(a[i] - b[i]));
+  return largest;
+}
+
+// Reference PCM decoded straight from FFmpeg, without the streaming player.
+bool DecodeAll(const char* path, std::vector<float>* pcm)
+{
+  S2Media::FFmpegDecoder decoder;
+  S2Media::AudioFrame frame;
+  if (!decoder.Open(path, S2Media::StreamType::Audio)) return false;
+  while (decoder.NextAudio(&frame))
+    pcm->insert(pcm->end(), frame.samples.begin(), frame.samples.end());
+  return !pcm->empty();
+}
+
+// miniaudio's per-sound pitch resampler delays output by one frame, so
+// played frame N + 1 carries source frame N.
+bool Matches(const float* played, const float* expected, std::size_t frames,
+             const char* what)
+{
+  const float difference = LargestDifference(played, expected, frames * 2);
+  if (difference <= 0.0001f) return true;
+  std::fprintf(stderr, "%s mismatch: %f\n", what, difference);
+  return false;
+}
+
+// Playback started at an offset continues from that exact sample.
+bool CheckStartOffset(const char* path, const std::vector<float>& pcm)
+{
+  constexpr std::size_t offset = 44100, frames = 4096;
+  if (pcm.size() / 2 < offset + frames) return true;
+  S2Media::NativeMusicPlayer late;
+  std::vector<float> played(frames * 2);
+  if (!late.Init(true) || !late.Play(path, false, 1000) ||
+      !late.RenderForTest(played.data(), frames)) return false;
+  return Matches(played.data() + 2, pcm.data() + offset * 2, frames - 1,
+                 "start offset");
+}
+
+// A looped track plays through and continues from its first sample.
+bool CheckLoopSeam(const char* path, const std::vector<float>& pcm)
+{
+  constexpr std::size_t after = 8192;
+  const std::size_t length = pcm.size() / 2;
+  S2Media::NativeMusicPlayer looped;
+  std::vector<float> played((length + after) * 2);
+  if (!looped.Init(true) || !looped.Play(path, true) ||
+      !looped.RenderForTest(played.data(), length + after) ||
+      !looped.IsPlaying()) {
+    std::fprintf(stderr, "looped playback stopped\n");
+    return false;
+  }
+  return Matches(played.data() + 2, pcm.data(), length - 1, "first pass") &&
+         Matches(played.data() + (length + 1) * 2, pcm.data(), after - 1,
+                 "loop seam");
+}
+
+} // namespace
 
 int main(int argc, char** argv)
 {
@@ -48,7 +114,13 @@ int main(int argc, char** argv)
                  largestDifference);
     return 1;
   }
-  std::printf("miniaudio mixed audio, peak=%f, cursor=%lld ms; pause, seek and volume OK\n",
+  std::vector<float> pcm;
+  if (!DecodeAll(argv[1], &pcm) || !CheckStartOffset(argv[1], pcm) ||
+      !CheckLoopSeam(argv[1], pcm)) {
+    std::fprintf(stderr, "streamed offset/loop check failed\n");
+    return 1;
+  }
+  std::printf("miniaudio mixed audio, peak=%f, cursor=%lld ms; pause, seek, volume, offset and loop OK\n",
               peak, static_cast<long long>(playedMs));
   return 0;
 }

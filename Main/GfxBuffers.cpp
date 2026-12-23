@@ -1558,6 +1558,20 @@ CTexture* MakeRenderTarget( int nXSize, int nYSize, int nPixelID )
 	return pRes;// pRes->Touch(); AddLostable( pRes );
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+void ReleaseCpuCopy( CTexture *pTexture )
+{
+	if ( !pTexture || !pTexture->pTB || !pTexture->pTB->obj )
+		return;
+	const CTRect<int> &region = pTexture->region;
+	if ( region.x1 == 0 && region.y1 == 0 && region.x2 == pTexture->pTB->GetXSize() && region.y2 == pTexture->pTB->GetYSize() )
+		pTexture->pTB->obj->ReleaseCopy();
+}
+void ReleaseCpuCopy( CCubeTexture *pTexture )
+{
+	if ( pTexture && pTexture->GetTB() && pTexture->GetTB()->obj )
+		pTexture->GetTB()->obj->ReleaseCopy();
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////
 CCubeTexture* MakeCubeTexture( int nSize, int nMipLevels, int nPixelID, ETextureUsage eUsage )
 {
 	if ( eUsage == REGULAR  )

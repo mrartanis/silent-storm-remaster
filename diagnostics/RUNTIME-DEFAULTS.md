@@ -12,7 +12,7 @@ diagnostic environment variables are absent. No launcher flags are required.
 | `S2_GEOMETRY_INDEX_KB` | 64 KiB CPU index ring |
 | `S2_GEOMETRY_INDEX_NO_APPEND` | Append index snapshots into larger GPU banks |
 | `S2_GEOMETRY_INDEX_REWIND_ON_THRASH` | Preserve the index ring during same-frame cache aging |
-| `S2_PERF_TRANSIENT_MB` | 64 MiB vertex / 16 MiB index transient budget |
+| `S2_PERF_TRANSIENT_MB` | 1 MiB vertex / 4 MiB index transient budget; 64/16 MiB with `S2_GEOMETRY_TRANSIENT` |
 | `S2_LIGHTING_MOVING_SKY_SAMPLES` | Stable sky samples during camera movement and at rest |
 | `S2_PERF_PART_TYPES` | Per-part diagnostic logging disabled |
 | `S2_TEXTURE_DIAGNOSTICS` | Texture diagnostic accounting disabled |
