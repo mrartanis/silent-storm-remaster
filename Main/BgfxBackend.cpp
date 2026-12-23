@@ -1,3 +1,4 @@
+#include <chrono>
 #include "StdAfx.h"
 #include "../diagnostics/TextureResidency.h"
 #include "../diagnostics/FrameProfiler.h"
@@ -43,7 +44,19 @@ unsigned blockingReadbacks = 0;
 std::atomic<uint64_t> textureCopyBytes{0}, releasedCopyBytes{0};
 std::atomic<unsigned> releasedCopyLocks{0};
 // Main-thread only: the game renders and presents on one thread.
-BgfxFrameLoad frameLoad{},frameLoadPeak{},frameLoadLast{};uint64_t frameLoadFrames=0;
+BgfxFrameLoad frameLoad{},frameLoadPeak{},frameLoadLast{};uint64_t frameLoadFrames=0,frameSplitsTotal=0;
+std::chrono::steady_clock::time_point lastPresent{};double frameMsSum=0,frameMsMax=0;uint64_t frameMsCount=0;
+// Work queued since the last bgfx frame boundary and the budgets that split it.
+uint64_t splitUniformBytes=0,splitUploadBytes=0;
+// Load-time lighting catch-up can queue 100k draws in one frame; bgfx keeps its
+// uniform and staging buffers at the largest frame ever seen. Typical frames
+// stay under 16 MiB of uniforms; 24 MiB of uploads plus one more fits the
+// 32 MiB per-frame staging scratch. 0 disables a budget.
+uint64_t SplitBudget(const char* name,uint64_t defaultKB) {
+  const char* value=std::getenv(name); return (value ? uint64_t(std::strtoull(value,nullptr,10)) : defaultKB)*1024;
+}
+const uint64_t splitUniformBudget=SplitBudget("S2_FRAME_SPLIT_UNIFORM_KB",16*1024),splitUploadBudget=SplitBudget("S2_FRAME_SPLIT_UPLOAD_KB",24*1024);
+class BgfxDevice* splitDevice=nullptr;
 void ReportReleasedCopyLock() {
   if (releasedCopyLocks++) return;
   static const char message[] = "bgfx game renderer: texture written after its CPU copy was released; write ignored";
@@ -200,9 +213,10 @@ struct BgfxTextureStorage {
     auto& data = Pixels(level,face);
     for (unsigned y=0; y<rows; ++y) memcpy(memory->data+y*pitch,
         data.data()+(rect.top/block+y)*Pitch(level)+rect.left/block*bytes,pitch);
-    frameLoad.uploadBytes += uint64_t(pitch)*rows;
+    frameLoad.uploadBytes += uint64_t(pitch)*rows;splitUploadBytes += uint64_t(pitch)*rows;
     if (cube) bgfx::updateTextureCube(handle,0,face,level,rect.left,rect.top,w,h,memory,pitch);
     else bgfx::updateTexture2D(handle,0,level,rect.left,rect.top,w,h,memory,pitch);
+    if (splitDevice) splitDevice->SplitFrameIfOverBudget();
   }
 };
 BgfxSurface::BgfxSurface(std::shared_ptr<BgfxTextureStorage> s, unsigned l, unsigned f) : storage(std::move(s)), level(l), face(f) {}
@@ -233,7 +247,10 @@ HRESULT BgfxSurface::UnlockRect() {
 void BgfxTexture::ReleaseCopy() { storage->ReleaseCopy(); }
 std::atomic<uint32_t> transientVbUsed{0},transientIbUsed{0},transientVbPeak{0},transientIbPeak{0},transientVbLimit{0},transientIbLimit{0};
 std::atomic<uint64_t> transientDraws{0};
-BgfxFrameLoadStats FrameLoadStats() { return {frameLoadLast,frameLoadPeak,frameLoadFrames}; }
+BgfxFrameLoadStats FrameLoadStats() {
+  BgfxFrameLoadStats stats{frameLoadLast,frameLoadPeak,frameLoadFrames,frameSplitsTotal,frameMsCount?frameMsSum/frameMsCount:0,frameMsMax};
+  frameMsSum=frameMsMax=0;frameMsCount=0;return stats;
+}
 BgfxTransientStats TransientStats() { return {transientVbUsed.load(),transientIbUsed.load(),transientVbPeak.load(),transientIbPeak.load(),transientVbLimit.load(),transientIbLimit.load(),transientDraws.load()}; }
 BgfxTextureCopyStats TextureCopyStats() { return {textureCopyBytes.load(), releasedCopyBytes.load(), releasedCopyLocks.load()}; }
 HRESULT BgfxSurface::GetDesc(D3DSURFACE_DESC* out) {
@@ -281,7 +298,7 @@ struct VertexBank {
       unsigned end=std::min(i*VertexBlock,count),size=(end-first)*declaration->gpuLayout.getStride();
       const auto* memory=bgfx::alloc(size);
       declaration->CopyVertices(memory->data,shadow.data()+first*stride,end-first);
-      bgfx::update(handle,first,memory);frameLoad.uploadBytes+=size;
+      bgfx::update(handle,first,memory);frameLoad.uploadBytes+=size;splitUploadBytes+=size;
       if(S2Perf::Get().file) {++S2Perf::Get().gpuVBUpdates;S2Perf::Get().gpuUploadBytes+=size;}
     }
   }
@@ -303,7 +320,7 @@ struct IndexBank {
       unsigned first=i*IndexBlock;
       do {blocks[i++].pending=false;}while(i<blocks.size() && blocks[i].pending);
       unsigned end=std::min(i*IndexBlock,count),size=(end-first)*stride;
-      bgfx::update(handle,offset+first,bgfx::copy(shadow.data()+first*stride,size));frameLoad.uploadBytes+=size;
+      bgfx::update(handle,offset+first,bgfx::copy(shadow.data()+first*stride,size));frameLoad.uploadBytes+=size;splitUploadBytes+=size;
       if(S2Perf::Get().file) {++S2Perf::Get().gpuIBUpdates;S2Perf::Get().gpuUploadBytes+=size;}
     }
   }
@@ -732,7 +749,7 @@ struct BgfxDevice::Impl {
     float raster[]={1.0f/color->storage->Width(color->level),-1.0f/color->storage->Height(color->level),0,0};
     bgfx::setUniform(uRaster,raster);
     bgfx::setUniform(uVertex,vertexConstants,96);bgfx::setUniform(uPixel,pixelConstants,8);
-    ++frameLoad.draws;frameLoad.uniformBytes+=16*(1+96+8+1+2);
+    ++frameLoad.draws;frameLoad.uniformBytes+=16*(1+96+8+1+2);splitUniformBytes+=16*(1+96+8+1+2);
     float alpha[4]={states[D3DRS_ALPHAREF]/255.0f,float(states[D3DRS_ALPHATESTENABLE]),float(states[D3DRS_ALPHAFUNC]),0};
     bgfx::setUniform(uAlpha,alpha);bgfx::setUniform(uProjection,projection,2);
     const bool anisotropy=NGlobal::GetVar("gfx_anisotropic_filter",1).GetInt()>1;
@@ -827,6 +844,7 @@ bool BgfxDevice::Init(HWND window,unsigned w,unsigned h) {
     }
   }
   if(!bgfx::init(init)) { impl->Fail("Cannot initialize bgfx renderer");return false; }
+  splitDevice=this;
   transientVbLimit=init.limits.maxTransientVbSize;transientIbLimit=init.limits.maxTransientIbSize;
 #if defined(__ANDROID__)
   if(bgfx::getRendererType()!=bgfx::RendererType::Vulkan) {
@@ -849,6 +867,7 @@ bool BgfxDevice::Init(HWND window,unsigned w,unsigned h) {
   }catch(const std::exception& e){impl->Fail(e.what());return false;}
 }
 BgfxDevice::~BgfxDevice() {
+  if(splitDevice==this)splitDevice=nullptr;
   if(!impl->initialized)return;
   impl->FlushDraw();
   impl->InvalidateQueries();
@@ -941,6 +960,16 @@ int BgfxDevice::ReadOcclusionQuery(const std::shared_ptr<BgfxOcclusionQuery>& qu
   if(!visible && pending)return 1;
   query->result=visible?1:0;query->complete=true;query->Retire();return query->result;
 }
+void BgfxDevice::SplitFrameIfOverBudget() {
+  if(!(splitUniformBudget && splitUniformBytes>=splitUniformBudget) && !(splitUploadBudget && splitUploadBytes>=splitUploadBudget))return;
+  // An open occlusion scope must stay inside one bgfx frame.
+  if(!Healthy() || impl->activeQuery)return;
+  try {
+    impl->FlushDraw();FlushGeometry();
+    bgfx::frame(BGFX_FRAME_FLUSH);impl->EndFrame();
+    splitUniformBytes=splitUploadBytes=0;++frameLoad.splits;++frameSplitsTotal;
+  }catch(const std::exception& e){impl->Fail(e.what());}
+}
 void BgfxDevice::FlushOcclusionQueries() {
   if(!SupportsOcclusionQueries())return;
   WaitForGPU();
@@ -985,9 +1014,16 @@ void BgfxDevice::Present(float gamma) {
     impl->DrawPresentation(2047,BGFX_INVALID_HANDLE,impl->screenColor->storage->handle,gamma,false);
     if(S2Perf::Get().file) S2Perf::Get().views=impl->nextView;
     FlushGeometry();bgfx::frame();impl->EndFrame();
+    splitUniformBytes=splitUploadBytes=0;
+    const auto now=std::chrono::steady_clock::now();
+    if(lastPresent.time_since_epoch().count()) {
+      const double ms=std::chrono::duration<double,std::milli>(now-lastPresent).count();
+      frameMsSum+=ms;frameMsMax=std::max(frameMsMax,ms);++frameMsCount;
+    }
+    lastPresent=now;
     frameLoadLast=frameLoad;++frameLoadFrames;
     frameLoadPeak={std::max(frameLoadPeak.draws,frameLoad.draws),std::max(frameLoadPeak.uniformBytes,frameLoad.uniformBytes),
-                   std::max(frameLoadPeak.uploadBytes,frameLoad.uploadBytes)};
+                   std::max(frameLoadPeak.uploadBytes,frameLoad.uploadBytes),std::max(frameLoadPeak.splits,frameLoad.splits)};
     frameLoad={};
     if(const auto* s=bgfx::getStats()) {
       const uint32_t vb=uint32_t(std::max(0,s->transientVbUsed)),ib=uint32_t(std::max(0,s->transientIbUsed));
@@ -1115,6 +1151,7 @@ HRESULT BgfxDevice::DrawIndexedPrimitive(D3DPRIMITIVETYPE primitive,int base,uns
   S2Perf::Scope perf(S2Perf::Submit);
   if(!Healthy())return E_FAIL;
   if(!count)return S_OK;
+  SplitFrameIfOverBudget();
   try{
     if(!impl->vertices || !impl->indices || !impl->declaration)throw std::runtime_error("Draw with missing vertex/index data");
     unsigned num=primitive==D3DPT_TRIANGLELIST?count*3:primitive==D3DPT_LINELIST?count*2:count+1;
@@ -1171,6 +1208,7 @@ HRESULT BgfxDevice::DrawPrimitive(D3DPRIMITIVETYPE primitive,unsigned start,unsi
   S2Perf::Scope perf(S2Perf::Submit);
   if(!Healthy())return E_FAIL;
   if(!count)return S_OK;
+  SplitFrameIfOverBudget();
   try{
     unsigned num=primitive==D3DPT_LINESTRIP?count+1:primitive==D3DPT_LINELIST?count*2:count*3;
     if(!impl->vertices || !impl->declaration || uint64_t(start+uint64_t(num))*impl->stride+impl->vertexOffset>impl->vertices->bytes.size())throw std::runtime_error("Invalid game nonindexed draw");

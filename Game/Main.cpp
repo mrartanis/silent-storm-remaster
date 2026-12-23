@@ -1056,9 +1056,10 @@ static bool HarnessPoll()   // returns false to request main-loop exit
     }
     else if(sCmd=="framestatus") {
         const auto f=NGfx::FrameLoadStats();
-        SaveLoadDiag("[harness] frame draws=%llu uniform_bytes=%llu upload_bytes=%llu peak_draws=%llu peak_uniform_bytes=%llu peak_upload_bytes=%llu frames=%llu\n",
-            (unsigned long long)f.last.draws,(unsigned long long)f.last.uniformBytes,(unsigned long long)f.last.uploadBytes,
-            (unsigned long long)f.peak.draws,(unsigned long long)f.peak.uniformBytes,(unsigned long long)f.peak.uploadBytes,(unsigned long long)f.frames);
+        SaveLoadDiag("[harness] frame draws=%llu uniform_bytes=%llu upload_bytes=%llu splits=%llu peak_draws=%llu peak_uniform_bytes=%llu peak_upload_bytes=%llu peak_splits=%llu frames=%llu total_splits=%llu avg_frame_us=%llu max_frame_us=%llu\n",
+            (unsigned long long)f.last.draws,(unsigned long long)f.last.uniformBytes,(unsigned long long)f.last.uploadBytes,(unsigned long long)f.last.splits,
+            (unsigned long long)f.peak.draws,(unsigned long long)f.peak.uniformBytes,(unsigned long long)f.peak.uploadBytes,(unsigned long long)f.peak.splits,
+            (unsigned long long)f.frames,(unsigned long long)f.totalSplits,(unsigned long long)(f.avgFrameMs*1000),(unsigned long long)(f.maxFrameMs*1000));
     }
     else if(sCmd=="perfworld 0" || sCmd=="perfworld 1") {
         auto* mission=dynamic_cast<NGame::IMission*>(NMainLoop::GetCurrentInterfaceForHarness());

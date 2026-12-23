@@ -13,6 +13,8 @@ diagnostic environment variables are absent. No launcher flags are required.
 | `S2_GEOMETRY_INDEX_NO_APPEND` | Append index snapshots into larger GPU banks |
 | `S2_GEOMETRY_INDEX_REWIND_ON_THRASH` | Preserve the index ring during same-frame cache aging |
 | `S2_PERF_TRANSIENT_MB` | 1 MiB vertex / 4 MiB index transient budget; 64/16 MiB with `S2_GEOMETRY_TRANSIENT` |
+| `S2_FRAME_SPLIT_UNIFORM_KB` | Execute the queued bgfx frame without presenting after 16384 KiB of draw uniforms; 0 disables |
+| `S2_FRAME_SPLIT_UPLOAD_KB` | Same after 24576 KiB of texture and buffer uploads; 0 disables |
 | `S2_LIGHTING_MOVING_SKY_SAMPLES` | Stable sky samples during camera movement and at rest |
 | `S2_PERF_PART_TYPES` | Per-part diagnostic logging disabled |
 | `S2_TEXTURE_DIAGNOSTICS` | Texture diagnostic accounting disabled |
