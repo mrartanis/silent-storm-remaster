@@ -44,6 +44,21 @@ These conveniences are based on ideas from [Gunnarguy's Silent-Storm-Mac](https:
 | Android | Xiaomi Redmi Note 12 4G NFC, Google Pixel 10 Pro |
 | Linux | CachyOS, AMD Radeon RX 6700 XT, RADV driver |
 
+<details>
+<summary>Free resources the game needs</summary>
+
+| | Android | Windows | Linux | macOS |
+| --- | --- | --- | --- | --- |
+| Graphics | Vulkan, Android 9+, ARM64 | Direct3D 11 | Vulkan | Metal, Apple silicon, macOS 15+ |
+| Free RAM | 1–1.5 GB (shared with video memory) | ~1 GB | ~1 GB | ~1.5–2 GB (shared with video memory) |
+| Video memory without HD | — | ~0.6–0.9 GB | ~0.6–0.9 GB | — |
+| Disk space | ~2.5 GB of data + ~40 MB APK | ~2.5 GB of data + ~30 MB engine | ~2.5 GB of data + ~50 MB engine | ~2.5 GB of data + ~70 MB engine |
+| HD pack | not supported | +2.3 GB archive, more once unpacked | +2.3 GB archive, more once unpacked | +2.3 GB archive, more once unpacked |
+
+Android was measured on a Redmi Note 12 (Snapdragon 685) on the largest maps with High graphics. Desktop figures are estimated from a software Vulkan run at maximum quality without the HD pack. Memory use with the HD pack has not been measured.
+
+</details>
+
 ## Tests
 
 ```sh
