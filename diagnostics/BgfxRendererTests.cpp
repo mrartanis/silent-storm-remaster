@@ -10,6 +10,7 @@ namespace NGfx { unsigned BlockingReadbackCountForDiagnostics(); }
 #include "../Game/Platform.h"
 #include "../Main/Gfx.h"
 #include "../Main/GfxBuffers.h"
+#include "../Main/BgfxBackend.h"
 #include "../Main/GfxRender.h"
 #include "../Main/GfxShaders.h"
 #include "../Misc/2DArray.h"
@@ -919,6 +920,53 @@ int RunCubeTextureFiltering() {
   Draw(context,Quad(-1,1,1,-1,.5f));CArray2D<NGfx::SPixel8888> image;NGfx::MakeScreenShot(&image,false);
   if(!Color(image,96,64,128,128,128))return 254;
   std::printf("native cube sampler transitions: ordinary linear/point restored; cube keeps bilinear texels and nearest mip\n");
+  return 0;
+}
+
+int RunReleasedTextureCopy() {
+  NGfx::SRenderTargetsInfo targets;
+  if(!NGfx::SetMode(NGfx::SVideoMode(128,128,32,NGfx::WINDOWED),targets))return 400;
+  auto fill=[](NGfx::CTexture* texture,NGfx::SPixel8888 color) {
+    NGfx::CTextureLock<NGfx::SPixel8888> lock(texture,0,NGfx::INPLACE);
+    for(int y=0;y<lock.GetYSize();++y)for(int x=0;x<lock.GetXSize();++x)lock[y][x]=color;
+  };
+  NGfx::CRenderContext context;context.SetCulling(NGfx::CULL_NONE);context.SetDepth(NGfx::DEPTH_NONE);
+  context.SetVertexShader(vsTexture);context.SetPixelShader(psTextureCopyAlpha);
+  auto screen=Quad(-1,1,1,-1,0.5f);
+  auto center=[&](NGfx::CTexture* texture,int r,int g,int b) {
+    context.ClearBuffers(0xff000000);context.SetTexture(0,texture);Draw(context,screen);
+    CArray2D<NGfx::SPixel8888> image;NGfx::MakeScreenShot(&image,false);return Color(image,64,64,r,g,b);
+  };
+  // A loaded texture keeps its texels on the GPU once its CPU copy is released.
+  CObj<NGfx::CTexture> loaded=NGfx::MakeTexture(64,64,1,NGfx::SPixel8888::ID,NGfx::REGULAR,NGfx::CLAMP);
+  fill(loaded,NGfx::SPixel8888(255,0,0,255));
+  const auto before=NGfx::TextureCopyStats();
+  NGfx::ReleaseCpuCopy(loaded);
+  const auto released=NGfx::TextureCopyStats();
+  if(before.heldBytes-released.heldBytes!=64*64*4 || released.releasedBytes-before.releasedBytes!=64*64*4)return 401;
+  if(!center(loaded,255,0,0))return 402;
+  // A later write breaks the loader contract: it is counted and the GPU texels stay intact.
+  fill(loaded,NGfx::SPixel8888(0,255,0,255));
+  const auto locked=NGfx::TextureCopyStats();
+  if(locked.lockedAfterRelease!=released.lockedAfterRelease+1 || locked.heldBytes!=released.heldBytes)return 403;
+  if(!center(loaded,255,0,0))return 404;
+  // Shared 2D atlases and render targets are written again later and keep their copies.
+  CObj<NGfx::CTexture> atlas=NGfx::MakeTexture(32,32,1,NGfx::SPixel8888::ID,NGfx::TEXTURE_2D,NGfx::CLAMP);
+  CObj<NGfx::CTexture> target=NGfx::MakeTexture(16,16,1,NGfx::SPixel8888::ID,NGfx::TARGET,NGfx::CLAMP);
+  fill(atlas,NGfx::SPixel8888(0,0,255,255));
+  const auto shared=NGfx::TextureCopyStats();
+  NGfx::ReleaseCpuCopy(atlas);NGfx::ReleaseCpuCopy(target);
+  if(NGfx::TextureCopyStats().releasedBytes!=shared.releasedBytes)return 405;
+  // Cube maps from files are released as a whole.
+  CObj<NGfx::CCubeTexture> cube=NGfx::MakeCubeTexture(16,1,NGfx::SPixel8888::ID,NGfx::REGULAR);
+  for(int face=0;face<6;++face) {
+    NGfx::CTextureLock<NGfx::SPixel8888> lock(cube,static_cast<NGfx::EFace>(face),0,NGfx::INPLACE);
+    for(int y=0;y<16;++y)for(int x=0;x<16;++x)lock[y][x]=NGfx::SPixel8888(255,255,255,255);
+  }
+  const auto cubeBefore=NGfx::TextureCopyStats();
+  NGfx::ReleaseCpuCopy(cube);
+  if(NGfx::TextureCopyStats().releasedBytes-cubeBefore.releasedBytes!=6*16*16*4)return 406;
+  std::printf("released texture copies: GPU texels kept, late writes counted and ignored, atlases and targets kept\n");
   return 0;
 }
 
@@ -1914,6 +1962,7 @@ int main(int argc,char** argv) {
              argc>1 && std::string(argv[1])=="--render-param-alias" ? RunRenderParameterAlias() :
              argc>1 && std::string(argv[1])=="--render-param-order" ? RunRenderParameterOrder() :
              argc>1 && std::string(argv[1])=="--low-ram-combiner" ? RunLowRamCombiner() :
+             argc>1 && std::string(argv[1])=="--released-texture-copy" ? RunReleasedTextureCopy() :
              argc>1 && std::string(argv[1])=="--stationary-fog" ? RunStationaryFog() :
              argc>1 && std::string(argv[1])=="--selection-stencil" ? RunSelectionStencil() : Run();
   NGfx::Done3D();S2Platform::Done();

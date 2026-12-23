@@ -3,6 +3,9 @@
 #include <miniaudio.h>
 
 #include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <memory>
 #include <unordered_map>
@@ -10,8 +13,11 @@
 
 // Game-facing subset of FMOD 3. The x86 build still links the original DLL.
 // Samples are Ogg/Vorbis blobs from Sounds.res; FFmpeg decodes them in memory.
+// Decoded samples stay cached for the whole session, so they are kept as 16-bit
+// PCM like FMOD did, with one channel when both decoded channels are identical.
 struct FSOUND_SAMPLE {
-  std::vector<float> pcm;
+  std::vector<std::int16_t> pcm;
+  unsigned int channels = 2;
   int rate = 0;
   unsigned int mode = FSOUND_LOOP_OFF;
   unsigned int loopBegin = 0;
@@ -19,13 +25,72 @@ struct FSOUND_SAMPLE {
   float minDistance = 1;
   float maxDistance = 10000;
   int priority = 128;
+  ma_uint64 Frames() const { return pcm.size() / channels; }
 };
 struct FSOUND_STREAM {};
 
 namespace {
+constexpr float kSampleScale = 32767.0f;
+
+// Plays a cached sample as the stereo float stream the mixer received before
+// samples were stored compactly; behaves like ma_audio_buffer otherwise.
+struct SampleSource {
+  ma_data_source_base base{};  // must stay first: miniaudio casts to it
+  const FSOUND_SAMPLE* sample = nullptr;
+  std::atomic<ma_uint64> cursor{0};
+
+  static SampleSource* From(ma_data_source* source) {
+    return reinterpret_cast<SampleSource*>(source);
+  }
+  static ma_result OnRead(ma_data_source* source, void* output,
+                          ma_uint64 frameCount, ma_uint64* framesRead) {
+    SampleSource* self = From(source);
+    const FSOUND_SAMPLE& sample = *self->sample;
+    const ma_uint64 cursor = self->cursor.load();
+    const ma_uint64 frames = sample.Frames();
+    const ma_uint64 count = cursor < frames ? std::min(frameCount, frames - cursor) : 0;
+    float* out = static_cast<float*>(output);
+    const std::int16_t* in = sample.pcm.data() + cursor * sample.channels;
+    if (sample.channels == 1)
+      for (ma_uint64 i = 0; i < count; ++i)
+        out[i * 2] = out[i * 2 + 1] = in[i] / kSampleScale;
+    else
+      for (ma_uint64 i = 0; i < count * 2; ++i) out[i] = in[i] / kSampleScale;
+    self->cursor.store(cursor + count);
+    if (framesRead) *framesRead = count;
+    return count < frameCount || count == 0 ? MA_AT_END : MA_SUCCESS;
+  }
+  static ma_result OnSeek(ma_data_source* source, ma_uint64 frame) {
+    SampleSource* self = From(source);
+    if (frame > self->sample->Frames()) return MA_INVALID_ARGS;
+    self->cursor.store(frame);
+    return MA_SUCCESS;
+  }
+  static ma_result OnGetDataFormat(ma_data_source* source, ma_format* format,
+      ma_uint32* channels, ma_uint32* rate, ma_channel* map, size_t mapCap) {
+    *format = ma_format_f32;
+    *channels = 2;
+    *rate = static_cast<ma_uint32>(From(source)->sample->rate);
+    if (map) ma_channel_map_init_standard(ma_standard_channel_map_default, map, mapCap, 2);
+    return MA_SUCCESS;
+  }
+  static ma_result OnGetCursor(ma_data_source* source, ma_uint64* cursor) {
+    *cursor = From(source)->cursor.load();
+    return MA_SUCCESS;
+  }
+  static ma_result OnGetLength(ma_data_source* source, ma_uint64* length) {
+    *length = From(source)->sample->Frames();
+    return MA_SUCCESS;
+  }
+};
+const ma_data_source_vtable kSampleVtable = {
+  &SampleSource::OnRead, &SampleSource::OnSeek, &SampleSource::OnGetDataFormat,
+  &SampleSource::OnGetCursor, &SampleSource::OnGetLength, nullptr, 0
+};
+
 struct Channel {
   FSOUND_SAMPLE* sample = nullptr;
-  ma_audio_buffer buffer{};
+  SampleSource buffer;
   ma_sound sound{};
   bool bufferReady = false;
   bool soundReady = false;
@@ -34,7 +99,7 @@ struct Channel {
   unsigned int loopMode = FSOUND_LOOP_OFF;
   ~Channel() {
     if (soundReady) ma_sound_uninit(&sound);
-    if (bufferReady) ma_audio_buffer_uninit(&buffer);
+    if (bufferReady) ma_data_source_uninit(&buffer.base);
   }
 };
 
@@ -59,7 +124,7 @@ void ApplyVolume(Channel* channel) {
 void ApplyLoop(Channel* channel) {
   ma_sound_set_looping(&channel->sound,
       channel->loopMode == FSOUND_LOOP_NORMAL ? MA_TRUE : MA_FALSE);
-  const ma_uint64 length = channel->sample->pcm.size() / 2;
+  const ma_uint64 length = channel->sample->Frames();
   const ma_uint64 end = channel->sample->loopEnd ?
       std::min<ma_uint64>(channel->sample->loopEnd, length) : length;
   if (channel->sample->loopBegin < end)
@@ -124,15 +189,27 @@ FSOUND_SAMPLE* __stdcall FSOUND_Sample_Load(int, const char* data,
     return nullptr;
   std::unique_ptr<FSOUND_SAMPLE> sample(new FSOUND_SAMPLE);
   sample->mode = mode;
+  std::vector<float> decoded;
   S2Media::AudioFrame frame;
   while (decoder.NextAudio(&frame)) {
     if (frame.channels != 2 || frame.sampleRate <= 0 ||
         (sample->rate && sample->rate != frame.sampleRate)) return nullptr;
     sample->rate = frame.sampleRate;
-    sample->pcm.insert(sample->pcm.end(), frame.samples.begin(), frame.samples.end());
+    decoded.insert(decoded.end(), frame.samples.begin(), frame.samples.end());
   }
-  if (!sample->rate || sample->pcm.empty()) return nullptr;
-  sample->loopEnd = static_cast<unsigned int>(sample->pcm.size() / 2);
+  if (!sample->rate || decoded.empty()) return nullptr;
+  // Mono sources come out of the stereo resampler as two equal channels.
+  bool mono = true;
+  for (std::size_t i = 0; mono && i < decoded.size(); i += 2)
+    mono = decoded[i] == decoded[i + 1];
+  sample->channels = mono ? 1 : 2;
+  sample->pcm.resize(decoded.size() / (mono ? 2 : 1));
+  for (std::size_t i = 0; i < sample->pcm.size(); ++i) {
+    const float value = decoded[mono ? i * 2 : i] * kSampleScale;
+    sample->pcm[i] = static_cast<std::int16_t>(
+        std::lrint(std::max(-kSampleScale, std::min(kSampleScale, value))));
+  }
+  sample->loopEnd = static_cast<unsigned int>(sample->Frames());
   return sample.release();
 }
 void __stdcall FSOUND_Sample_Free(FSOUND_SAMPLE* sample) {
@@ -144,7 +221,7 @@ void __stdcall FSOUND_Sample_Free(FSOUND_SAMPLE* sample) {
   delete sample;
 }
 unsigned int __stdcall FSOUND_Sample_GetLength(FSOUND_SAMPLE* sample) {
-  return sample ? static_cast<unsigned int>(sample->pcm.size() / 2) : 0;
+  return sample ? static_cast<unsigned int>(sample->Frames()) : 0;
 }
 signed char __stdcall FSOUND_Sample_SetMode(FSOUND_SAMPLE* sample, unsigned int mode) {
   if (!sample) return 0;
@@ -192,12 +269,12 @@ int __stdcall FSOUND_PlaySoundEx(int requested, FSOUND_SAMPLE* sample,
   channel->loopMode = sample->mode & FSOUND_LOOP_NORMAL ?
       FSOUND_LOOP_NORMAL : FSOUND_LOOP_OFF;
   channel->paused = startPaused != 0;
-  ma_audio_buffer_config config = ma_audio_buffer_config_init(ma_format_f32, 2,
-      sample->pcm.size() / 2, sample->pcm.data(), nullptr);
-  config.sampleRate = sample->rate;
-  if (ma_audio_buffer_init(&config, &channel->buffer) != MA_SUCCESS) return -1;
+  channel->buffer.sample = sample;
+  ma_data_source_config config = ma_data_source_config_init();
+  config.vtable = &kSampleVtable;
+  if (ma_data_source_init(&config, &channel->buffer.base) != MA_SUCCESS) return -1;
   channel->bufferReady = true;
-  if (ma_sound_init_from_data_source(&engine, &channel->buffer, 0,
+  if (ma_sound_init_from_data_source(&engine, &channel->buffer.base, 0,
       nullptr, &channel->sound) != MA_SUCCESS) return -1;
   channel->soundReady = true;
   const bool spatial = (sample->mode & FSOUND_HW3D) != 0;

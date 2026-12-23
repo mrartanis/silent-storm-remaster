@@ -9,7 +9,10 @@
 #include "Platform.h"
 #if defined(__ANDROID__)
 #include <SDL3/SDL_main.h>
+#include <android/log.h>
 #include <cstdlib>
+#include <string>
+#include <thread>
 #include <unistd.h>
 #endif
 #include "AgentPlay.h"
@@ -65,6 +68,7 @@
 #include "..\Main\Cursor.h"         // [HARNESS] center the software cursor on each loaded mission
 #include "..\Main\GView.h"          // [HARNESS] game-view dimensions for cursor positioning
 #include "../Main/GScene.h"
+#include "../Main/BgfxBackend.h"
 #include "..\Main\Camera.h"         // [HARNESS] verify the unattended camera remains stationary
 #include "..\Main\wMain.h"          // [HARNESS] direct, DB-backed grenade blast in a loaded world
 #include "..\Main\wExplTracker.h"   // [HARNESS] explosion scheduler state for save/load probes
@@ -1040,6 +1044,23 @@ static bool HarnessPoll()   // returns false to request main-loop exit
         SaveLoadDiag("[harness] textures enabled=%d streaming=%d frame=%d terrain_high=%u terrain_low=%u terrain_fake=%u bump_high=%u bump_low=%u files_full=%u files_fake=%u evictions=%llu generated128=%llu generated256=%llu stress_fallbacks=%llu pending_fallbacks=%llu budget_fallbacks=%llu file_full_loads=%llu file_low_loads=%llu gpu_bytes=%llu gpu_textures=%u\n",S2TextureDiag::Enabled()?1:0,NGlobal::GetVar("gfx_texture_streaming",0).GetInt(),nDGCurrentFrame,high,low,fake,bumpHigh,bumpLow,filesFull,filesFake,d.evictions,d.generated128,d.generated256,d.stressFallbacks,d.pendingFallbacks,d.budgetFallbacks,d.fullFileLoads,d.lowFileLoads,d.gpuBytes,d.gpuTextures);
         SaveLoadDiag("[harness] terrain_hd=%u generated_hd=%llu\n",hd,d.generatedHD);
     }
+    else if(sCmd=="texturecopies") {
+        const auto copies=NGfx::TextureCopyStats();
+        SaveLoadDiag("[harness] texturecopies held_bytes=%llu released_bytes=%llu locked_after_release=%u\n",
+            (unsigned long long)copies.heldBytes,(unsigned long long)copies.releasedBytes,copies.lockedAfterRelease);
+    }
+    else if(sCmd=="transientstatus") {
+        const auto t=NGfx::TransientStats();
+        SaveLoadDiag("[harness] transient vb_used=%u ib_used=%u vb_peak=%u ib_peak=%u vb_limit=%u ib_limit=%u draws=%llu\n",
+            t.vbUsed,t.ibUsed,t.vbPeak,t.ibPeak,t.vbLimit,t.ibLimit,(unsigned long long)t.draws);
+    }
+    else if(sCmd=="framestatus") {
+        const auto f=NGfx::FrameLoadStats();
+        SaveLoadDiag("[harness] frame draws=%llu uniform_bytes=%llu upload_bytes=%llu splits=%llu peak_draws=%llu peak_uniform_bytes=%llu peak_upload_bytes=%llu peak_splits=%llu frames=%llu total_splits=%llu avg_frame_us=%llu max_frame_us=%llu\n",
+            (unsigned long long)f.last.draws,(unsigned long long)f.last.uniformBytes,(unsigned long long)f.last.uploadBytes,(unsigned long long)f.last.splits,
+            (unsigned long long)f.peak.draws,(unsigned long long)f.peak.uniformBytes,(unsigned long long)f.peak.uploadBytes,(unsigned long long)f.peak.splits,
+            (unsigned long long)f.frames,(unsigned long long)f.totalSplits,(unsigned long long)(f.avgFrameMs*1000),(unsigned long long)(f.maxFrameMs*1000));
+    }
     else if(sCmd=="perfworld 0" || sCmd=="perfworld 1") {
         auto* mission=dynamic_cast<NGame::IMission*>(NMainLoop::GetCurrentInterfaceForHarness());
         if(mission) {
@@ -1671,6 +1692,25 @@ static int RunGame( const char *lpCmdLine )
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#if defined(__ANDROID__)
+// Android discards stdout and stderr; engine diagnostics such as renderer failures go there.
+static void ForwardStdioToLogcat()
+{
+ static bool started = false;
+ int pipeEnds[2];
+ if (started || pipe(pipeEnds) != 0) return;
+ started = true;
+ setvbuf(stdout, nullptr, _IOLBF, 0); setvbuf(stderr, nullptr, _IONBF, 0);
+ dup2(pipeEnds[1], STDOUT_FILENO); dup2(pipeEnds[1], STDERR_FILENO); close(pipeEnds[1]);
+ std::thread([reader = pipeEnds[0]] {
+  std::string line; char buffer[512];
+  for (ssize_t count; (count = read(reader, buffer, sizeof(buffer))) > 0;)
+   for (ssize_t i = 0; i < count; ++i)
+    if (buffer[i] == '\n' || line.size() >= 1000) { __android_log_write(ANDROID_LOG_INFO, "SilentStorm", line.c_str()); line.clear(); }
+    else line += buffer[i];
+ }).detach();
+}
+#endif
 #if defined(_WIN32)
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR commandLine, int)
 #else
@@ -1679,6 +1719,7 @@ int main(int argc, char** argv)
 {
 #if !defined(_WIN32)
 #if defined(__ANDROID__)
+ ForwardStdioToLogcat();
  // GameActivity passes the folder chosen in the launcher. Saves live beside the
  // data, so reinstalling the app does not erase them.
  const char* dataDirectory = getenv("S2_GAME_DATA_DIR");

@@ -177,6 +177,7 @@ void CFileTexture::Recalc()
 			pValue = MakeTexture( hdr, eUsage, eWrap, pTex->nWidth, pTex->nHeight );
 			if ( !IsValid(pValue) || !RealLoadTexture( pValue.GetPtr(), file.GetStream(), hdr, 0, 0, hdr.nSizeX, hdr.nSizeY, hdr.nNumMipLevels ) )
 				throw int(0);
+			NGfx::ReleaseCpuCopy( pValue );
 			bHasRead = true;
 		}
 		catch(...)
@@ -207,6 +208,8 @@ void CFileTexture::Recalc()
 			ASSERT(0);
 			CreateChecker();
 		}
+		else
+			NGfx::ReleaseCpuCopy( pValue );
 	}
 	else
 	{
@@ -287,6 +290,7 @@ void CFileCubeTexture::Recalc()
 				return;
 			}
 		}
+		NGfx::ReleaseCpuCopy( pValue );
 	}
 	catch(...)
 	{

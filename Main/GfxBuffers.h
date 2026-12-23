@@ -337,6 +337,10 @@ class CCubeTexture;
 CTriList* MakeWrapper( CTriList *pSrc, int nTris );
 CTexture* MakeTexture( int nXSize, int nYSize, int nMipLevels, int nPixelID, ETextureUsage eUsage, EWrap bWrap );
 CCubeTexture* MakeCubeTexture( int nSize, int nMipLevels, int nPixelID, ETextureUsage eUsage );
+// For textures whose contents are final after loading: frees the CPU copy, the GPU keeps the texels.
+// The caller must own the texture and never lock it again. Shared atlases and targets are left as is.
+void ReleaseCpuCopy( CTexture *pTexture );
+void ReleaseCpuCopy( CCubeTexture *pTexture );
 CTexture* GetTextureCache();
 CTexture* GetTransparentTextureCache();
 CTexture* GetTextureContainer( CTexture *pTex, STexturePlaceInfo *pPlace );

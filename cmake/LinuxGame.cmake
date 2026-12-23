@@ -187,6 +187,13 @@ if(S2_GAME_DIR AND EXISTS "${S2_GAME_DIR}/cfg/input.cfg")
   add_test(NAME SDLInputConfiguration
     COMMAND SDLPlatformInputTests --bindings "${S2_GAME_DIR}/cfg/input.cfg")
 endif()
+if(TARGET MusicMixerProbe AND S2_GAME_DIR AND EXISTS "${S2_GAME_DIR}/res/Music")
+  # Mainmenu loops in the menu; Combat13's container timestamps drift after seeks.
+  foreach(track Mainmenu Combat13)
+    add_test(NAME StreamedMusic${track}
+      COMMAND MusicMixerProbe "${S2_GAME_DIR}/res/Music/${track}.wav")
+  endforeach()
+endif()
 
 add_test(NAME DisplayRuntimeTests COMMAND BgfxRendererTests --display)
 add_test(NAME FocusRestoreRuntimeTests COMMAND BgfxRendererTests --focus-restore)
@@ -230,6 +237,7 @@ set_tests_properties(UpstreamRenderParameterOrder PROPERTIES LABELS "extended;na
 add_test(NAME StationaryFogRuntimeTests COMMAND BgfxRendererTests --stationary-fog)
 set_tests_properties(StationaryFogRuntimeTests PROPERTIES LABELS "extended;native-display")
 add_test(NAME LowRamCombinerRuntimeTests COMMAND BgfxRendererTests --low-ram-combiner)
+add_test(NAME ReleasedTextureCopyRuntimeTests COMMAND BgfxRendererTests --released-texture-copy)
 set_tests_properties(LowRamCombinerRuntimeTests PROPERTIES LABELS "extended;native-display")
 set_tests_properties(SelectionStencilRuntimeTests PROPERTIES LABELS "extended;native-display")
 if(APPLE)
