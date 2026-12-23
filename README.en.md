@@ -50,7 +50,7 @@ These conveniences are based on ideas from [Gunnarguy's Silent-Storm-Mac](https:
 | | Android | Windows | Linux | macOS |
 | --- | --- | --- | --- | --- |
 | Graphics | Vulkan, Android 9+, ARM64 | Direct3D 11 | Vulkan | Metal, Apple silicon, macOS 15+ |
-| Free RAM | 1–1.5 GB (shared with video memory) | ~1 GB | ~1 GB | ~1.5–2 GB (shared with video memory) |
+| Free RAM | 1.5–2 GB (shared with video memory) | ~1.5 GB | ~1.5 GB | ~2–2.5 GB (shared with video memory) |
 | Video memory without HD | — | ~0.6–0.9 GB | ~0.6–0.9 GB | — |
 | Disk space | ~2.5 GB of data + ~40 MB APK | ~2.5 GB of data + ~30 MB engine | ~2.5 GB of data + ~50 MB engine | ~2.5 GB of data + ~70 MB engine |
 | HD pack | not supported | +2.3 GB archive, more once unpacked | +2.3 GB archive, more once unpacked | +2.3 GB archive, more once unpacked |
