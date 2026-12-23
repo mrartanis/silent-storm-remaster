@@ -42,6 +42,8 @@ unsigned blockingReadbacks = 0;
 // Bytes held in CPU-side texture copies and copies released after a one-time upload.
 std::atomic<uint64_t> textureCopyBytes{0}, releasedCopyBytes{0};
 std::atomic<unsigned> releasedCopyLocks{0};
+// Main-thread only: the game renders and presents on one thread.
+BgfxFrameLoad frameLoad{},frameLoadPeak{},frameLoadLast{};uint64_t frameLoadFrames=0;
 void ReportReleasedCopyLock() {
   if (releasedCopyLocks++) return;
   static const char message[] = "bgfx game renderer: texture written after its CPU copy was released; write ignored";
@@ -198,6 +200,7 @@ struct BgfxTextureStorage {
     auto& data = Pixels(level,face);
     for (unsigned y=0; y<rows; ++y) memcpy(memory->data+y*pitch,
         data.data()+(rect.top/block+y)*Pitch(level)+rect.left/block*bytes,pitch);
+    frameLoad.uploadBytes += uint64_t(pitch)*rows;
     if (cube) bgfx::updateTextureCube(handle,0,face,level,rect.left,rect.top,w,h,memory,pitch);
     else bgfx::updateTexture2D(handle,0,level,rect.left,rect.top,w,h,memory,pitch);
   }
@@ -230,6 +233,7 @@ HRESULT BgfxSurface::UnlockRect() {
 void BgfxTexture::ReleaseCopy() { storage->ReleaseCopy(); }
 std::atomic<uint32_t> transientVbUsed{0},transientIbUsed{0},transientVbPeak{0},transientIbPeak{0},transientVbLimit{0},transientIbLimit{0};
 std::atomic<uint64_t> transientDraws{0};
+BgfxFrameLoadStats FrameLoadStats() { return {frameLoadLast,frameLoadPeak,frameLoadFrames}; }
 BgfxTransientStats TransientStats() { return {transientVbUsed.load(),transientIbUsed.load(),transientVbPeak.load(),transientIbPeak.load(),transientVbLimit.load(),transientIbLimit.load(),transientDraws.load()}; }
 BgfxTextureCopyStats TextureCopyStats() { return {textureCopyBytes.load(), releasedCopyBytes.load(), releasedCopyLocks.load()}; }
 HRESULT BgfxSurface::GetDesc(D3DSURFACE_DESC* out) {
@@ -277,7 +281,7 @@ struct VertexBank {
       unsigned end=std::min(i*VertexBlock,count),size=(end-first)*declaration->gpuLayout.getStride();
       const auto* memory=bgfx::alloc(size);
       declaration->CopyVertices(memory->data,shadow.data()+first*stride,end-first);
-      bgfx::update(handle,first,memory);
+      bgfx::update(handle,first,memory);frameLoad.uploadBytes+=size;
       if(S2Perf::Get().file) {++S2Perf::Get().gpuVBUpdates;S2Perf::Get().gpuUploadBytes+=size;}
     }
   }
@@ -299,7 +303,7 @@ struct IndexBank {
       unsigned first=i*IndexBlock;
       do {blocks[i++].pending=false;}while(i<blocks.size() && blocks[i].pending);
       unsigned end=std::min(i*IndexBlock,count),size=(end-first)*stride;
-      bgfx::update(handle,offset+first,bgfx::copy(shadow.data()+first*stride,size));
+      bgfx::update(handle,offset+first,bgfx::copy(shadow.data()+first*stride,size));frameLoad.uploadBytes+=size;
       if(S2Perf::Get().file) {++S2Perf::Get().gpuIBUpdates;S2Perf::Get().gpuUploadBytes+=size;}
     }
   }
@@ -728,6 +732,7 @@ struct BgfxDevice::Impl {
     float raster[]={1.0f/color->storage->Width(color->level),-1.0f/color->storage->Height(color->level),0,0};
     bgfx::setUniform(uRaster,raster);
     bgfx::setUniform(uVertex,vertexConstants,96);bgfx::setUniform(uPixel,pixelConstants,8);
+    ++frameLoad.draws;frameLoad.uniformBytes+=16*(1+96+8+1+2);
     float alpha[4]={states[D3DRS_ALPHAREF]/255.0f,float(states[D3DRS_ALPHATESTENABLE]),float(states[D3DRS_ALPHAFUNC]),0};
     bgfx::setUniform(uAlpha,alpha);bgfx::setUniform(uProjection,projection,2);
     const bool anisotropy=NGlobal::GetVar("gfx_anisotropic_filter",1).GetInt()>1;
@@ -980,6 +985,10 @@ void BgfxDevice::Present(float gamma) {
     impl->DrawPresentation(2047,BGFX_INVALID_HANDLE,impl->screenColor->storage->handle,gamma,false);
     if(S2Perf::Get().file) S2Perf::Get().views=impl->nextView;
     FlushGeometry();bgfx::frame();impl->EndFrame();
+    frameLoadLast=frameLoad;++frameLoadFrames;
+    frameLoadPeak={std::max(frameLoadPeak.draws,frameLoad.draws),std::max(frameLoadPeak.uniformBytes,frameLoad.uniformBytes),
+                   std::max(frameLoadPeak.uploadBytes,frameLoad.uploadBytes)};
+    frameLoad={};
     if(const auto* s=bgfx::getStats()) {
       const uint32_t vb=uint32_t(std::max(0,s->transientVbUsed)),ib=uint32_t(std::max(0,s->transientIbUsed));
       transientVbUsed=vb;transientIbUsed=ib;

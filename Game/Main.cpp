@@ -1054,6 +1054,12 @@ static bool HarnessPoll()   // returns false to request main-loop exit
         SaveLoadDiag("[harness] transient vb_used=%u ib_used=%u vb_peak=%u ib_peak=%u vb_limit=%u ib_limit=%u draws=%llu\n",
             t.vbUsed,t.ibUsed,t.vbPeak,t.ibPeak,t.vbLimit,t.ibLimit,(unsigned long long)t.draws);
     }
+    else if(sCmd=="framestatus") {
+        const auto f=NGfx::FrameLoadStats();
+        SaveLoadDiag("[harness] frame draws=%llu uniform_bytes=%llu upload_bytes=%llu peak_draws=%llu peak_uniform_bytes=%llu peak_upload_bytes=%llu frames=%llu\n",
+            (unsigned long long)f.last.draws,(unsigned long long)f.last.uniformBytes,(unsigned long long)f.last.uploadBytes,
+            (unsigned long long)f.peak.draws,(unsigned long long)f.peak.uniformBytes,(unsigned long long)f.peak.uploadBytes,(unsigned long long)f.frames);
+    }
     else if(sCmd=="perfworld 0" || sCmd=="perfworld 1") {
         auto* mission=dynamic_cast<NGame::IMission*>(NMainLoop::GetCurrentInterfaceForHarness());
         if(mission) {

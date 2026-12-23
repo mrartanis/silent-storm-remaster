@@ -42,6 +42,11 @@ BgfxTextureCopyStats TextureCopyStats();
 // game draws that went through the ring instead of cached GPU buffers.
 struct BgfxTransientStats { uint32_t vbUsed, ibUsed, vbPeak, ibPeak, vbLimit, ibLimit; uint64_t draws; };
 BgfxTransientStats TransientStats();
+// Per-frame renderer load: game draws submitted, uniform bytes handed to bgfx
+// and texture/buffer bytes uploaded. Current is the last presented frame.
+struct BgfxFrameLoad { uint64_t draws, uniformBytes, uploadBytes; };
+struct BgfxFrameLoadStats { BgfxFrameLoad last, peak; uint64_t frames; };
+BgfxFrameLoadStats FrameLoadStats();
 class BgfxDeclaration;
 class BgfxBuffer : public BgfxResource {
   struct GPUStorage;
