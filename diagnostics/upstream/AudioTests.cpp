@@ -55,13 +55,13 @@ void CompactSoundSamples(const char* resources)
         Require(channel >= 0, "sound effect did not play");
         // The per-sound pitch resampler delays output by one frame, so the
         // last source frame never leaves the mixer before the sound ends.
-        const std::size_t rendered = std::min<std::size_t>(frames - 1, 8192);
+        const std::size_t rendered = (std::min<std::size_t>)(frames - 1, 8192);
         std::vector<float> output((rendered + 1) * 2);
         Require(S2FmodRenderForTest(output.data(), rendered + 1) != 0, "mixer did not render");
         float largest = 0;
         for (std::size_t i = 0; i < rendered * 2; ++i) {
-            const float expected = std::max(-1.0f, std::min(1.0f, reference[i]));
-            largest = std::max(largest, std::fabs(output[i + 2] - expected));
+            const float expected = (std::max)(-1.0f, (std::min)(1.0f, reference[i]));
+            largest = (std::max)(largest, std::fabs(output[i + 2] - expected));
         }
         if (largest > 1.0f / 32767) {
             std::fprintf(stderr, "sound %d differs by %g\n", entry.first, largest);

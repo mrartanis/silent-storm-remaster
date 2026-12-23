@@ -1,4 +1,5 @@
 #pragma once
+#include "RendererStats.h"
 #include "GfxLegacyTokens.h" // Historical data/state tokens only; no D3D9 device or runtime.
 #include <bgfx/bgfx.h>
 #include <atomic>
@@ -36,18 +37,6 @@ public:
   // For textures written once by their loader: the GPU keeps the contents, the CPU copy is freed.
   void ReleaseCopy();
 };
-struct BgfxTextureCopyStats { uint64_t heldBytes, releasedBytes; unsigned lockedAfterRelease; };
-BgfxTextureCopyStats TextureCopyStats();
-// Transient geometry ring use as reported by bgfx, in bytes, and the number of
-// game draws that went through the ring instead of cached GPU buffers.
-struct BgfxTransientStats { uint32_t vbUsed, ibUsed, vbPeak, ibPeak, vbLimit, ibLimit; uint64_t draws; };
-BgfxTransientStats TransientStats();
-// Per-frame renderer load: game draws submitted, uniform bytes handed to bgfx
-// and texture/buffer bytes uploaded. Current is the last presented frame.
-struct BgfxFrameLoad { uint64_t draws, uniformBytes, uploadBytes, splits; };
-// avgFrameMs/maxFrameMs cover presents since the previous call.
-struct BgfxFrameLoadStats { BgfxFrameLoad last, peak; uint64_t frames, totalSplits; double avgFrameMs, maxFrameMs; };
-BgfxFrameLoadStats FrameLoadStats();
 class BgfxDeclaration;
 class BgfxBuffer : public BgfxResource {
   struct GPUStorage;

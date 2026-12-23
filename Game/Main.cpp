@@ -68,7 +68,7 @@
 #include "..\Main\Cursor.h"         // [HARNESS] center the software cursor on each loaded mission
 #include "..\Main\GView.h"          // [HARNESS] game-view dimensions for cursor positioning
 #include "../Main/GScene.h"
-#include "../Main/BgfxBackend.h"
+#include "../Main/RendererStats.h"
 #include "..\Main\Camera.h"         // [HARNESS] verify the unattended camera remains stationary
 #include "..\Main\wMain.h"          // [HARNESS] direct, DB-backed grenade blast in a loaded world
 #include "..\Main\wExplTracker.h"   // [HARNESS] explosion scheduler state for save/load probes
