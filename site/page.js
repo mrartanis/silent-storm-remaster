@@ -30,7 +30,45 @@ function detectedPlatform() {
   return null;
 }
 
+// Unlike the desktop launchers, the APK includes the release tag in its name.
+const androidLink = document.querySelector("#android");
+let apkRequest;
+async function resolveApk() {
+  androidLink.setAttribute("aria-busy", "true");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch("https://api.github.com/repos/mrartanis/silent-storm-remaster/releases/latest", {
+      signal: controller.signal, cache: "no-cache"
+    });
+    if (!response.ok) throw new Error("Release unavailable");
+    const release = await response.json();
+    const tag = release.tag_name;
+    const file = `silent-storm-engine-${tag}-android-arm64.apk`;
+    if (release.draft || release.prerelease || !/^v\d+(?:\.\d+)+$/.test(tag) ||
+        !release.assets.some(asset => asset.name === file && asset.state === "uploaded")) {
+      throw new Error("APK unavailable");
+    }
+    androidLink.href = new URL(`download/${tag}/${file}`, androidLink.href);
+  } catch {
+    // Keep the link to releases/latest if the API is blocked or rate-limited.
+    androidLink.querySelector('[lang="ru"]').textContent = "Релиз на GitHub";
+    androidLink.querySelector('[lang="en"]').textContent = "Release on GitHub";
+  } finally {
+    clearTimeout(timeout);
+    androidLink.removeAttribute("aria-busy");
+  }
+}
+
+androidLink.addEventListener("click", async event => {
+  if (!androidLink.hasAttribute("aria-busy") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  await apkRequest;
+  if (!androidLink.hidden) location.assign(androidLink.href);
+});
+
 function selectPlatform(os) {
+  if (os === "android" && !apkRequest) apkRequest = resolveApk();
   document.querySelector(".choose-platform").hidden = !!os;
   document.querySelector(".ios").hidden = !ios;
   document.querySelector(".setup").hidden = !os;
