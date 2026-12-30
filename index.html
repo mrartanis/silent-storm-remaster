@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141511">
+  <meta name="theme-color" content="#151411">
   <title>Silent Storm — Unofficial Remaster</title>
   <meta name="description" content="Play Silent Storm on Windows, macOS, Linux and Android. Compare original and HD textures and download the unofficial remaster.">
   <link rel="icon" href="site/insignia.svg">
-  <link rel="stylesheet" href="site/style.css">
+  <link rel="preload" href="site/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="site/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site/style.css?v=3">
   <script>
     let language = /^ru\b/i.test(navigator.language) ? "ru" : "en";
     try {
@@ -16,9 +18,10 @@
     } catch { /* Local files may have no storage. */ }
     document.documentElement.lang = language;
   </script>
-  <script src="site/page.js" defer></script>
+  <script src="site/page.js?v=3" defer></script>
 </head>
 <body id="top">
+  <a class="skip" href="#main"><span lang="ru">К основному содержимому</span><span lang="en">Skip to content</span></a>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="download-icon" viewBox="0 0 24 24">
       <path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -57,7 +60,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <div class="masthead">
       <div class="wrap">
         <h1>Silent Storm
@@ -72,20 +75,21 @@
             <span lang="ru">Скачать ремастер</span><span lang="en">Get the remaster</span>
           </a>
           <div class="systems">
-            <a href="#download" data-os="windows" aria-label="Windows" title="Windows"><svg aria-hidden="true"><use href="#windows-icon"/></svg></a>
-            <a href="#download" data-os="macos" aria-label="macOS" title="macOS"><svg aria-hidden="true"><use href="#macos-icon"/></svg></a>
-            <a href="#download" data-os="linux" aria-label="Linux" title="Linux"><svg aria-hidden="true"><use href="#linux-icon"/></svg></a>
-            <a href="#download" data-os="android" aria-label="Android" title="Android"><svg aria-hidden="true"><use href="#android-icon"/></svg></a>
+            <a href="?os=windows#download" data-os="windows" aria-label="Windows" title="Windows"><svg aria-hidden="true"><use href="#windows-icon"/></svg></a>
+            <a href="?os=macos#download" data-os="macos" aria-label="macOS" title="macOS"><svg aria-hidden="true"><use href="#macos-icon"/></svg></a>
+            <a href="?os=linux#download" data-os="linux" aria-label="Linux" title="Linux"><svg aria-hidden="true"><use href="#linux-icon"/></svg></a>
+            <a href="?os=android#download" data-os="android" aria-label="Android" title="Android"><svg aria-hidden="true"><use href="#android-icon"/></svg></a>
           </div>
         </div>
+        <p class="ownership"><span lang="ru">Нужна своя копия игры из Steam или GOG.</span><span lang="en">You’ll need a copy of the game from Steam or GOG.</span></p>
       </div>
     </div>
 
     <div class="wrap" id="compare">
-      <div class="comparison">
+      <div class="comparison parallax-on">
         <div class="layers">
-          <img src="assets/screenshots/courtyard-hd.webp" width="1520" height="560" alt="">
-          <img class="original" src="assets/screenshots/courtyard-original.webp" width="1520" height="560" alt="">
+          <img src="assets/screenshots/cobbles-parallax.webp" width="1920" height="972" fetchpriority="high" alt="">
+          <img class="original" src="assets/screenshots/cobbles-original.webp" width="1920" height="972" fetchpriority="high" alt="">
         </div>
         <span class="tag before">
           <span lang="ru">Оригинал<small>Текстуры 1.2</small></span>
@@ -94,12 +98,11 @@
         <span class="tag after">
           <span class="hd"><span lang="ru">Ремастер HD</span><span lang="en">Remaster HD</span></span>
           <span class="parallax"><span lang="ru">HD + параллакс</span><span lang="en">HD + parallax</span></span>
-          <small><span lang="ru">Предпросмотр</span><span lang="en">Preview</span></small>
         </span>
         <div class="divider" aria-hidden="true">
           <svg viewBox="0 0 48 48"><path d="m18 18-6 6 6 6m12-12 6 6-6 6"/></svg>
         </div>
-        <input type="range" min="0" max="100" value="50" aria-labelledby="compare-label">
+        <input type="range" min="0" max="100" value="50" aria-labelledby="compare-label" aria-describedby="scene-description" autocomplete="off">
         <div class="damage" role="group" aria-labelledby="damage-label" hidden>
           <span id="damage-label"><span lang="ru">Повреждения</span><span lang="en">Tree damage</span></span>
           <button>0</button><button>1</button><button>2</button><button>3</button>
@@ -126,8 +129,9 @@
         <div class="scenes" role="group" aria-labelledby="scene-label"></div>
         <template id="scene-button">
           <button>
-            <img loading="lazy" alt="">
+            <img loading="lazy" width="480" height="243" alt="">
             <span lang="ru"></span><span lang="en"></span>
+            <span class="loading" hidden><span lang="ru">Загрузка…</span><span lang="en">Loading…</span></span>
           </button>
         </template>
         <button class="next">
@@ -138,14 +142,28 @@
       <div class="scene-info">
         <span lang="ru">Оба кадра сняты в движке ремастера с одного ракурса.</span>
         <span lang="en">Both shots use the remaster engine and the same camera angle.</span>
-        <span class="scene-count" aria-live="polite" aria-atomic="true"></span>
+        <span class="scene-count" aria-hidden="true"></span>
       </div>
+      <span class="sr-only" id="scene-description" role="status" aria-atomic="true"></span>
+      <span class="sr-only" id="load-status" role="status"></span>
       <p class="load-error" role="alert" hidden>
         <span lang="ru">Кадр не загрузился. Выберите его ещё раз.</span>
         <span lang="en">The images didn't load. Select the scene again to retry.</span>
       </p>
     </div>
-    <dialog aria-labelledby="compare-label"></dialog>
+    <dialog aria-labelledby="compare-label">
+      <div class="viewport"></div>
+      <div class="viewer-tools">
+        <button class="pan-left"><span aria-hidden="true">←</span><span class="sr-only" lang="ru">Смотреть левее</span><span class="sr-only" lang="en">Pan left</span></button>
+        <button class="zoom-out"><span aria-hidden="true">−</span><span class="sr-only" lang="ru">Уменьшить</span><span class="sr-only" lang="en">Zoom out</span></button>
+        <button class="fit">
+          <span class="fit-all"><span lang="ru">Весь кадр</span><span lang="en">Fit image</span></span>
+          <span class="restore"><span lang="ru">Приблизить</span><span lang="en">Zoom in</span></span>
+        </button>
+        <button class="zoom-in"><span aria-hidden="true">+</span><span class="sr-only" lang="ru">Увеличить</span><span class="sr-only" lang="en">Zoom in</span></button>
+        <button class="pan-right"><span aria-hidden="true">→</span><span class="sr-only" lang="ru">Смотреть правее</span><span class="sr-only" lang="en">Pan right</span></button>
+      </div>
+    </dialog>
 
     <section id="features" class="wrap">
       <h2><span lang="ru">Что изменилось</span><span lang="en">What's new</span></h2>
@@ -197,11 +215,11 @@
             <path d="M5 14h54v36H5zM5 26h54M5 38h54M22 14v12m20-12v12M14 26v12m20-12v12m18-12v12M22 38v12m20-12v12"/>
           </svg>
           <div lang="ru">
-            <h3>Рельеф и освещение <small>В разработке</small></h3>
+            <h3>Рельеф и освещение</h3>
             <p>С параллаксом колеи на дороге выглядят глубже. Камни мостовой отбрасывают тени, трава гуще, а листья в кронах деревьев затеняют друг друга.</p>
           </div>
           <div lang="en">
-            <h3>Depth and lighting <small>In progress</small></h3>
+            <h3>Depth and lighting</h3>
             <p>Parallax makes tire tracks look deeper. Cobblestones cast small shadows, the grass is thicker and leaves shade one another in the treetops.</p>
           </div>
         </article>
@@ -267,6 +285,10 @@
         <p lang="ru">Нужна ваша копия Silent Storm 1.2 из Steam или GOG. В Gold Edition выберите основную игру.</p>
         <p lang="en">You'll need your own copy of Silent Storm 1.2 from Steam or GOG. In Gold Edition, use the base game.</p>
 
+        <div class="choose-platform" hidden>
+          <span class="ios" hidden><span lang="ru">Версии для iOS и iPadOS нет. </span><span lang="en">There’s no version for iOS or iPadOS. </span></span>
+          <span lang="ru">Выберите, на чём будете играть.</span><span lang="en">Choose the device you’ll play on.</span>
+        </div>
         <div class="platforms" role="group" aria-label="Windows, macOS, Linux, Android">
           <button data-os="windows"><svg aria-hidden="true"><use href="#windows-icon"/></svg>Windows</button>
           <button data-os="macos"><svg aria-hidden="true"><use href="#macos-icon"/></svg>macOS</button>
@@ -282,8 +304,8 @@
             </a>
             <small>
               Windows 10 / 11 x64<br>
-              <span lang="ru">DirectX 11, от 2 ГБ видеопамяти</span>
-              <span lang="en">DirectX 11, 2 GB or more of VRAM</span>
+              <span lang="ru">DirectX 11, от 2&nbsp;ГБ видеопамяти</span>
+              <span lang="en">DirectX 11, 2&nbsp;GB or more of VRAM</span>
             </small>
             <a class="cta" hidden id="macos" href="https://github.com/mrartanis/silent-storm-remaster/releases/latest/download/silent-storm-launcher-macos-arm64.zip">
               <svg aria-hidden="true"><use href="#download-icon"/></svg>
@@ -295,21 +317,25 @@
               <span lang="ru">Скачать лаунчер</span><span lang="en">Download launcher</span>
             </a>
             <small>
-              <span lang="ru">Ubuntu 24.04 или совместимая система x64<br>Vulkan, от 2 ГБ видеопамяти</span>
-              <span lang="en">Ubuntu 24.04 or compatible x64 Linux<br>Vulkan, 2 GB or more of VRAM</span>
+              <span lang="ru">Ubuntu 24.04 или совместимая система x64<br>Vulkan, от 2&nbsp;ГБ видеопамяти</span>
+              <span lang="en">Ubuntu 24.04 or compatible x64 Linux<br>Vulkan, 2&nbsp;GB or more of VRAM</span>
             </small>
-            <a class="cta" hidden id="android" href="https://github.com/mrartanis/silent-storm-remaster/releases/download/v0.7.1/silent-storm-engine-v0.7.1-android-arm64.apk">
+            <div class="android-note" id="android-note" hidden>
+              <span lang="ru">На Android игра использует оригинальные текстуры. HD-пак доступен на ПК и Mac.</span>
+              <span lang="en">Android uses the original textures. The HD pack is available on PC and Mac.</span>
+            </div>
+            <a class="cta" hidden id="android" aria-describedby="android-note" href="https://github.com/mrartanis/silent-storm-remaster/releases/download/v0.7.1/silent-storm-engine-v0.7.1-android-arm64.apk">
               <svg aria-hidden="true"><use href="#download-icon"/></svg>
               <span lang="ru">Скачать APK</span><span lang="en">Download APK</span>
             </a>
             <small>
               Android 9+ (ARM64)<br>
-              <span lang="ru">Vulkan, от 8 ГБ ОЗУ</span>
-              <span lang="en">Vulkan, at least 8 GB of RAM</span>
+              <span lang="ru">Vulkan, от 8&nbsp;ГБ ОЗУ</span>
+              <span lang="en">Vulkan, at least 8&nbsp;GB of RAM</span>
             </small>
             <div class="space">
-              <span lang="ru">Для установки HD-пака нужно около 12 ГБ свободного места.</span>
-              <span lang="en">Installing the HD pack takes about 12 GB of free space.</span>
+              <span lang="ru">Для установки HD-пака нужно около 12&nbsp;ГБ свободного места.</span>
+              <span lang="en">Installing the HD pack takes about 12&nbsp;GB of free space.</span>
             </div>
           </div>
 
@@ -347,12 +373,12 @@
           </div>
           <div id="android-steps" hidden>
             <ol lang="ru">
-              <li>Установите APK на телефон или планшет. На Android игра использует оригинальные текстуры.</li>
+              <li>Установите APK на телефон или планшет.</li>
               <li>Скопируйте с компьютера папку основной Silent Storm на устройство.</li>
               <li>Откройте Silent Storm, разрешите доступ к файлам, выберите папку игры и нажмите <strong>«Играть»</strong>.</li>
             </ol>
             <ol lang="en">
-              <li>Install the APK on your phone or tablet. Android uses the original textures.</li>
+              <li>Install the APK on your phone or tablet.</li>
               <li>Copy the base Silent Storm game folder from your computer to your device.</li>
               <li>Open Silent Storm, allow file access, select the game folder and tap <strong>Play</strong>.</li>
             </ol>
