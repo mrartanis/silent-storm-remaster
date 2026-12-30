@@ -47,7 +47,6 @@ function updateSplit() {
   hdLabel.style.opacity = x < hdLabel.offsetLeft ? 1 : 0;
   comparison.style.setProperty("--split", slider.value + "%");
 }
-slider.addEventListener("input", updateSplit);
 const resize = new ResizeObserver(updateSplit);
 for (const element of [comparison, originalLabel, hdLabel]) resize.observe(element);
 updateSplit();
@@ -77,6 +76,7 @@ const count = gallery.querySelector(".scene-count");
 const damage = gallery.querySelector(".damage");
 const stages = damage.querySelectorAll("button");
 const errorMessage = gallery.querySelector(".load-error");
+const splitByFrame = new Map();
 let current = 0;
 let requested = 0;
 let requestId = 0;
@@ -84,6 +84,12 @@ let requestId = 0;
 function imageBase(scene, stage) {
   return "assets/screenshots/" + scene.id + (scene.stages ? stage : "");
 }
+
+slider.addEventListener("input", () => {
+  const scene = scenes[current];
+  splitByFrame.set(imageBase(scene, scene.stage), slider.value);
+  updateSplit();
+});
 
 const thumbs = scenes.map((scene, index) => {
   const button = template.content.firstElementChild.cloneNode(true);
@@ -107,6 +113,7 @@ function selectScene(index, stage) {
   current = index;
   const scene = scenes[index];
   scene.stage = stage;
+  slider.value = splitByFrame.get(imageBase(scene, stage)) ?? slider.defaultValue;
   comparison.classList.toggle("parallax-on", !!scene.parallax);
   damage.hidden = !scene.stages;
   stages.forEach((button, i) => {
